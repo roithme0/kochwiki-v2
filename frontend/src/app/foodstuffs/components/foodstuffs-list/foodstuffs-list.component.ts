@@ -76,18 +76,18 @@ export class FoodstuffsListComponent {
       );
   });
 
+  constructor() {
+    effect(() => {
+      this.searchValue();
+      this.element.nativeElement.scrollTop = 0;
+    });
+  }
+
   get scrollTop(): number {
     return this.element.nativeElement.scrollTop;
   }
 
   set scrollTop(value: number) {
     this.element.nativeElement.scrollTop = value;
-  }
-
-  constructor() {
-    effect(() => {
-      this.searchValue();
-      this.element.nativeElement.scrollTop = 0;
-    });
   }
 }

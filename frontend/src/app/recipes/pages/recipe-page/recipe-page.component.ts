@@ -60,11 +60,6 @@ export class RecipePageComponent implements OnInit {
   readonly dialog = inject(MatDialog);
   readonly activeUser = inject(ActiveUserService);
 
-  ownsRecipe(): boolean {
-    const user = this.activeUser.activeUser();
-    return user !== null && user.id === this.recipeVersion?.ownerId;
-  }
-
   recipeLineageId: string | undefined;
   recipeVersionId: string | null;
   recipeVersion: RecipeVersionOut | undefined;
@@ -81,6 +76,11 @@ export class RecipePageComponent implements OnInit {
 
   ngOnInit(): void {
     this.pageHeaderService.updateHeader(true, '', 'recipes', true);
+  }
+
+  ownsRecipe(): boolean {
+    const user = this.activeUser.activeUser();
+    return user !== null && user.id === this.recipeVersion?.ownerId;
   }
 
   openIngredient(ingredient: RecipePresentationIngredient): void {

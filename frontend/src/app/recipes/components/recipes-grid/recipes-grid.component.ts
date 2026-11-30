@@ -65,16 +65,6 @@ export class RecipesGridComponent {
     });
   });
 
-  constructor() {
-    afterRenderEffect(() => {
-      this.cardResizeObserver.disconnect();
-      for (const link of this.recipeLinks()) {
-        this.cardResizeObserver.observe(link.nativeElement);
-      }
-    });
-    this.destroyRef.onDestroy(() => this.cardResizeObserver.disconnect());
-  }
-
   displayedRecipeVersions = computed((): RecipeVersionOut[] => {
     let recipeVersions = this.recipeVersions();
     recipeVersions = this.filterRecipeVersionsByName(recipeVersions);
@@ -92,6 +82,16 @@ export class RecipesGridComponent {
       return 4;
     }
   });
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.cardResizeObserver.disconnect();
+      for (const link of this.recipeLinks()) {
+        this.cardResizeObserver.observe(link.nativeElement);
+      }
+    });
+    this.destroyRef.onDestroy(() => this.cardResizeObserver.disconnect());
+  }
 
   filterRecipeVersionsByName(
     recipeVersions: RecipeVersionOut[],

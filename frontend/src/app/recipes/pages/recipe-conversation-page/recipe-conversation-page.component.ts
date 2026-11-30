@@ -129,11 +129,6 @@ export class RecipeConversationPageComponent {
   private actionPending = false;
   private lineageId = '';
   private versionId = '';
-  private readonly beforeUnload = (event: BeforeUnloadEvent): void => {
-    if (!this.submitted || this.activeUser.activeUser() === null) return;
-    event.preventDefault();
-    event.returnValue = '';
-  };
 
   readonly phase = signal<
     'loading' | 'error' | 'unavailable' | 'waiting-for-user' | 'ready'
@@ -217,6 +212,12 @@ export class RecipeConversationPageComponent {
         void this.load();
       });
   }
+
+  private readonly beforeUnload = (event: BeforeUnloadEvent): void => {
+    if (!this.submitted || this.activeUser.activeUser() === null) return;
+    event.preventDefault();
+    event.returnValue = '';
+  };
 
   async load(): Promise<void> {
     const generation = ++this.generation;

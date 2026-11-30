@@ -39,6 +39,20 @@ export default defineConfig(
       },
     },
     processor: angular.processInlineTemplates,
+    rules: {
+      '@typescript-eslint/member-ordering': [
+        'error',
+        {
+          default: [
+            'field',
+            'constructor',
+            ['accessor', 'get', 'set', 'method'],
+          ],
+          interfaces: 'never',
+          typeLiterals: 'never',
+        },
+      ],
+    },
   },
   {
     files: ['**/*.html'],

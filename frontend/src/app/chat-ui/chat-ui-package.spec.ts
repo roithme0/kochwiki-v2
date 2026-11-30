@@ -35,6 +35,8 @@ class RendererTestHost {
     headline: 'Host headline',
     payload: { name: 'Host name', description: 'Host description' },
   };
+  showRenderer = true;
+
   get turns(): readonly ChatTurn[] {
     return this.artifact
       ? [
@@ -46,7 +48,6 @@ class RendererTestHost {
         ]
       : [];
   }
-  showRenderer = true;
 }
 
 describe('Packaged chat UI integration', () => {
