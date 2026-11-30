@@ -10,7 +10,10 @@ export const toolingFiles = {
     ".agents/validation/test.test.mts",
     ".codex/validate.test.mts",
   ],
-  "tooling-frontend": [".agents/validation/frontend.test.mts"],
+  "tooling-frontend": [
+    ".agents/validation/frontend.test.mts",
+    "frontend/eslint-rules/index.test.mts",
+  ],
   "tooling-backend": [".agents/validation/backend.test.mts"],
   "tooling-e2e": [".agents/validation/e2e.test.mts"],
 } as const;
@@ -108,6 +111,7 @@ export async function assertToolingMembership(root: string): Promise<void> {
   for (const [dir, suffix] of [
     [".agents/validation", ".test.mts"],
     [".codex", ".test.mts"],
+    ["frontend/eslint-rules", ".test.mts"],
     ["frontend/scripts", ".test.mjs"],
   ] as const) {
     for (const entry of await readdir(join(root, dir), {

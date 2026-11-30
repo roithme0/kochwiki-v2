@@ -21,5 +21,6 @@ export interface FoodstuffPresentationDialogData {
 })
 export class FoodstuffPresentationDialogComponent {
   readonly data = inject<FoodstuffPresentationDialogData>(MAT_DIALOG_DATA);
+
   readonly title = computed(() => foodstuffTitle(this.data.foodstuff));
 }

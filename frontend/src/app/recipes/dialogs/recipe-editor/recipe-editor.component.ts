@@ -109,6 +109,7 @@ export class RecipeEditorComponent implements OnInit, AfterViewInit {
   readonly image = inject(ImageEditorState);
   private readonly snackBarService = inject(SnackBarService);
   private readonly renderer = inject(Renderer2);
+
   @ViewChild('sectionNav', { read: ElementRef })
   private sectionNav?: ElementRef<HTMLElement>;
   @ViewChildren('editorSection') private editorSections!: QueryList<
@@ -124,6 +125,7 @@ export class RecipeEditorComponent implements OnInit, AfterViewInit {
   readonly recipeVersionId = input<string | null>(null);
   readonly mode = input<RecipeEditorMode>('create');
   readonly submitting = input(false);
+
   readonly submitted = output<RecipeEditorSubmission>();
 
   readonly uploadingChanged = output<boolean>();
@@ -132,6 +134,7 @@ export class RecipeEditorComponent implements OnInit, AfterViewInit {
 
   readonly state = signal<RecipeEditorState>({ status: 'loading' });
   readonly recipeVersion = signal<RecipeVersionOut | null>(null);
+  readonly activeSection = signal('basics');
 
   readonly busy = this.image.busy;
 
@@ -140,7 +143,6 @@ export class RecipeEditorComponent implements OnInit, AfterViewInit {
     { id: 'ingredients', label: 'Zutaten' },
     { id: 'preparation', label: 'Zubereitung' },
   ];
-  readonly activeSection = signal('basics');
 
   readonly recipeForm = this.fb.group<RecipeFormControls>({
     metaFormGroup: this.fb.group({

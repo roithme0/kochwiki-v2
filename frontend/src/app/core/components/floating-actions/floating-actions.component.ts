@@ -20,5 +20,6 @@ export interface FloatingAction {
 })
 export class FloatingActionsComponent {
   readonly actions = input.required<readonly FloatingAction[]>();
+
   readonly activated = output<string>();
 }

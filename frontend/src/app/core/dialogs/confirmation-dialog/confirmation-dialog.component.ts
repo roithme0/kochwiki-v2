@@ -30,6 +30,7 @@ export interface ConfirmationDialogData {
 export class ConfirmationDialogComponent {
   readonly dialogRef = inject(MatDialogRef<ConfirmationDialogComponent>);
   readonly data = inject<ConfirmationDialogData>(MAT_DIALOG_DATA);
+
   readonly isExecuting: WritableSignal<boolean> = signal(false);
 
   async confirm(): Promise<void> {

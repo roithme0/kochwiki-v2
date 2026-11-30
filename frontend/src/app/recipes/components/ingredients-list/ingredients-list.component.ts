@@ -13,7 +13,9 @@ export class IngredientsListComponent {
   readonly ingredients =
     input.required<readonly RecipePresentationIngredient[]>();
   readonly interactive = input(false);
+
   readonly activated = output<RecipePresentationIngredient>();
+
   readonly ingredientsSorted = computed(() =>
     [...this.ingredients()].sort((a, b) => a.index - b.index),
   );

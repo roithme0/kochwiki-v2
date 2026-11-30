@@ -18,12 +18,14 @@ export interface FoodstuffDisplay {
 })
 export class FoodstuffDisplayComponent {
   readonly images = inject(FoodstuffImageService);
+
   readonly placeholder = foodstuffImagePlaceholder;
 
   readonly foodstuff = input.required<FoodstuffDisplay>();
+  readonly showBrand = input(false);
+
   readonly imageUrl = computed(() => {
     const id = this.foodstuff().imageId;
     return id === null ? null : this.images.contentUrl(id);
   });
-  readonly showBrand = input(false);
 }

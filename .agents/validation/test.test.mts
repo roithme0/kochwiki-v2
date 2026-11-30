@@ -13,6 +13,15 @@ import {
 } from "./test.mts";
 import { parseValidationArguments, validate } from "./run.mts";
 
+async function writeToolingFixtures(root: string): Promise<void> {
+  await mkdir(join(root, "frontend/scripts"), { recursive: true });
+  for (const file of Object.values(toolingFiles).flat()) {
+    const path = join(root, file);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, "");
+  }
+}
+
 void test("default selects every non-E2E group and aliases compose without duplicates", () => {
   const defaults = parseTestArguments([]).groups;
   assert.ok(defaults.includes("backend"));
@@ -45,10 +54,7 @@ void test("registry covers designated tooling test files", async () => {
 });
 void test("validation cache distinguishes selected groups and skips unchanged turns", async () => {
   const root = await mkdtemp(join(tmpdir(), "validation-selection-"));
-  for (const dir of [".agents/validation", ".codex", "frontend/scripts"])
-    await mkdir(join(root, dir), { recursive: true });
-  for (const file of Object.values(toolingFiles).flat())
-    await writeFile(join(root, file), "");
+  await writeToolingFixtures(root);
   let fingerprint = "initial";
   let runs = 0;
   const profile = {
@@ -146,10 +152,7 @@ void test("backend native arguments reach pytest", async () => {
 
 void test("aggregate validation rejects changes made during checks", async () => {
   const root = await mkdtemp(join(tmpdir(), "validation-concurrent-"));
-  for (const dir of [".agents/validation", ".codex", "frontend/scripts"])
-    await mkdir(join(root, dir), { recursive: true });
-  for (const file of Object.values(toolingFiles).flat())
-    await writeFile(join(root, file), "");
+  await writeToolingFixtures(root);
   let fingerprint = "before";
   const profile = {
     scope: "frontend",
@@ -204,10 +207,7 @@ void test("CI contract prerequisite is limited to forced E2E validation and neve
   ]);
   const root = await mkdtemp(join(tmpdir(), "validation-ci-"));
   execFileSync("git", ["init", "-q", root]);
-  for (const dir of [".agents/validation", ".codex", "frontend/scripts"])
-    await mkdir(join(root, dir), { recursive: true });
-  for (const file of Object.values(toolingFiles).flat())
-    await writeFile(join(root, file), "");
+  await writeToolingFixtures(root);
   let contractRuns = 0;
   let testRuns = 0;
   const profile = {

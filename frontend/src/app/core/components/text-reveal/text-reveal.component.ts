@@ -11,6 +11,7 @@ export class TextRevealComponent {
   readonly animate = input(true);
   readonly characterDelay = input(40);
   readonly startDelay = input(0);
+
   private readonly segmenter = new Intl.Segmenter(undefined, {
     granularity: 'grapheme',
   });

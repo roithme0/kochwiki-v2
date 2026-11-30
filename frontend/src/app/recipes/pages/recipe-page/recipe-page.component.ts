@@ -49,8 +49,6 @@ import type { RecipePresentationIngredient } from '../../models/recipe-presentat
 })
 export class RecipePageComponent implements OnInit {
   readonly images = inject(RecipeImageService);
-  readonly placeholder = recipeImagePlaceholder;
-
   private readonly destroyRef = inject(DestroyRef);
   readonly route = inject(ActivatedRoute);
   readonly router = inject(Router);
@@ -60,9 +58,12 @@ export class RecipePageComponent implements OnInit {
   readonly dialog = inject(MatDialog);
   readonly activeUser = inject(ActiveUserService);
 
+  readonly placeholder = recipeImagePlaceholder;
+
   recipeLineageId: string | undefined;
   recipeVersionId: string | null;
   recipeVersion: RecipeVersionOut | undefined;
+
   recipeVersionIsLoading: WritableSignal<boolean> = signal(true);
 
   constructor() {

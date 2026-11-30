@@ -5,6 +5,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import kochwiki from './eslint-rules/index.mts';
 
 export default defineConfig(
   globalIgnores([
@@ -20,6 +21,7 @@ export default defineConfig(
     'src/app/core/api/generated/**',
     'src/version.ts',
   ]),
+  { plugins: { kochwiki } },
   {
     files: ['**/*.{js,cjs,mjs}'],
     extends: [eslint.configs.recommended],

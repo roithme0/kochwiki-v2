@@ -34,6 +34,7 @@ export class FoodstuffPatchDialogComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly initialDisableClose = this.dialogRef.disableClose;
+
   readonly submitting = signal(false);
   private readonly uploading = signal(false);
   readonly busy = computed(() => this.submitting() || this.uploading());

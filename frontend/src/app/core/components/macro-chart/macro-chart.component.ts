@@ -39,12 +39,6 @@ export class MacroChartComponent implements OnDestroy, AfterViewInit {
     () =>
       `${formatNutritionResult(this.nutrition().kcal, 0, this.locale)} kcal`,
   );
-
-  @ViewChild('canvas')
-  readonly canvas: ElementRef<HTMLCanvasElement> | undefined;
-
-  chart: Chart | null = null;
-
   dataIncompleteOrInvalid = computed(
     () => !hasMacroDistribution(this.nutrition()),
   );
@@ -52,6 +46,11 @@ export class MacroChartComponent implements OnDestroy, AfterViewInit {
   legend = computed((): Record<string, ChartLegendElement> =>
     buildNutritionLegend(this.nutrition()),
   );
+
+  @ViewChild('canvas')
+  readonly canvas: ElementRef<HTMLCanvasElement> | undefined;
+
+  chart: Chart | null = null;
 
   constructor() {
     effect(() => {

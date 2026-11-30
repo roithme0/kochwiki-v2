@@ -14,5 +14,6 @@ export class SectionNavComponent {
   readonly items = input.required<readonly SectionNavItem[]>();
   readonly activeId = input.required<string>();
   readonly label = input.required<string>();
+
   readonly selected = output<string>();
 }

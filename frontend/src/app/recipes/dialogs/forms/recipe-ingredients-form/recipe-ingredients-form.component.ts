@@ -68,18 +68,16 @@ interface IngredientFormControls {
   styleUrl: './recipe-ingredients-form.component.scss',
 })
 export class RecipeIngredientsFormComponent implements OnInit {
-  recipeVersion = input<RecipeVersionOut>();
-
-  readonly selectedFoodstuffs = signal<FoodstuffSummaryOut[]>([]);
-
   readonly recipeFormDirective = inject(FormGroupDirective);
   readonly fb: FormBuilder = inject(FormBuilder);
   readonly dialog: MatDialog = inject(MatDialog);
   readonly destroyRef = inject(DestroyRef);
 
-  recipeForm!: FormGroup;
-  ingredientsFormGroup!: FormGroup;
+  recipeVersion = input<RecipeVersionOut>();
+
+  readonly selectedFoodstuffs = signal<FoodstuffSummaryOut[]>([]);
   readonly ingredientDrafts = signal<DraftIngredientNutrition[]>([]);
+  private readonly servings = signal<number | null>(null);
   readonly nutritionState = computed((): DraftNutritionState =>
     calculateDraftNutrition(
       this.ingredientDrafts(),
@@ -94,7 +92,8 @@ export class RecipeIngredientsFormComponent implements OnInit {
       : [];
   });
 
-  private readonly servings = signal<number | null>(null);
+  recipeForm!: FormGroup;
+  ingredientsFormGroup!: FormGroup;
 
   ngOnInit(): void {
     this.recipeForm = this.recipeFormDirective.control;

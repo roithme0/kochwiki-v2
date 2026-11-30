@@ -10,13 +10,15 @@ export class ActiveUserService {
   private readonly http = inject(HttpClient);
 
   private readonly user = signal<UserOut | null>(null);
-  readonly activeUser = this.user.asReadonly();
   private readonly state = signal<
     'uninitialized' | 'idle' | 'loading' | 'error' | 'signed-out'
   >('uninitialized');
-  readonly restorationState = this.state.asReadonly();
   readonly logoutPending = signal(false);
   readonly logoutError = signal(false);
+
+  readonly activeUser = this.user.asReadonly();
+  readonly restorationState = this.state.asReadonly();
+
   private requestEpoch = 0;
   private sessionCheck: Promise<void> | null = null;
 

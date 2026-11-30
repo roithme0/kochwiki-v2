@@ -96,9 +96,9 @@ export class RecipeConversationPageComponent {
   private readonly snackbar = inject(SnackBarService);
   private readonly dictationSnackbar = inject(MatSnackBar);
   private readonly changeDetector = inject(ChangeDetectorRef);
+
   private readonly transcriber = new HttpTranscriber('/ai/api/v1');
 
-  readonly dictationContextKey = signal('0');
   readonly dictation: DictationConfig = {
     createRecorder: (publish) => new BrowserAudioRecorder(publish),
     transcribe: (recording, signal) =>
@@ -119,7 +119,6 @@ export class RecipeConversationPageComponent {
 
   private saveEpoch = 0;
   private saveFeedback: SnackBarHandle | null = null;
-  readonly savePending = signal(false);
   readonly recipeProposalId = recipeProposalId;
 
   private controller: SessionController | null = null;
@@ -180,6 +179,10 @@ export class RecipeConversationPageComponent {
       ? { name: model.name, reasoningEffort: model.reasoning_effort }
       : null;
   });
+
+  readonly dictationContextKey = signal('0');
+  readonly savePending = signal(false);
+
   readonly artifactRenderer = artifactRenderer;
   readonly isRecipePresentation = isRecipePresentation;
   readonly isFoodstuffPresentation = isFoodstuffPresentation;
