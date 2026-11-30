@@ -4,8 +4,8 @@
       @if (color(); as markerColor) {
         <span
           class="color-indicator"
-          [style.background-color]="markerColor"
           aria-hidden="true"
+          [style.background-color]="markerColor"
         ></span>
       }
       <span class="display-name" [title]="label()">{{ label() }}</span>

@@ -58,9 +58,9 @@ export class FoodstuffFormComponent {
 
   readonly foodstuff = input<Partial<FoodstuffOut> | null>(null);
   readonly submitLabel = input.required<string>();
-  readonly submitted = output<FoodstuffCreate>();
   readonly submitting = input(false);
 
+  readonly submitted = output<FoodstuffCreate>();
   readonly uploadingChanged = output<boolean>();
 
   readonly busy = this.image.busy;
@@ -84,11 +84,12 @@ export class FoodstuffFormComponent {
     fiber: this.fb.control<number | null>(null),
   });
 
+  readonly macroKeys = ['carbs', 'protein', 'fat'] as const;
+
   private readonly formValue = toSignal(this.form.valueChanges, {
     initialValue: this.form.getRawValue(),
   });
   readonly nutrition = computed(() => toNutritionSummary(this.formValue()));
-  readonly macroKeys = ['carbs', 'protein', 'fat'] as const;
   readonly legend = computed(() => buildNutritionLegend(this.nutrition()));
 
   constructor() {

@@ -103,7 +103,7 @@ describe('RecipePageComponent', () => {
     component.openIngredient({ index: 2, amount: 2, foodstuff: second });
     expect(openDialog).toHaveBeenCalledWith(
       FoodstuffPresentationDialogComponent,
-      expect.objectContaining({ data: { foodstuff: second, editable: false } }),
+      expect.objectContaining({ data: { foodstuff: second } }),
     );
     component.openIngredient({ index: 99, amount: 2, foodstuff: second });
     expect(openDialog).toHaveBeenCalledTimes(1);

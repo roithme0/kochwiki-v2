@@ -21,6 +21,7 @@ export class ImageEditorComponent {
   readonly state = input.required<ImageEditorState>();
   readonly placeholder = input.required<string>();
   readonly square = input(false);
+
   readonly actions = computed<readonly ImageAction[]>(() => {
     const state = this.state();
     const actions: ImageAction[] = [];

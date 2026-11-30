@@ -49,8 +49,6 @@ import type { RecipePresentationIngredient } from '../../models/recipe-presentat
 })
 export class RecipePageComponent implements OnInit {
   readonly images = inject(RecipeImageService);
-  readonly placeholder = recipeImagePlaceholder;
-
   private readonly destroyRef = inject(DestroyRef);
   readonly route = inject(ActivatedRoute);
   readonly router = inject(Router);
@@ -60,14 +58,12 @@ export class RecipePageComponent implements OnInit {
   readonly dialog = inject(MatDialog);
   readonly activeUser = inject(ActiveUserService);
 
-  ownsRecipe(): boolean {
-    const user = this.activeUser.activeUser();
-    return user !== null && user.id === this.recipeVersion?.ownerId;
-  }
+  readonly placeholder = recipeImagePlaceholder;
 
   recipeLineageId: string | undefined;
   recipeVersionId: string | null;
   recipeVersion: RecipeVersionOut | undefined;
+
   recipeVersionIsLoading: WritableSignal<boolean> = signal(true);
 
   constructor() {
@@ -83,13 +79,18 @@ export class RecipePageComponent implements OnInit {
     this.pageHeaderService.updateHeader(true, '', 'recipes', true);
   }
 
+  ownsRecipe(): boolean {
+    const user = this.activeUser.activeUser();
+    return user !== null && user.id === this.recipeVersion?.ownerId;
+  }
+
   openIngredient(ingredient: RecipePresentationIngredient): void {
     const persisted = this.recipeVersion?.ingredients.find(
       (item) => item.index === ingredient.index,
     );
     if (!persisted) return;
     this.dialog.open(FoodstuffPresentationDialogComponent, {
-      data: { foodstuff: persisted.foodstuff, editable: false },
+      data: { foodstuff: persisted.foodstuff },
       width: '100vw',
       maxWidth: 'min(var(--app-max-width), 100vw)',
       height: '100dvh',

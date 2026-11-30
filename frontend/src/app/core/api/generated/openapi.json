@@ -172,6 +172,151 @@
         "title": "FoodstuffCreate",
         "type": "object"
       },
+      "FoodstuffDetailOut": {
+        "additionalProperties": false,
+        "properties": {
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand"
+          },
+          "carbs": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbs"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "fat": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fat"
+          },
+          "fiber": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiber"
+          },
+          "id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Id",
+            "type": "integer"
+          },
+          "imageId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imageid"
+          },
+          "isOwner": {
+            "title": "Isowner",
+            "type": "boolean"
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "protein": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein"
+          },
+          "recipeVersionIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Recipeversionids",
+            "type": "array"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          },
+          "unitVerbose": {
+            "title": "Unitverbose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "imageId",
+          "name",
+          "brand",
+          "details",
+          "unit",
+          "unitVerbose",
+          "kcal",
+          "carbs",
+          "protein",
+          "fat",
+          "fiber",
+          "recipeVersionIds",
+          "isOwner"
+        ],
+        "title": "FoodstuffDetailOut",
+        "type": "object"
+      },
       "FoodstuffImageOut": {
         "additionalProperties": false,
         "properties": {
@@ -2196,7 +2341,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FoodstuffOut"
+                  "$ref": "#/components/schemas/FoodstuffDetailOut"
                 }
               }
             },

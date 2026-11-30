@@ -18,8 +18,8 @@
   >
     @for (step of steps.controls; track step) {
       <div
-        class="step-wrapper"
         formGroupName="{{ $index }}"
+        class="step-wrapper"
         cdkDrag
         [cdkDragData]="step"
       >
@@ -42,10 +42,10 @@
           >
             <mat-label>Beschreibung</mat-label>
             <textarea
+              #autosize="cdkTextareaAutosize"
               matInput
               formControlName="description"
               cdkTextareaAutosize
-              #autosize="cdkTextareaAutosize"
             >
             </textarea>
             @if (
@@ -75,8 +75,8 @@
     type="button"
     class="add-button"
     color="accent"
-    [disabled]="steps.length >= 99"
     aria-label="Schritt hinzufügen"
+    [disabled]="steps.length >= 99"
     [attr.aria-describedby]="steps.length >= 99 ? 'step-limit' : null"
     (click)="addStep()"
   >

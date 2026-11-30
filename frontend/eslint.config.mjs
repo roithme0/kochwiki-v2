@@ -5,6 +5,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import kochwiki from './eslint-rules/index.mts';
 
 export default defineConfig(
   globalIgnores([
@@ -20,6 +21,7 @@ export default defineConfig(
     'src/app/core/api/generated/**',
     'src/version.ts',
   ]),
+  { plugins: { kochwiki } },
   {
     files: ['**/*.{js,cjs,mjs}'],
     extends: [eslint.configs.recommended],
@@ -39,6 +41,20 @@ export default defineConfig(
       },
     },
     processor: angular.processInlineTemplates,
+    rules: {
+      '@typescript-eslint/member-ordering': [
+        'error',
+        {
+          default: [
+            'field',
+            'constructor',
+            ['accessor', 'get', 'set', 'method'],
+          ],
+          interfaces: 'never',
+          typeLiterals: 'never',
+        },
+      ],
+    },
   },
   {
     files: ['**/*.html'],
@@ -46,5 +62,8 @@ export default defineConfig(
       angular.configs.templateRecommended,
       angular.configs.templateAccessibility,
     ],
+    rules: {
+      '@angular-eslint/template/attributes-order': 'error',
+    },
   },
 );

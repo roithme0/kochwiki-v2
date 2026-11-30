@@ -21,6 +21,7 @@ export class IngredientFieldComponent {
   readonly foodstuff = input.required<FoodstuffSummaryOut | undefined>();
   readonly amountControl = input.required<FormControl<number | null>>();
   readonly index = input.required<number>();
+
   readonly label = computed(() => {
     const foodstuff = this.foodstuff();
     return foodstuff ? foodstuffTitle(foodstuff) : `Zutat ${this.index() + 1}`;

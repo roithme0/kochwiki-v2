@@ -33,7 +33,7 @@ from tests.foodstuffs.test_foodstuff_semantic import (
 
 
 @pytest.fixture
-def images(recipe_session: UserOut) -> tuple[UUID, UUID, UUID]:
+def images(signed_in_user: UserOut) -> tuple[UUID, UUID, UUID]:
     ids = uuid4(), uuid4(), uuid4()
     with SessionLocal.begin() as session:
         for image_id, kind in zip(
@@ -44,7 +44,7 @@ def images(recipe_session: UserOut) -> tuple[UUID, UUID, UUID]:
             session.add(
                 ImageAsset(
                     id=image_id,
-                    uploader_id=recipe_session.id,
+                    uploader_id=signed_in_user.id,
                     kind=kind,
                     object_key=f"{kind.value}-images/{image_id}.png",
                     content_type="image/png",
@@ -59,7 +59,7 @@ def images(recipe_session: UserOut) -> tuple[UUID, UUID, UUID]:
 
 
 @pytest.mark.parametrize("choice", ["omit", "null", "image"])
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_create_and_read_image(
     client: TestClient, images: tuple[UUID, UUID, UUID], choice: str
 ) -> None:
@@ -71,11 +71,11 @@ def test_create_and_read_image(
     assert response.status_code == HTTPStatus.CREATED
     saved = response.json()
     assert saved["imageId"] == expected
-    assert client.get(f"/foodstuffs/{saved['id']}").json() == saved
+    assert client.get(f"/foodstuffs/{saved['id']}").json() == {**saved, "isOwner": True}
     assert client.get("/foodstuffs").json() == [saved]
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_update_preserves_replaces_removes_and_retains_metadata(
     client: TestClient,
     images: tuple[UUID, UUID, UUID],
@@ -108,7 +108,7 @@ def test_update_preserves_replaces_removes_and_retains_metadata(
 
 
 @pytest.mark.parametrize("invalid", ["missing", "recipe", "malformed"])
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_invalid_image_rejects_entire_create_and_update(
     client: TestClient,
     images: tuple[UUID, UUID, UUID],
@@ -130,11 +130,11 @@ def test_invalid_image_rejects_entire_create_and_update(
     )
     path = f"/foodstuffs/{original['id']}"
     assert client.patch(path, json=changes).status_code == expected_status
-    assert client.get(path).json() == original
+    assert client.get(path).json() == {**original, "isOwner": True}
     assert client.get("/foodstuffs").json() == [original]
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_failure_after_flush_rolls_back_image_and_other_fields(
     client: TestClient,
     images: tuple[UUID, UUID, UUID],
@@ -157,10 +157,13 @@ def test_failure_after_flush_rolls_back_image_and_other_fields(
             f"/foodstuffs/{original['id']}",
             json={"name": "Changed", "imageId": str(images[1])},
         )
-    assert client.get(f"/foodstuffs/{original['id']}").json() == original
+    assert client.get(f"/foodstuffs/{original['id']}").json() == {
+        **original,
+        "isOwner": True,
+    }
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_replacement_updates_historical_ingredients_and_search_without_embedding_refresh(
     client: TestClient,
     images: tuple[UUID, UUID, UUID],
@@ -206,7 +209,7 @@ def test_replacement_updates_historical_ingredients_and_search_without_embedding
     )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_proposal_presentation_relays_catalogue_images_and_null_for_temporary_foodstuffs(
     client: TestClient,
     images: tuple[UUID, UUID, UUID],
@@ -262,7 +265,7 @@ def test_proposal_presentation_relays_catalogue_images_and_null_for_temporary_fo
         assert "imageId" not in definitions["FoodstuffFields"]["properties"]
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_foreign_key_protects_referenced_metadata(
     client: TestClient, images: tuple[UUID, UUID, UUID]
 ) -> None:

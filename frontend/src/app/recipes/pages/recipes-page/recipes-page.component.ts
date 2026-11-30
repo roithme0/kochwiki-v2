@@ -31,12 +31,13 @@ import { RecipesGridControlsService } from '../../services/recipes-grid-controls
 })
 export class RecipesPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
-  private isDestroyed = false;
   private readonly recipeBackendService = inject(RecipeBackendService);
   private readonly snackBarService = inject(SnackBarService);
   readonly dialog = inject(MatDialog);
   readonly pageHeaderService = inject(PageHeaderService);
   readonly recipesGridControlsService = inject(RecipesGridControlsService);
+
+  private isDestroyed = false;
 
   readonly recipeVersionsState = signal<LoadState<RecipeVersionOut[]>>({
     status: 'loading',

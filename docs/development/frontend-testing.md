@@ -16,6 +16,8 @@ npm run format:changed
 npm run lint
 ```
 
+Frontend lint runs ESLint and Stylelint. Stylesheet rules in `frontend/src/` require a blank line before them, with exceptions for the first rule in a nested block and rules immediately below a comment. Run `npm run lint:styles -- --fix` from **frontend/** to fix stylesheet spacing.
+
 The default unit suite runs in jsdom; `test:browser` runs `*.browser.spec.ts` in headless Chromium. App validation includes both suites. See [Angular test configuration](../../frontend/angular.json) and [browser configuration](../../frontend/vitest.browser.config.ts).
 
 Browser component failure screenshots and traces are under `frontend/test-results/browser/` and uploaded on CI failure.

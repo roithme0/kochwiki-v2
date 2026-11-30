@@ -18,7 +18,7 @@
   <!-- ingredients -->
   <div class="ingredients-wrapper" formArrayName="ingredients">
     @for (ingredient of ingredients.controls; track ingredient) {
-      <div class="ingredient-wrapper" formGroupName="{{ $index }}">
+      <div formGroupName="{{ $index }}" class="ingredient-wrapper">
         <app-ingredient-field
           [foodstuff]="foodstuffFor(ingredient.controls.foodstuffId.value)"
           [amountControl]="ingredient.controls.amount"
@@ -43,8 +43,8 @@
       matButton="tonal"
       type="button"
       color="accent"
-      (click)="openFoodstuffSelectionDialog()"
       class="add-ingredient-button"
+      (click)="openFoodstuffSelectionDialog()"
     >
       <mat-icon aria-hidden="true" fontIcon="add" />
       Zutat hinzufügen

@@ -20,11 +20,12 @@ export class FoodstuffCatalogueService {
     status: 'loading',
     data: [],
   });
+  readonly foodstuffs = computed(() => this.state().data);
+
   private readonly loadFailed = new Subject<void>();
   private requestId = 0;
 
   readonly state = this.loadState.asReadonly();
-  readonly foodstuffs = computed(() => this.state().data);
   readonly loadFailed$ = this.loadFailed.asObservable();
 
   constructor() {

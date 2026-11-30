@@ -1,0 +1,29 @@
+﻿:host,
+main {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+main {
+  position: relative;
+}
+
+article {
+  height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.spacer {
+  height: 8rem;
+}
+
+.state {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}

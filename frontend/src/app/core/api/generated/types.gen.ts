@@ -72,6 +72,65 @@ export type FoodstuffCreate = {
 };
 
 /**
+ * FoodstuffDetailOut
+ */
+export type FoodstuffDetailOut = {
+    /**
+     * Brand
+     */
+    brand: string | null;
+    /**
+     * Carbs
+     */
+    carbs: number | null;
+    /**
+     * Details
+     */
+    details: string | null;
+    /**
+     * Fat
+     */
+    fat: number | null;
+    /**
+     * Fiber
+     */
+    fiber: number | null;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Imageid
+     */
+    imageId: string | null;
+    /**
+     * Isowner
+     */
+    isOwner: boolean;
+    /**
+     * Kcal
+     */
+    kcal: number | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Protein
+     */
+    protein: number | null;
+    /**
+     * Recipeversionids
+     */
+    recipeVersionIds: Array<string>;
+    unit: Unit;
+    /**
+     * Unitverbose
+     */
+    unitVerbose: string;
+};
+
+/**
  * FoodstuffImageOut
  */
 export type FoodstuffImageOut = {
@@ -1186,7 +1245,7 @@ export type GetFoodstuffFoodstuffsFoodstuffIdGetResponses = {
     /**
      * Successful Response
      */
-    200: FoodstuffOut;
+    200: FoodstuffDetailOut;
 };
 
 export type GetFoodstuffFoodstuffsFoodstuffIdGetResponse = GetFoodstuffFoodstuffsFoodstuffIdGetResponses[keyof GetFoodstuffFoodstuffsFoodstuffIdGetResponses];

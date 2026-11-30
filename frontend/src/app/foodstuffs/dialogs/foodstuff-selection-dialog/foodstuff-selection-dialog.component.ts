@@ -45,8 +45,6 @@ export interface FoodstuffSelectionDialogData {
 })
 export class FoodstuffSelectionDialogComponent {
   readonly images = inject(FoodstuffImageService);
-  readonly placeholder = foodstuffImagePlaceholder;
-
   readonly data = inject<FoodstuffSelectionDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef =
     inject<MatDialogRef<FoodstuffSelectionDialogComponent, FoodstuffOut[]>>(
@@ -56,8 +54,10 @@ export class FoodstuffSelectionDialogComponent {
   private readonly destroyRef = inject(DestroyRef);
   readonly catalogue = inject(FoodstuffCatalogueService);
 
-  readonly searchValue = signal('');
+  readonly placeholder = foodstuffImagePlaceholder;
   readonly existingFoodstuffIds = new Set(this.data.existingFoodstuffIds);
+
+  readonly searchValue = signal('');
   private readonly pendingFoodstuffs = signal<
     ReadonlyMap<number, FoodstuffOut>
   >(new Map());
@@ -67,6 +67,7 @@ export class FoodstuffSelectionDialogComponent {
   readonly selectedFoodstuffs = computed(() => [
     ...this.pendingFoodstuffs().values(),
   ]);
+
   openCreateFoodstuffDialog(): void {
     this.dialog
       .open<FoodstuffCreateDialogComponent, undefined, FoodstuffOut>(

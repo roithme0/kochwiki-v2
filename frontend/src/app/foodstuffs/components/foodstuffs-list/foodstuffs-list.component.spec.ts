@@ -17,7 +17,7 @@ import {
     (activated)="activated.push($event.id)"
     (resetSearch)="query.set('')"
   >
-    <ng-template foodstuffListStatus let-item>{{ item.id }}</ng-template>
+    <ng-template let-item foodstuffListStatus>{{ item.id }}</ng-template>
   </app-foodstuffs-list>`,
 })
 class HostComponent {
@@ -32,7 +32,9 @@ class HostComponent {
     foodstuffOut({ id: 2, name: 'Apfel', brand: 'Obst' }),
     foodstuffOut({ id: 3, name: 'apfel', details: 'Rot' }),
   ];
+
   query = signal('');
+
   disabled = new Set([2]);
   pressed: ReadonlySet<number> | undefined = new Set([1]);
   activated: number[] = [];

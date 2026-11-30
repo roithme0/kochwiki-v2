@@ -3,11 +3,15 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, Subject } from 'rxjs';
 import type {
   FoodstuffCreate,
+  FoodstuffDetailOut,
   FoodstuffOut,
   FoodstuffUpdate,
 } from '../../core/api/generated';
 import { array } from 'zod/mini';
-import { zFoodstuffOut } from '../../core/api/generated/zod.gen';
+import {
+  zFoodstuffDetailOut,
+  zFoodstuffOut,
+} from '../../core/api/generated/zod.gen';
 import { requestApiResponse } from '../../core/api/request-api-response';
 import { backendUrl } from '../../core/constants/api';
 
@@ -34,12 +38,12 @@ export class FoodstuffBackendService {
       foodstuffListSchema,
     );
 
-  getFoodstuffById = (id: number): Promise<FoodstuffOut> =>
+  getFoodstuffById = (id: number): Promise<FoodstuffDetailOut> =>
     requestApiResponse(
       this.httpClient,
       'GET',
       `${backendUrl}/foodstuffs/${id}`,
-      zFoodstuffOut,
+      zFoodstuffDetailOut,
     );
 
   patchFoodstuff = (
