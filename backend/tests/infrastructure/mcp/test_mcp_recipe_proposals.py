@@ -78,7 +78,7 @@ def proposal_payload(owner_id: int) -> RecipeProposalCreate:
 
 
 def test_proposal_mcp_workflow_refinement_repeat_save_and_lifecycle(
-    recipe_session: UserOut, mcp_headers: dict[str, str], mcp_user: UserOut
+    signed_in_user: UserOut, mcp_headers: dict[str, str], mcp_user: UserOut
 ) -> None:
     payload = proposal_payload(mcp_user.id)
     with SessionLocal.begin() as session:

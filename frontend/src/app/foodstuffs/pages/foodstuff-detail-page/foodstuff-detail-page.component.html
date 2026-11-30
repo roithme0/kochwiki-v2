@@ -1,0 +1,25 @@
+﻿<main>
+  @if (status() === 'loading') {
+    <div class="state"><mat-spinner diameter="25" /></div>
+  } @else if (status() === 'missing') {
+    <div class="state">
+      <app-error-hint>Lebensmittel wurde nicht gefunden.</app-error-hint>
+    </div>
+  } @else if (status() === 'error') {
+    <div class="state">
+      <app-error-hint>Lebensmittel konnte nicht geladen werden.</app-error-hint>
+      <button mat-button type="button" (click)="load()">
+        Erneut versuchen
+      </button>
+    </div>
+  } @else if (foodstuff(); as item) {
+    <article>
+      <app-foodstuff-presentation [foodstuff]="item" />
+      <div class="spacer"></div>
+    </article>
+    <app-floating-actions
+      [actions]="actions()"
+      (activated)="activateAction($event)"
+    />
+  }
+</main>

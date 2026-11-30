@@ -100,7 +100,7 @@ def storage(client: TestClient, kind: ImageKind) -> Iterator[Mock]:
         client.app.dependency_overrides.pop(adapter_dependency)
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_content_handoff_response_has_no_cache_or_cookie_headers(
     client: TestClient, kind: ImageKind, storage: Mock
 ) -> None:
@@ -124,7 +124,7 @@ def start_upload(client: TestClient, kind: ImageKind) -> UUID:
     return UUID(response.json()["uploadId"])
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_start_and_complete_persist_only_validated_metadata(
     client: TestClient, kind: ImageKind, storage: Mock
 ) -> None:
@@ -168,7 +168,7 @@ def test_start_and_complete_persist_only_validated_metadata(
         (b"not a png", 400, "Image must be a valid PNG"),
     ],
 )
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_rejected_completion(
     client: TestClient,
     kind: ImageKind,
@@ -186,7 +186,7 @@ def test_rejected_completion(
     storage.write.assert_not_called()
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_storage_errors_are_sanitized(
     client: TestClient, kind: ImageKind, storage: Mock
 ) -> None:
@@ -203,7 +203,7 @@ def test_storage_errors_are_sanitized(
     assert response.json() == {"detail": "Image upload could not be completed"}
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_persistence_errors_are_sanitized(client: TestClient, kind: ImageKind) -> None:
     uploads = Mock(spec=ImageTransfers)
     uploads.complete.side_effect = ImagePersistenceFailed(cleanup_pending=True)
@@ -230,7 +230,7 @@ def test_persistence_errors_are_sanitized(client: TestClient, kind: ImageKind) -
         client.app.dependency_overrides.pop(upload_dependency)
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_storage_not_configured(
     client: TestClient, kind: ImageKind, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -251,7 +251,7 @@ def test_storage_not_configured(
     assert response.headers["cache-control"] == "no-store"
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_malformed_upload_id(
     client: TestClient, kind: ImageKind, storage: Mock
 ) -> None:
@@ -262,7 +262,7 @@ def test_malformed_upload_id(
     storage.read.assert_not_called()
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_content_uses_persisted_key_without_reading_object(
     client: TestClient, kind: ImageKind, storage: Mock
 ) -> None:
@@ -289,7 +289,7 @@ def test_content_uses_persisted_key_without_reading_object(
     storage.inspect.assert_not_called()
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_content_missing_image_and_invalid_id(
     client: TestClient, kind: ImageKind, storage: Mock
 ) -> None:
@@ -304,7 +304,7 @@ def test_content_missing_image_and_invalid_id(
     storage.image_handoff.assert_not_called()
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_content_rejects_other_kind(
     client: TestClient, kind: ImageKind, storage: Mock
 ) -> None:
@@ -326,7 +326,7 @@ def test_content_rejects_other_kind(
     storage.image_handoff.assert_not_called()
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_content_signing_failure_is_sanitized(
     client: TestClient, kind: ImageKind, storage: Mock
 ) -> None:
@@ -598,7 +598,7 @@ def test_recipe_upload_can_retry_after_storage_failure_but_not_after_completion(
     authenticated_client: TestClient,
     storage: Mock,
     kind: ImageKind,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
 ) -> None:
     client = authenticated_client
     upload_id = start_upload(client, kind)
@@ -612,7 +612,7 @@ def test_recipe_upload_can_retry_after_storage_failure_but_not_after_completion(
             RecipeImageUpload if kind == ImageKind.RECIPE else FoodstuffImageUpload,
             upload_id,
         )
-        assert pending is not None and pending.uploader_id == recipe_session.id
+        assert pending is not None and pending.uploader_id == signed_in_user.id
         assert session.scalar(select(func.count()).select_from(ImageAsset)) == 0
     storage.read.side_effect = None
     storage.read.return_value = png()
@@ -628,7 +628,7 @@ def test_concurrent_recipe_completions_process_the_upload_once(
     authenticated_client: TestClient,
     storage: Mock,
     kind: ImageKind,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
 ) -> None:
     upload_id = start_upload(authenticated_client, kind)
     uploads = (
@@ -645,7 +645,7 @@ def test_concurrent_recipe_completions_process_the_upload_once(
         if second:
             second_started.set()
         try:
-            uploads.complete(upload_id, recipe_session.id)
+            uploads.complete(upload_id, signed_in_user.id)
         except ImageUploadNotFound:
             return 404
         return 200
@@ -679,7 +679,7 @@ def test_recipe_image_and_pending_upload_have_one_commit_outcome(
     authenticated_client: TestClient,
     storage: Mock,
     kind: ImageKind,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
     failure_stage: str,
 ) -> None:
     client = authenticated_client
@@ -718,13 +718,13 @@ def test_recipe_image_and_pending_upload_have_one_commit_outcome(
         if failure_stage == "before_commit":
             assert response.status_code == HTTPStatus.SERVICE_UNAVAILABLE
             assert response.json() == {"detail": "Image upload could not be completed"}
-            assert pending is not None and pending.uploader_id == recipe_session.id
+            assert pending is not None and pending.uploader_id == signed_in_user.id
             assert images == []
             storage.delete.assert_called_once_with(storage.write.call_args.args[0])
         else:
             assert response.status_code == HTTPStatus.OK
             assert pending is None
-            assert len(images) == 1 and images[0].uploader_id == recipe_session.id
+            assert len(images) == 1 and images[0].uploader_id == signed_in_user.id
             storage.delete.assert_called_once_with(
                 f"{kind.value}-image-uploads/{upload_id}"
             )

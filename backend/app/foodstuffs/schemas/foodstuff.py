@@ -82,3 +82,7 @@ class FoodstuffUpdate(FoodstuffFields):
 
 class FoodstuffOut(FoodstuffSummaryOut):
     recipeVersionIds: list[UUID]
+
+
+class FoodstuffDetailOut(FoodstuffOut):
+    isOwner: bool

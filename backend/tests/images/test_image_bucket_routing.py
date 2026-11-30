@@ -20,7 +20,7 @@ from tests.infrastructure.storage.test_storage_adapter import configuration
 
 
 @pytest.mark.parametrize("kind", list(ImageKind))
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_routes_isolate_uploads_and_content_by_configured_bucket(
     client: TestClient,
     kind: ImageKind,

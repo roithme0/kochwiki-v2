@@ -20,6 +20,15 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
   },
   {
+    path: 'foodstuffs/:id',
+    loadComponent: () =>
+      import('./foodstuffs/pages/foodstuff-detail-page/foodstuff-detail-page.component').then(
+        ({ FoodstuffDetailPageComponent }) => FoodstuffDetailPageComponent,
+      ),
+    title: 'Lebensmittel',
+    canActivate: [AuthGuard],
+  },
+  {
     path: 'recipes',
     canActivate: [AuthGuard],
     children: [

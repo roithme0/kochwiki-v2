@@ -11,18 +11,18 @@
     <app-foodstuffs-list
       class="foodstuffs-viewport"
       [foodstuffs]="catalogue.state().data"
-      [searchValue]="foodstuffSearchState.searchBy()"
+      [searchValue]="foodstuffsPageState.searchBy()"
       [showResetWhenEmpty]="false"
       emptyMessage="Keine passenden Lebensmittel gefunden."
       emptyCatalogueMessage="Keine Lebensmittel vorhanden."
-      (activated)="openFoodstuffDialog($event)"
-      (resetSearch)="foodstuffSearchState.clearSearch()"
+      (activated)="openFoodstuff($event)"
+      (resetSearch)="foodstuffsPageState.clearSearch()"
     />
 
     <div class="bottom-elements">
       <app-foodstuffs-search
-        [searchValue]="foodstuffSearchState.searchBy()"
-        (searchValueChange)="foodstuffSearchState.searchBy = $event"
+        [searchValue]="foodstuffsPageState.searchBy()"
+        (searchValueChange)="foodstuffsPageState.searchBy = $event"
       />
       <button
         mat-mini-fab

@@ -8,7 +8,8 @@ import { FoodstuffImageService } from '../../services/foodstuff-image.service';
 import { RecipeBackendService } from '../../../recipes/services/recipe-backend.service';
 import { PageHeaderService } from '../../../core/services/page-header.service';
 import { SnackBarService } from '../../../core/services/snack-bar.service';
-import { FoodstuffPresentationDialogComponent } from '../../dialogs/foodstuff-presentation-dialog/foodstuff-presentation-dialog.component';
+import { Router } from '@angular/router';
+import { FoodstuffsPageStateService } from '../../services/foodstuffs-page-state.service';
 import { FoodstuffsPageComponent } from './foodstuffs-page.component';
 
 it('centers the empty search and retains it after a refresh failure', async () => {
@@ -36,7 +37,7 @@ it('centers the empty search and retains it after a refresh failure', async () =
   host.style.width = '320px';
   fixture.detectChanges();
   await fixture.whenStable();
-  fixture.componentInstance.foodstuffSearchState.searchBy = 'missing';
+  fixture.componentInstance.foodstuffsPageState.searchBy = 'missing';
   fixture.detectChanges();
 
   const viewport = host.querySelector<HTMLElement>('app-foodstuffs-list')!;
@@ -117,6 +118,7 @@ it.each([320, 640])(
   async (width) => {
     await page.viewport(width, 800);
     const open = vi.fn();
+    const navigate = vi.fn();
     const records = Array.from({ length: 30 }, (_, id) =>
       foodstuffOut({ id, name: `Item ${String(id).padStart(2, '0')}` }),
     );
@@ -139,6 +141,7 @@ it.each([320, 640])(
         { provide: PageHeaderService, useValue: { updateHeader: vi.fn() } },
         { provide: SnackBarService, useValue: { open: vi.fn() } },
         { provide: MatDialog, useValue: { open } },
+        { provide: Router, useValue: { navigate } },
       ],
     });
     const fixture = TestBed.createComponent(FoodstuffsPageComponent);
@@ -184,19 +187,70 @@ it.each([320, 640])(
     expect(document.activeElement).toBe(rows[29]);
     expect(rows[29].matches(':focus-visible')).toBe(true);
     await userEvent.keyboard('{Enter}');
-    expect(open).toHaveBeenCalledTimes(1);
-    expect(open).toHaveBeenLastCalledWith(
-      FoodstuffPresentationDialogComponent,
-      expect.objectContaining({
-        data: { foodstuff: records[29], editable: true },
-      }),
-    );
+    expect(navigate).toHaveBeenCalledWith(['/foodstuffs', records[29].id]);
+    expect(
+      fixture.componentInstance.foodstuffsPageState.scrollTop,
+    ).toBeGreaterThan(0);
     await userEvent.keyboard(' ');
-    expect(open).toHaveBeenCalledTimes(2);
-    fixture.componentInstance.foodstuffSearchState.searchBy = 'Item 00';
+    expect(navigate).toHaveBeenCalledTimes(2);
+    fixture.componentInstance.foodstuffsPageState.searchBy = 'Item 00';
     fixture.detectChanges();
     await fixture.whenStable();
     expect(viewport.scrollTop).toBe(0);
     fixture.destroy();
   },
 );
+
+it('restores the filtered list offset once and clamps it after the catalogue shrinks', async () => {
+  const records = Array.from({ length: 40 }, (_, id) =>
+    foodstuffOut({ id: id + 1, name: `Item ${String(id).padStart(2, '0')}` }),
+  );
+  const getAllFoodstuffs = vi.fn().mockResolvedValue(records);
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: FoodstuffBackendService,
+        useValue: { getAllFoodstuffs, foodstuffsChanged$: new Subject<void>() },
+      },
+      {
+        provide: RecipeBackendService,
+        useValue: { recipesChanged$: new Subject<void>() },
+      },
+      { provide: FoodstuffImageService, useValue: {} },
+      { provide: PageHeaderService, useValue: { updateHeader: vi.fn() } },
+      { provide: SnackBarService, useValue: { open: vi.fn() } },
+      { provide: MatDialog, useValue: { open: vi.fn() } },
+      { provide: Router, useValue: { navigate: vi.fn() } },
+    ],
+  });
+  const state = TestBed.inject(FoodstuffsPageStateService);
+  state.searchBy = 'Item';
+  state.scrollTop = 100000;
+  state.restoreScroll = true;
+  const fixture = TestBed.createComponent(FoodstuffsPageComponent);
+  const host = fixture.nativeElement as HTMLElement;
+  host.style.height = '600px';
+  document.body.appendChild(host);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  await fixture.whenStable();
+  const viewport = host.querySelector<HTMLElement>('app-foodstuffs-list')!;
+  expect(viewport.scrollTop).toBeGreaterThan(0);
+  expect(viewport.scrollTop).toBeCloseTo(
+    viewport.scrollHeight - viewport.clientHeight,
+    0,
+  );
+  expect(state.restoreScroll).toBe(false);
+  viewport.scrollTop = 100;
+  await fixture.componentInstance.catalogue.refresh();
+  fixture.detectChanges();
+  await fixture.whenStable();
+  expect(viewport.scrollTop).toBe(100);
+  state.searchBy = 'Item 00';
+  fixture.detectChanges();
+  await fixture.whenStable();
+  expect(viewport.scrollTop).toBe(0);
+  expect(state.scrollTop).toBe(0);
+  fixture.destroy();
+});

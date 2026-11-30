@@ -89,7 +89,7 @@ export class RecipePageComponent implements OnInit {
     );
     if (!persisted) return;
     this.dialog.open(FoodstuffPresentationDialogComponent, {
-      data: { foodstuff: persisted.foodstuff, editable: false },
+      data: { foodstuff: persisted.foodstuff },
       width: '100vw',
       maxWidth: 'min(var(--app-max-width), 100vw)',
       height: '100dvh',

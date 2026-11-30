@@ -7,6 +7,7 @@ import {
   runInInjectionContext,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { RecipeBackendService } from '../../../recipes/services/recipe-backend.service';
 import { PageHeaderService } from '../../../core/services/page-header.service';
@@ -45,6 +46,7 @@ describe('FoodstuffsPageComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         FoodstuffCatalogueService,
+        { provide: Router, useValue: { navigate: vi.fn() } },
         {
           provide: ElementRef,
           useValue: new ElementRef(document.createElement('div')),

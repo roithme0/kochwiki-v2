@@ -20,7 +20,8 @@ Foodstuffs are user-owned catalogue entries used by [recipes](recipes.md) as ing
 - Details describe the shared catalogue item, while recipe-specific preparation actions belong in recipe instructions. Details matter for food selection and nutrition research.
 - Unknown nutrition is stored as `null`. Zero means a known zero value.
 - Each user manages a personal catalogue. Lists, selection, and AI search include only that user's entries; only the owner can modify, delete, or submit them for recipe use.
-- Foodstuff records remain readable under existing authentication, including inside another user's recipe. Reading does not permit selecting or changing the entry.
+- Foodstuff records remain readable under existing authentication, including inside another user's recipe. The detail response identifies whether the caller owns the entry; reading does not permit selecting or changing it.
+- Catalogue entries open at shareable detail URLs. The catalogue retains its search and scroll position when returning from a detail; recipe ingredients open a read-only presentation.
 - Recipe versions reference their owner's foodstuffs. Changes to nutrition values or units affect the owner's recipe calculations, including historical versions.
 - A foodstuff cannot be deleted while any recipe version references it.
 - New image attachments must come from the owner's uploads. Changing a foodstuff's image leaves other foodstuffs unchanged.

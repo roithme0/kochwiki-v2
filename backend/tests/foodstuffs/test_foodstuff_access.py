@@ -43,7 +43,7 @@ def shared_foodstuff(authenticated_client: TestClient) -> FoodstuffOut:
 def test_missing_session_prevents_foodstuff_access_and_mutation(
     client: TestClient,
     shared_foodstuff: FoodstuffOut,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
     method: str,
     path: str,
     status: int,
@@ -53,7 +53,7 @@ def test_missing_session_prevents_foodstuff_access_and_mutation(
         method,
         path.format(foodstuff_id=shared_foodstuff.id),
         json=payload_for(method),
-        headers={"X-Application-User": f"kochwiki:{recipe_session.id}"},
+        headers={"X-Application-User": f"kochwiki:{signed_in_user.id}"},
     )
     assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.json() == {"detail": "Authentication required."}
@@ -62,7 +62,7 @@ def test_missing_session_prevents_foodstuff_access_and_mutation(
     with SessionLocal() as session:
         assert [
             foodstuff_out(item)
-            for item in list_foodstuffs(session, owner_id=recipe_session.id)
+            for item in list_foodstuffs(session, owner_id=signed_in_user.id)
         ] == [shared_foodstuff]
 
 
@@ -70,14 +70,14 @@ def test_missing_session_prevents_foodstuff_access_and_mutation(
 def test_other_users_can_read_but_not_mutate_foodstuffs_and_renew_sessions(
     client: TestClient,
     shared_foodstuff: FoodstuffOut,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
     sign_in: Callable[[TestClient], UserOut],
     method: str,
     path: str,
     status: int,
 ) -> None:
     caller = sign_in(client)
-    assert caller.id != recipe_session.id
+    assert caller.id != signed_in_user.id
     secret = client.cookies.get(SESSION_COOKIE, path="/")
     with SessionLocal.begin() as session:
         previous_activity = session.scalar(
@@ -107,7 +107,7 @@ def test_other_users_can_read_but_not_mutate_foodstuffs_and_renew_sessions(
         )
         saved = [
             foodstuff_out(item)
-            for item in list_foodstuffs(session, owner_id=recipe_session.id)
+            for item in list_foodstuffs(session, owner_id=signed_in_user.id)
         ]
     assert renewed_activity is not None
     assert renewed_activity > previous_activity
@@ -122,7 +122,9 @@ def test_other_users_can_read_but_not_mutate_foodstuffs_and_renew_sessions(
             ] == [created]
     elif method == "GET":
         assert response.json() == (
-            shared_foodstuff.model_dump(mode="json") if "{foodstuff_id}" in path else []
+            {**shared_foodstuff.model_dump(mode="json"), "isOwner": False}
+            if "{foodstuff_id}" in path
+            else []
         )
 
 
@@ -196,3 +198,20 @@ def test_foodstuff_contract_declares_authentication(
         ] == {
             "$ref": "#/components/schemas/ErrorResponse",
         }
+
+
+def test_detail_reports_owner_without_changing_base_contract(
+    authenticated_client: TestClient, shared_foodstuff: FoodstuffOut
+) -> None:
+    detail = authenticated_client.get(f"/foodstuffs/{shared_foodstuff.id}")
+    assert detail.status_code == HTTPStatus.OK
+    assert detail.json() == {
+        **shared_foodstuff.model_dump(mode="json"),
+        "isOwner": True,
+    }
+    assert "isOwner" not in authenticated_client.get("/foodstuffs").json()[0]
+    patched = authenticated_client.patch(
+        f"/foodstuffs/{shared_foodstuff.id}", json={"name": "Updated"}
+    )
+    assert patched.status_code == HTTPStatus.OK
+    assert "isOwner" not in patched.json()

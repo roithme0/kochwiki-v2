@@ -210,6 +210,26 @@ export const zFoodstuffCreate = z.strictObject({
 });
 
 /**
+ * FoodstuffDetailOut
+ */
+export const zFoodstuffDetailOut = z.strictObject({
+    brand: z.nullable(z.string()),
+    carbs: z.nullable(z.number().check(z.gte(0))),
+    details: z.nullable(z.string()),
+    fat: z.nullable(z.number().check(z.gte(0))),
+    fiber: z.nullable(z.number().check(z.gte(0))),
+    id: z.int().check(z.gt(0)),
+    imageId: z.nullable(z.uuid()),
+    isOwner: z.boolean(),
+    kcal: z.nullable(z.number().check(z.gte(0))),
+    name: z.string(),
+    protein: z.nullable(z.number().check(z.gte(0))),
+    recipeVersionIds: z.array(z.uuid()),
+    unit: zUnit,
+    unitVerbose: z.string()
+});
+
+/**
  * FoodstuffOut
  */
 export const zFoodstuffOut = z.strictObject({
