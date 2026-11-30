@@ -7,12 +7,12 @@
     <mat-icon matPrefix class="search-icon" fontIcon="search" />
     <input
       #searchValueField
-      [value]="searchValue()"
-      (input)="searchValueChange.emit(searchValueField.value)"
       placeholder="Rezepte suchen …"
       aria-label="Rezepte suchen"
       matInput
       autocomplete="off"
+      [value]="searchValue()"
+      (input)="searchValueChange.emit(searchValueField.value)"
     />
     @if (searchValue() !== '') {
       <button

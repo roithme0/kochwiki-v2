@@ -6,14 +6,14 @@
   @if (state().imagePreview(); as preview) {
     @for (attempt of [state().previewGeneration()]; track attempt) {
       <img
-        [src]="preview"
         alt="Bildvorschau"
+        [src]="preview"
         (load)="state().imageLoaded(preview, attempt)"
         (error)="state().imageLoadFailed(preview, attempt)"
       />
     }
   } @else {
-    <img [src]="placeholder()" alt="Kein Bild vorhanden" />
+    <img alt="Kein Bild vorhanden" [src]="placeholder()" />
   }
   <div class="image-actions">
     @if (feedback(); as message) {

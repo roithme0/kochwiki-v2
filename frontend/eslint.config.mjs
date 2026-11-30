@@ -62,5 +62,8 @@ export default defineConfig(
       angular.configs.templateRecommended,
       angular.configs.templateAccessibility,
     ],
+    rules: {
+      '@angular-eslint/template/attributes-order': 'error',
+    },
   },
 );

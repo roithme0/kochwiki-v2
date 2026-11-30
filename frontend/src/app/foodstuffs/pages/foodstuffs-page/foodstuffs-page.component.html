@@ -10,11 +10,11 @@
   } @else {
     <app-foodstuffs-list
       class="foodstuffs-viewport"
+      emptyMessage="Keine passenden Lebensmittel gefunden."
+      emptyCatalogueMessage="Keine Lebensmittel vorhanden."
       [foodstuffs]="catalogue.state().data"
       [searchValue]="foodstuffsPageState.searchBy()"
       [showResetWhenEmpty]="false"
-      emptyMessage="Keine passenden Lebensmittel gefunden."
-      emptyCatalogueMessage="Keine Lebensmittel vorhanden."
       (activated)="openFoodstuff($event)"
       (resetSearch)="foodstuffsPageState.clearSearch()"
     />
@@ -26,8 +26,8 @@
       />
       <button
         mat-mini-fab
-        (click)="openCreateFoodstuffDialog()"
         class="create-foodstuff-button"
+        (click)="openCreateFoodstuffDialog()"
       >
         <mat-icon
           aria-hidden="false"

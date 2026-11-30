@@ -17,7 +17,7 @@ import {
     (activated)="activated.push($event.id)"
     (resetSearch)="query.set('')"
   >
-    <ng-template foodstuffListStatus let-item>{{ item.id }}</ng-template>
+    <ng-template let-item foodstuffListStatus>{{ item.id }}</ng-template>
   </app-foodstuffs-list>`,
 })
 class HostComponent {
