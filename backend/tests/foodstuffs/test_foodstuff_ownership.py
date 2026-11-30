@@ -31,7 +31,7 @@ from tests.foodstuffs.test_foodstuff_semantic import FakeProvider, service
 
 def test_personal_catalogues_keep_foreign_recipes_readable(
     client: TestClient,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
     sign_in: Callable[[TestClient], UserOut],
 ) -> None:
     food = client.post(
@@ -46,7 +46,7 @@ def test_personal_catalogues_keep_foreign_recipes_readable(
         },
     ).json()
     second = sign_in(client)
-    assert second.id != recipe_session.id
+    assert second.id != signed_in_user.id
     assert client.get("/foodstuffs").json() == []
     assert client.get(f"/foodstuffs/{food['id']}").status_code == HTTPStatus.OK
     readable = client.get(f"/recipes/{recipe['recipeLineageId']}").json()
@@ -62,7 +62,7 @@ def test_personal_catalogues_keep_foreign_recipes_readable(
     assert (
         client.post(
             "/foodstuffs",
-            json={"name": "Spoof", "unit": "G", "owner_id": recipe_session.id},
+            json={"name": "Spoof", "unit": "G", "owner_id": signed_in_user.id},
         ).status_code
         == HTTPStatus.UNPROCESSABLE_CONTENT
     )
@@ -73,7 +73,7 @@ def test_personal_catalogues_keep_foreign_recipes_readable(
 )
 def test_every_submitted_recipe_path_rejects_foreign_foodstuffs(
     client: TestClient,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
     sign_in: Callable[[TestClient], UserOut],
     operation: str,
 ) -> None:
@@ -110,7 +110,7 @@ def test_every_submitted_recipe_path_rejects_foreign_foodstuffs(
 
 
 def test_proposals_revalidate_ownership_and_rollback_temporary_foodstuffs(
-    client: TestClient, recipe_session: UserOut, provider_user: Callable[[str], UserOut]
+    client: TestClient, signed_in_user: UserOut, provider_user: Callable[[str], UserOut]
 ) -> None:
     food_id = client.post("/foodstuffs", json={"name": "Oats", "unit": "G"}).json()[
         "id"
@@ -144,20 +144,20 @@ def test_proposals_revalidate_ownership_and_rollback_temporary_foodstuffs(
         }
     )
     with SessionLocal.begin() as session:
-        proposal = store.create(session, payload, user_id=recipe_session.id)
+        proposal = store.create(session, payload, user_id=signed_in_user.id)
         food = session.get(Foodstuff, food_id)
         assert food is not None
         food.owner_id = other.id
     with SessionLocal() as session:
         with pytest.raises(ForbiddenError):
-            store.create(session, payload, user_id=recipe_session.id)
+            store.create(session, payload, user_id=signed_in_user.id)
         with pytest.raises(ForbiddenError):
             resolve_recipe_proposal_presentation(
-                session, store, proposal.proposalId, user_id=recipe_session.id
+                session, store, proposal.proposalId, user_id=signed_in_user.id
             )
     with pytest.raises(ForbiddenError):
         save_recipe_proposal(
-            SessionLocal, store, proposal.proposalId, user_id=recipe_session.id
+            SessionLocal, store, proposal.proposalId, user_id=signed_in_user.id
         )
     with SessionLocal() as session:
         assert session.scalar(select(func.count()).select_from(Foodstuff)) == 1
@@ -199,7 +199,7 @@ def test_semantic_search_filters_before_limit_and_keeps_callers_isolated(
 
 
 def test_migrated_image_can_be_retained_but_not_newly_attached(
-    client: TestClient, recipe_session: UserOut, provider_user: Callable[[str], UserOut]
+    client: TestClient, signed_in_user: UserOut, provider_user: Callable[[str], UserOut]
 ) -> None:
     other = provider_user("Other")
     from datetime import datetime
@@ -222,7 +222,7 @@ def test_migrated_image_can_be_retained_but_not_newly_attached(
         )
         session.flush()
         first = Foodstuff(
-            owner_id=recipe_session.id,
+            owner_id=signed_in_user.id,
             name="Migrated",
             unit=Unit.G,
             image_id=image_id,

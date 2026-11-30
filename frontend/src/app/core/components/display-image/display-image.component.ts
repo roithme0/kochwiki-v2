@@ -17,10 +17,13 @@ export class DisplayImageComponent {
   readonly placeholder = input.required<string>();
   readonly alt = input('');
   readonly dimensions = input<{ width: number; height: number } | null>(null);
+
   readonly imageUrl = signal<string | null>(null);
   readonly loading = signal(false);
   readonly generation = signal(0);
+
   private request = 0;
+
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {

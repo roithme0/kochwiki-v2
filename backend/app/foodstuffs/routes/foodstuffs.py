@@ -12,6 +12,7 @@ from app.core.schemas.errors import (
 )
 from app.foodstuffs.schemas.foodstuff import (
     FoodstuffCreate,
+    FoodstuffDetailOut,
     FoodstuffOut,
     FoodstuffUpdate,
 )
@@ -39,13 +40,19 @@ def get_foodstuffs(
 
 @router.get(
     "/foodstuffs/{foodstuff_id}",
-    response_model=FoodstuffOut,
+    response_model=FoodstuffDetailOut,
     responses=NOT_FOUND_RESPONSE,
 )
 def get_foodstuff(
-    foodstuff_id: int, session: Annotated[Session, Depends(get_db)]
-) -> FoodstuffOut:
-    return foodstuffs.foodstuff_out(foodstuffs.get_foodstuff(session, foodstuff_id))
+    foodstuff_id: int,
+    session: Annotated[Session, Depends(get_db)],
+    user: Annotated[User, Depends(require_current_user)],
+) -> FoodstuffDetailOut:
+    foodstuff = foodstuffs.get_foodstuff(session, foodstuff_id)
+    return FoodstuffDetailOut(
+        **foodstuffs.foodstuff_out(foodstuff).model_dump(),
+        isOwner=foodstuff.owner_id == user.id,
+    )
 
 
 @router.post(

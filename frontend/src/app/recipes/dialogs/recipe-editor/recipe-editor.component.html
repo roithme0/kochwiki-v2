@@ -9,7 +9,7 @@
     </div>
   }
   @case ('ready') {
-    <form [formGroup]="recipeForm" class="form" [attr.aria-busy]="busy()">
+    <form class="form" [formGroup]="recipeForm" [attr.aria-busy]="busy()">
       <app-section-nav
         #sectionNav
         class="section-nav"

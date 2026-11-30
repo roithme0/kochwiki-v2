@@ -14,7 +14,7 @@ from app.recipes.schemas.recipe import RecipeVersionOut
 from app.recipes.services.proposal_store import RecipeProposalStore
 from app.recipes.services.recipes import discard_recipe_draft
 
-pytestmark = pytest.mark.usefixtures("recipe_session")
+pytestmark = pytest.mark.usefixtures("signed_in_user")
 
 
 def prepare(client: TestClient) -> RecipeProposalOut:
@@ -55,7 +55,7 @@ def prepare(client: TestClient) -> RecipeProposalOut:
 
 def test_save_creates_ingredients_and_repeated_save_returns_same_draft(
     client: TestClient,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
 ) -> None:
     proposal = prepare(client)
     url = f"/recipe-proposals/{proposal.proposalId}/save"
@@ -66,7 +66,7 @@ def test_save_creates_ingredients_and_repeated_save_returns_same_draft(
     assert draft.ingredients[0].foodstuff.name == "Beans"
     assert client.post(url).json() == response.json()
     with SessionLocal() as session:
-        assert len(list_foodstuffs(session, owner_id=recipe_session.id)) == 1
+        assert len(list_foodstuffs(session, owner_id=signed_in_user.id)) == 1
     with SessionLocal.begin() as session:
         discard_recipe_draft(session, draft.recipeLineageId, draft.recipeVersionId)
     assert client.post(url).status_code == HTTPStatus.NOT_FOUND
@@ -85,7 +85,7 @@ def test_unknown_proposal_does_not_create_data(client: TestClient) -> None:
 
 def test_missing_source_fails_without_creating_temporary_foodstuffs(
     client: TestClient,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
 ) -> None:
     proposal = prepare(client)
     with SessionLocal() as session:
@@ -98,4 +98,4 @@ def test_missing_source_fails_without_creating_temporary_foodstuffs(
         == HTTPStatus.NOT_FOUND
     )
     with SessionLocal() as session:
-        assert list_foodstuffs(session, owner_id=recipe_session.id) == []
+        assert list_foodstuffs(session, owner_id=signed_in_user.id) == []

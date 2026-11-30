@@ -15,6 +15,7 @@ import { TextRevealComponent } from '../../components/text-reveal/text-reveal.co
 export class HomePageComponent implements OnInit {
   private readonly document = inject(DOCUMENT);
   readonly pageHeaderService = inject(PageHeaderService);
+
   readonly animateGreeting = this.claimGreetingReveal();
 
   private claimGreetingReveal(): boolean {

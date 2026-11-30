@@ -23,10 +23,12 @@ export class RecipeCreateDialogComponent {
   );
   private readonly recipeBackendService = inject(RecipeBackendService);
   private readonly snackBarService = inject(SnackBarService);
+
   readonly isSubmitting = signal(false);
   private readonly uploading = signal(false);
-  private readonly initialDisableClose = this.dialogRef.disableClose;
   readonly busy = computed(() => this.isSubmitting() || this.uploading());
+
+  private readonly initialDisableClose = this.dialogRef.disableClose;
 
   onUploadingChange(uploading: boolean): void {
     this.uploading.set(uploading);

@@ -33,16 +33,37 @@ export class RecipesGridComponent {
   private readonly elementWidthService = inject(ElementWidthService);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  readonly recipesGridControlsService = inject(RecipesGridControlsService);
 
   private readonly width = this.elementWidthService.observe(
     this.elementRef.nativeElement,
     this.destroyRef,
   );
-  readonly recipesGridControlsService = inject(RecipesGridControlsService);
+
   readonly recipeVersions = input<RecipeVersionOut[]>([]);
+
   private readonly recipeLinks =
     viewChildren<ElementRef<HTMLAnchorElement>>('recipeLink');
+
   readonly cardRowSpans = signal<Partial<Record<string, number>>>({});
+  displayedRecipeVersions = computed((): RecipeVersionOut[] => {
+    let recipeVersions = this.recipeVersions();
+    recipeVersions = this.filterRecipeVersionsByName(recipeVersions);
+    recipeVersions = this.sortRecipeVersions(recipeVersions);
+    return recipeVersions;
+  });
+
+  displayedColumns = computed((): number => {
+    const width = this.width();
+    if (width < 600) {
+      return 2;
+    } else if (width < 900) {
+      return 3;
+    } else {
+      return 4;
+    }
+  });
+
   private readonly cardResizeObserver = new ResizeObserver((entries) => {
     this.cardRowSpans.update((previous) => {
       const updated = { ...previous };
@@ -74,24 +95,6 @@ export class RecipesGridComponent {
     });
     this.destroyRef.onDestroy(() => this.cardResizeObserver.disconnect());
   }
-
-  displayedRecipeVersions = computed((): RecipeVersionOut[] => {
-    let recipeVersions = this.recipeVersions();
-    recipeVersions = this.filterRecipeVersionsByName(recipeVersions);
-    recipeVersions = this.sortRecipeVersions(recipeVersions);
-    return recipeVersions;
-  });
-
-  displayedColumns = computed((): number => {
-    const width = this.width();
-    if (width < 600) {
-      return 2;
-    } else if (width < 900) {
-      return 3;
-    } else {
-      return 4;
-    }
-  });
 
   filterRecipeVersionsByName(
     recipeVersions: RecipeVersionOut[],

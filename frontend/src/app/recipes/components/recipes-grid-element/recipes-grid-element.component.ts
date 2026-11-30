@@ -19,9 +19,11 @@ import { RecipeVersionStateBadgeComponent } from '../../components/recipe-versio
 })
 export class RecipesGridElementComponent {
   readonly images = inject(RecipeImageService);
+
   readonly placeholder = recipeImagePlaceholder;
 
   recipeVersion = input.required<RecipeVersionOut>();
+
   readonly imageUrl = computed(() => {
     const id = this.recipeVersion().imageId;
     return id === null ? null : this.images.contentUrl(id);

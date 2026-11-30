@@ -13,5 +13,6 @@ import { IngredientsListComponent } from '../ingredients-list/ingredients-list.c
 export class IngredientsCardComponent {
   readonly recipe = input.required<RecipePresentation>();
   readonly interactive = input(false);
+
   readonly activated = output<RecipePresentationIngredient>();
 }

@@ -8,6 +8,7 @@ export class AuthNavigationService {
   private readonly activeUser = inject(ActiveUserService);
 
   private readonly pending = signal(false);
+
   readonly redirecting = this.pending.asReadonly();
 
   signIn(): void {

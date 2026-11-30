@@ -55,7 +55,7 @@ def test_invalid_additional_origin_configuration(origin: str) -> None:
 )
 def test_additional_origins_keep_callback_trusted_and_reject_other_requests(
     client: TestClient,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
     monkeypatch: pytest.MonkeyPatch,
     origin: str | None,
     expected_status: int,
@@ -81,7 +81,7 @@ def test_additional_origins_keep_callback_trusted_and_reject_other_requests(
 
 def test_logout_accepts_additional_frontend_origin(
     client: TestClient,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     settings = dependencies.get_settings().model_copy(
@@ -131,7 +131,7 @@ def test_logout_accepts_additional_frontend_origin(
 )
 def test_untrusted_origin_cannot_create_or_renew_session(
     client: TestClient,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
     origin: str | None,
 ) -> None:
     client.headers.pop("Origin")
@@ -162,7 +162,7 @@ def test_untrusted_origin_cannot_create_or_renew_session(
 
 
 def test_duplicate_origins_are_rejected(
-    client: TestClient, recipe_session: UserOut
+    client: TestClient, signed_in_user: UserOut
 ) -> None:
     client.headers.pop("Origin")
     response = client.post(
@@ -190,7 +190,7 @@ def test_duplicate_origins_are_rejected(
 )
 def test_origin_matches_configured_public_origin(
     client: TestClient,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
     monkeypatch: pytest.MonkeyPatch,
     callback: str,
     origin: str,
@@ -203,7 +203,7 @@ def test_origin_matches_configured_public_origin(
         "/recipes", json={"name": "Accepted", "servings": 1}, headers={"Origin": origin}
     )
     assert response.status_code == HTTPStatus.CREATED
-    assert response.json()["ownerId"] == recipe_session.id
+    assert response.json()["ownerId"] == signed_in_user.id
     assert "set-cookie" in response.headers
 
 
@@ -247,7 +247,7 @@ def storage(client: TestClient) -> Iterator[Mock]:
 @pytest.mark.parametrize("origin", [None, "https://attacker.invalid"])
 def test_rejection_precedes_domain_and_storage_operations(
     client: TestClient,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
     storage: Mock,
     method: str,
     path: str,

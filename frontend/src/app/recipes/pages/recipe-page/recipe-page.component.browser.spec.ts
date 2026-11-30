@@ -93,7 +93,7 @@ it('keeps recipe actions visible at narrow width and opens ingredients by keyboa
   expect(open).toHaveBeenCalledWith(
     FoodstuffPresentationDialogComponent,
     expect.objectContaining({
-      data: { foodstuff: ingredient, editable: false },
+      data: { foodstuff: ingredient },
     }),
   );
   const scroll = host.querySelector<HTMLElement>('article')!;

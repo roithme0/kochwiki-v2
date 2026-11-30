@@ -121,7 +121,11 @@ describe('FoodstuffBackendService', () => {
       const response = operation.run(service);
       const request = httpTesting.expectOne(backendUrl + operation.path);
       expect(request.request.method).toBe(operation.method);
-      const body = operation.list ? [foodstuff] : foodstuff;
+      const body = operation.list
+        ? [foodstuff]
+        : operation.method === 'GET'
+          ? { ...foodstuff, isOwner: true }
+          : foodstuff;
       request.flush(body);
       await expect(response).resolves.toEqual(body);
     });
@@ -138,10 +142,29 @@ describe('FoodstuffBackendService', () => {
           issues: expect.any(Array) as object,
         }) as object,
       });
-      request.flush(operation.list ? [foodstuff, body] : body);
+      request.flush(
+        operation.list
+          ? [foodstuff, body]
+          : operation.method === 'GET'
+            ? { ...body, isOwner: false }
+            : body,
+      );
       await rejection;
     });
   });
+
+  it.each([undefined, 'true', null])(
+    'rejects missing or nonboolean detail ownership: %s',
+    async (isOwner) => {
+      const response = service.getFoodstuffById(7);
+      const rejection =
+        expect(response).rejects.toBeInstanceOf(ApiContractError);
+      httpTesting
+        .expectOne(backendUrl + '/foodstuffs/7')
+        .flush({ ...foodstuff, isOwner });
+      await rejection;
+    },
+  );
 
   it('rejects an object where the list endpoint promises an array', async () => {
     const response = service.getAllFoodstuffs();

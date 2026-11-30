@@ -55,7 +55,7 @@ def create_recipe(
     return response.json()
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_saved_recipe_and_resolved_presentation_preserve_minimum_values(
     client: TestClient,
 ) -> None:
@@ -106,7 +106,7 @@ def recipe_presentation_payload(**overrides: object) -> dict[str, object]:
     return payload
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_recipe_presentation_resolver_returns_live_ordered_non_persisted_presentation(
     client: TestClient,
 ) -> None:
@@ -188,7 +188,7 @@ def test_recipe_presentation_resolver_returns_live_ordered_non_persisted_present
     assert updated.json()["kcal"] == {"status": "exact", "value": 100}
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_recipe_presentation_resolver_keeps_nutrient_nullability_independent(
     client: TestClient,
 ) -> None:
@@ -208,7 +208,7 @@ def test_recipe_presentation_resolver_keeps_nutrient_nullability_independent(
     assert response.json()["fat"] == {"status": "exact", "value": 3.5}
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_resolver_calculated_nutrition_can_exceed_request_limits(
     client: TestClient,
 ) -> None:
@@ -234,7 +234,7 @@ def test_resolver_calculated_nutrition_can_exceed_request_limits(
     assert body["preptime"] is None
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_recipe_presentation_resolver_rejects_unknown_and_duplicate_references(
     client: TestClient,
 ) -> None:
@@ -287,7 +287,7 @@ def test_recipe_presentation_resolver_rejects_unknown_and_duplicate_references(
     )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_recipe_presentation_resolver_requires_all_fields(client: TestClient) -> None:
     for field in ("servings", "preptime", "ingredients", "steps"):
         payload = recipe_presentation_payload()
@@ -299,7 +299,7 @@ def test_recipe_presentation_resolver_requires_all_fields(client: TestClient) ->
 
 
 @pytest.mark.parametrize("amount", ["12.5", True, None])
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_resolver_and_recipe_writes_reject_non_numeric_amounts(
     client: TestClient, amount: object
 ) -> None:
@@ -326,7 +326,7 @@ def test_resolver_and_recipe_writes_reject_non_numeric_amounts(
 @pytest.mark.parametrize(
     "field,value", [("servings", "2"), ("servings", True), ("preptime", "10")]
 )
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_resolver_rejects_coerced_integer_fields(
     client: TestClient, field: str, value: object
 ) -> None:
@@ -338,7 +338,7 @@ def test_resolver_rejects_coerced_integer_fields(
     assert response.json()["detail"][0]["loc"] == ["body", field]
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_recipe_presentation_resolver_enforces_bounds_and_closed_objects(
     client: TestClient,
 ) -> None:
@@ -374,7 +374,7 @@ def test_recipe_presentation_resolver_enforces_bounds_and_closed_objects(
     )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_recipe_contract_creates_active_lineage_and_derives_nutrition(
     client: TestClient,
 ) -> None:
@@ -409,7 +409,7 @@ def test_recipe_contract_creates_active_lineage_and_derives_nutrition(
     )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_active_edits_create_history_and_drafts_are_separate(
     client: TestClient,
 ) -> None:
@@ -458,7 +458,7 @@ def test_active_edits_create_history_and_drafts_are_separate(
     )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_drafts_update_in_place_and_publish_without_affecting_other_drafts(
     client: TestClient,
 ) -> None:
@@ -520,7 +520,7 @@ def test_drafts_update_in_place_and_publish_without_affecting_other_drafts(
     )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_duplicate_names_and_foodstuff_references_across_history_and_drafts(
     client: TestClient,
 ) -> None:
@@ -570,7 +570,7 @@ def test_duplicate_names_and_foodstuff_references_across_history_and_drafts(
     )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_foodstuff_lists_all_referencing_recipe_versions(client: TestClient) -> None:
     foodstuff = create_foodstuff(client)
     initial_recipe_version = create_recipe(client, "Initial", foodstuff["id"])
@@ -595,7 +595,7 @@ def test_foodstuff_lists_all_referencing_recipe_versions(client: TestClient) -> 
     )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_validation_and_version_contracts(client: TestClient) -> None:
     invalid = client.post("/foodstuffs", json={"name": "Missing required values"})
     assert invalid.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
@@ -715,7 +715,7 @@ def test_validation_and_version_contracts(client: TestClient) -> None:
     assert "/recipes/{recipe_id}" not in recipe_paths
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_domain_error_responses_match_openapi(client: TestClient) -> None:
     missing = client.get("/foodstuffs/999")
     assert missing.status_code == HTTPStatus.NOT_FOUND
@@ -770,7 +770,7 @@ def test_domain_error_responses_match_openapi(client: TestClient) -> None:
             )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_success_response_media_types_and_bodies_match_openapi(
     client: TestClient,
 ) -> None:
@@ -810,7 +810,7 @@ def test_success_response_media_types_and_bodies_match_openapi(
         assert response.content == b""
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_numeric_success_schema_matches_json_responses(client: TestClient) -> None:
     openapi = client.get("/api/openapi.json").json()
     schemas = openapi["components"]["schemas"]
@@ -867,7 +867,7 @@ def test_numeric_success_schema_matches_json_responses(client: TestClient) -> No
     assert isinstance(presentation["ingredients"][0]["amount"], (int, float))
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_foodstuff_success_responses_follow_closed_schema(client: TestClient) -> None:
     schema = client.get("/api/openapi.json").json()["components"]["schemas"][
         "FoodstuffOut"
@@ -882,13 +882,21 @@ def test_foodstuff_success_responses_follow_closed_schema(client: TestClient) ->
     for body in (
         created,
         client.get("/foodstuffs").json()[0],
-        client.get(f"/foodstuffs/{foodstuff_id}").json(),
         patched.json(),
     ):
         assert set(body) == set(schema["properties"])
         assert body["kcal"] == 370.5
         assert body["protein"] is None
         FoodstuffOut.model_validate(body)
+
+    detail = client.get(f"/foodstuffs/{foodstuff_id}").json()
+    detail_schema = client.get("/api/openapi.json").json()["components"]["schemas"][
+        "FoodstuffDetailOut"
+    ]
+    assert detail_schema["additionalProperties"] is False
+    assert set(detail_schema["required"]) == set(detail_schema["properties"])
+    assert set(detail) == set(detail_schema["properties"])
+    assert detail == {**patched.json(), "isOwner": True}
 
     with pytest.raises(ValidationError) as error:
         FoodstuffOut.model_validate({**created, "unexpected": True})
@@ -915,7 +923,7 @@ def test_current_user_success_response_follows_closed_schema(
     assert error.value.errors()[0]["type"] == "extra_forbidden"
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_recipe_reads_follow_closed_nested_schema(client: TestClient) -> None:
     schemas = client.get("/api/openapi.json").json()["components"]["schemas"]
     for name in ("RecipeVersionOut", "IngredientOut", "StepOut"):
@@ -971,7 +979,7 @@ def test_recipe_reads_follow_closed_nested_schema(client: TestClient) -> None:
         assert error.value.errors()[0]["type"] == "extra_forbidden"
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_recipe_orders_ingredients_and_steps(client: TestClient) -> None:
     oats = create_foodstuff(client)
     egg = create_foodstuff(
@@ -1023,7 +1031,7 @@ def test_recipe_orders_ingredients_and_steps(client: TestClient) -> None:
     )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_missing_nutrition_and_live_foodstuff_updates_affect_versions(
     client: TestClient,
 ) -> None:
@@ -1057,7 +1065,7 @@ def test_missing_nutrition_and_live_foodstuff_updates_affect_versions(
     assert historical.json()["fiber"] == {"status": "exact", "value": 4}
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_duplicate_foodstuff_membership_and_positions_are_rejected(
     client: TestClient,
 ) -> None:
@@ -1103,7 +1111,7 @@ def test_duplicate_foodstuff_membership_and_positions_are_rejected(
     assert duplicate_step_position.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_draft_can_publish_after_a_newer_active_version(client: TestClient) -> None:
     initial_recipe_version = create_recipe(client, "Initial")
     lineage_id = initial_recipe_version["recipeLineageId"]
@@ -1135,7 +1143,7 @@ def test_draft_can_publish_after_a_newer_active_version(client: TestClient) -> N
     }
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_failed_direct_publication_preserves_active_version(client: TestClient) -> None:
     active_recipe_version = create_recipe(client, "Original")
 
@@ -1161,7 +1169,7 @@ def test_failed_direct_publication_preserves_active_version(client: TestClient) 
     )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_historical_versions_reject_draft_mutation_endpoints(
     client: TestClient,
 ) -> None:
@@ -1195,7 +1203,7 @@ def test_historical_versions_reject_draft_mutation_endpoints(
     )
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_foodstuff_deletion_is_blocked_by_historical_or_draft_only_references(
     client: TestClient,
 ) -> None:

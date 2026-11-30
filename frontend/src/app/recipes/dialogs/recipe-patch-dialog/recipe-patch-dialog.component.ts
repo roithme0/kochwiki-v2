@@ -31,10 +31,12 @@ export class RecipePatchDialogComponent {
   private readonly snackBarService = inject(SnackBarService);
   private readonly router = inject(Router);
   readonly data = inject<RecipePatchDialogData>(MAT_DIALOG_DATA);
+
   readonly isSubmitting = signal(false);
   private readonly uploading = signal(false);
-  private readonly initialDisableClose = this.dialogRef.disableClose;
   readonly busy = computed(() => this.isSubmitting() || this.uploading());
+
+  private readonly initialDisableClose = this.dialogRef.disableClose;
 
   onUploadingChange(uploading: boolean): void {
     this.uploading.set(uploading);

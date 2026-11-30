@@ -26,10 +26,9 @@ interface ImageEditorContext {
 @Injectable()
 export class ImageEditorState {
   private readonly destroyRef = inject(DestroyRef);
+
   private readonly context = signal<ImageEditorContext | null>(null);
   private readonly preparing = signal(false);
-  private readonly preparationChanges = new Subject<boolean>();
-  readonly preparingChanged = this.preparationChanges.asObservable();
   readonly uploadingImage = signal(false);
   readonly busy = computed(
     () => this.preparing() || this.context()?.submitting() === true,
@@ -53,6 +52,10 @@ export class ImageEditorState {
   readonly hasImage = computed(
     () => this.selectedFile() !== null || this.imageId() !== null,
   );
+
+  private readonly preparationChanges = new Subject<boolean>();
+  readonly preparingChanged = this.preparationChanges.asObservable();
+
   private localPreviewUrl: string | null = null;
   private previewRequest = 0;
   private closing = false;

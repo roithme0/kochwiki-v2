@@ -27,14 +27,14 @@ from app.recipes.services.recipes import (
 
 
 @pytest.fixture
-def images(recipe_session: UserOut) -> tuple[UUID, UUID]:
+def images(signed_in_user: UserOut) -> tuple[UUID, UUID]:
     ids = (uuid4(), uuid4())
     with SessionLocal.begin() as session:
         for index, image_id in enumerate(ids):
             session.add(
                 ImageAsset(
                     kind=ImageKind.RECIPE,
-                    uploader_id=recipe_session.id,
+                    uploader_id=signed_in_user.id,
                     id=image_id,
                     object_key=f"recipe-images/{image_id}.png",
                     content_type="image/png",
@@ -61,7 +61,7 @@ def create(client: TestClient, image_id: UUID | None) -> RecipeVersionOut:
     return RecipeVersionOut.model_validate(response.json())
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_new_recipe_without_image(client: TestClient) -> None:
     response = client.post("/recipes", json={"name": "No image", "servings": 2})
     assert response.status_code == HTTPStatus.CREATED
@@ -72,7 +72,7 @@ def test_new_recipe_without_image(client: TestClient) -> None:
 
 
 def test_dimensions_follow_version_image_and_refresh_after_replacement(
-    images: tuple[UUID, UUID], recipe_session: UserOut
+    images: tuple[UUID, UUID], signed_in_user: UserOut
 ) -> None:
     from app.recipes.services.recipes import recipe_version_out
 
@@ -80,7 +80,7 @@ def test_dimensions_follow_version_image_and_refresh_after_replacement(
         active = create_recipe(
             session,
             RecipeVersionWrite(name="Original", servings=2, imageId=images[0]),
-            owner_id=recipe_session.id,
+            owner_id=signed_in_user.id,
         )
         original = recipe_version_out(active)
         assert original.imageDimensions is not None
@@ -108,7 +108,7 @@ def test_dimensions_follow_version_image_and_refresh_after_replacement(
         assert recipe_version_out(removed).imageDimensions is None
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_draft_replacement_removal_and_publication_are_independent(
     client: TestClient, images: tuple[UUID, UUID]
 ) -> None:
@@ -174,7 +174,7 @@ def test_draft_replacement_removal_and_publication_are_independent(
 
 @pytest.mark.parametrize("choice", ["omit", "replace", "remove"])
 @pytest.mark.parametrize("operation", ["publish", "drafts"])
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_new_version_image_choices(
     client: TestClient,
     images: tuple[UUID, UUID],
@@ -202,7 +202,7 @@ def test_new_version_image_choices(
 
 @pytest.mark.parametrize("operation", ["create", "publish", "draft", "update"])
 @pytest.mark.parametrize("wrong_kind", [False, True])
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_unknown_image_rejects_entire_save(
     client: TestClient,
     images: tuple[UUID, UUID],
@@ -331,13 +331,13 @@ def test_image_is_matched_to_lineage_owner_in_shared_service(
 
 @pytest.mark.parametrize("operation", ["update", "publish"])
 def test_failed_commit_preserves_image_reference(
-    images: tuple[UUID, UUID], operation: str, recipe_session: UserOut
+    images: tuple[UUID, UUID], operation: str, signed_in_user: UserOut
 ) -> None:
     with SessionLocal.begin() as session:
         active = create_recipe(
             session,
             RecipeVersionWrite(name="Original", servings=2, imageId=images[0]),
-            owner_id=recipe_session.id,
+            owner_id=signed_in_user.id,
         )
         draft = create_recipe_draft(
             session, active.lineage_id, RecipeVersionWrite(name="Draft", servings=2)
@@ -379,7 +379,7 @@ def test_failed_commit_preserves_image_reference(
         assert set(session.scalars(select(ImageAsset.id))) == set(images)
 
 
-@pytest.mark.usefixtures("recipe_session")
+@pytest.mark.usefixtures("signed_in_user")
 def test_references_protect_metadata_and_recipe_deletion_keeps_images(
     client: TestClient, images: tuple[UUID, UUID]
 ) -> None:
@@ -407,7 +407,7 @@ def test_ai_draft_inherits_specific_source_image(
     images: tuple[UUID, UUID],
     source_state: str,
     has_image: bool,
-    recipe_session: UserOut,
+    signed_in_user: UserOut,
 ) -> None:
     store = RecipeProposalStore()
     source_image = images[0] if has_image else None
@@ -415,7 +415,7 @@ def test_ai_draft_inherits_specific_source_image(
         active = create_recipe(
             session,
             RecipeVersionWrite(name="Original", servings=2, imageId=images[1]),
-            owner_id=recipe_session.id,
+            owner_id=signed_in_user.id,
         )
         if source_state == "draft":
             source = create_recipe_draft(
@@ -447,21 +447,21 @@ def test_ai_draft_inherits_specific_source_image(
                     },
                 }
             ),
-            user_id=recipe_session.id,
+            user_id=signed_in_user.id,
         )
     result = save_recipe_proposal(
-        SessionLocal, store, proposal.proposalId, user_id=recipe_session.id
+        SessionLocal, store, proposal.proposalId, user_id=signed_in_user.id
     )
     assert result.imageId == source_image
     assert (
         save_recipe_proposal(
-            SessionLocal, store, proposal.proposalId, user_id=recipe_session.id
+            SessionLocal, store, proposal.proposalId, user_id=signed_in_user.id
         ).imageId
         == source_image
     )
     assert (
         "imageId"
         not in store.get(
-            proposal.proposalId, user_id=recipe_session.id
+            proposal.proposalId, user_id=signed_in_user.id
         ).recipe.model_dump()
     )

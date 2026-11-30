@@ -53,7 +53,7 @@ export function frontendProfile(
           ".agents/validation/",
         ]).length > 0,
       format: () => formatFrontend(root),
-      lint: () => lintFrontend(root, join(cache, "lint.log")),
+      lint: () => lintFrontend(root, cache),
       test: async () => {
         const { parseTestArguments, runTests } = await import("./test.mts");
         const args: string[] = [];
@@ -67,7 +67,7 @@ export function frontendProfile(
   };
 }
 
-async function lintFrontend(root: string, logPath: string): Promise<void> {
+async function lintFrontend(root: string, cache: string): Promise<void> {
   const frontend = join(root, "frontend");
   await runCheck(
     frontend,
@@ -79,7 +79,18 @@ async function lintFrontend(root: string, logPath: string): Promise<void> {
       "../.codex",
       "--max-warnings=0",
     ],
-    logPath,
+    join(cache, "lint.log"),
+    120_000,
+  );
+  await runCheck(
+    frontend,
+    "Frontend stylesheet lint",
+    [
+      join(frontend, "node_modules/stylelint/bin/stylelint.mjs"),
+      "src/**/*.{css,scss}",
+      "--max-warnings=0",
+    ],
+    join(cache, "stylelint.log"),
     120_000,
   );
 }

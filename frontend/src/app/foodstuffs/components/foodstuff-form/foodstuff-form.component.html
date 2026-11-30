@@ -1,4 +1,4 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()" [attr.aria-busy]="busy()">
+<form [formGroup]="form" [attr.aria-busy]="busy()" (ngSubmit)="onSubmit()">
   <mat-card>
     <mat-card-header
       ><mat-card-title><h3>Basisdaten</h3></mat-card-title></mat-card-header
@@ -55,10 +55,10 @@
         <div class="chart-editor">
           <app-macro-chart
             class="macro-chart"
-            [nutrition]="nutrition()"
-            [showKcal]="false"
             role="img"
             aria-label="Makronährstoffverteilung"
+            [nutrition]="nutrition()"
+            [showKcal]="false"
           />
           <mat-form-field
             class="calories-field foodstuff-nutrition-input"

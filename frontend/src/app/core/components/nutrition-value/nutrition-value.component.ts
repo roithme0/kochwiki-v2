@@ -14,6 +14,7 @@ import {
 export class NutritionValueComponent {
   readonly label = input.required<string>();
   readonly value = input.required<NutritionResult>();
+
   private readonly locale = inject(LOCALE_ID);
 
   readonly displayedValue = computed((): string => {

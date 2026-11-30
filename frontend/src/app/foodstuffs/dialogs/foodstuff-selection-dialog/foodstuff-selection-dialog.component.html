@@ -25,7 +25,7 @@
     (activated)="toggleFoodstuff($event.id)"
     (resetSearch)="searchValue.set('')"
   >
-    <ng-template foodstuffListStatus let-foodstuff>
+    <ng-template let-foodstuff foodstuffListStatus>
       @if (existingFoodstuffIds.has(foodstuff.id)) {
         <span class="selection-status">Bereits hinzugefügt</span>
       } @else if (selectedFoodstuffIds().has(foodstuff.id)) {
@@ -84,9 +84,9 @@
       mat-flat-button
       type="button"
       class="create-foodstuff-button"
-      [disabled]="catalogue.state().status === 'loading'"
       aria-label="Lebensmittel erstellen"
       title="Lebensmittel erstellen"
+      [disabled]="catalogue.state().status === 'loading'"
       (click)="openCreateFoodstuffDialog()"
     >
       <mat-icon aria-hidden="true">add</mat-icon>

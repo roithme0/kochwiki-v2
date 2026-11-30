@@ -12,9 +12,11 @@ import { ImageEditorComponent } from './image-editor.component';
 })
 class EditorHost {
   readonly image = inject(ImageEditorState);
+
   readonly placeholder = signal('images/question-mark.png');
   readonly source = signal<string | null>(null);
   readonly saving = signal(false);
+
   readonly upload = vi.fn<(file: File) => Promise<{ id: string }>>();
   readonly contentUrl = vi.fn<(id: string) => string>(
     () => '/storage/first.png',

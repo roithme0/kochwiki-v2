@@ -7,10 +7,10 @@
 <mat-dialog-content>
   @if (foodstuff(); as loaded) {
     <app-foodstuff-form
+      submitLabel="Speichern"
       [foodstuff]="loaded"
       [submitting]="submitting()"
       (uploadingChanged)="onUploadingChange($event)"
-      submitLabel="Speichern"
       (submitted)="onSubmit($event)"
     />
   } @else if (loadFailed()) {

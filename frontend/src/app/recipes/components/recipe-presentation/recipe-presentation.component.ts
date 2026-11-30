@@ -18,5 +18,6 @@ import type { RecipePresentationIngredient } from '../../models/recipe-presentat
 export class RecipePresentationComponent {
   readonly recipe = input.required<RecipePresentation>();
   readonly interactiveIngredients = input(false);
+
   readonly ingredientActivated = output<RecipePresentationIngredient>();
 }
