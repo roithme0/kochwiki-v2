@@ -3,11 +3,11 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
+from app.infrastructure.embeddings.semantic_search import SemanticSearch
+from app.recipes.models.embedding import RecipeEmbedding
 from app.recipes.models.recipe import Ingredient, RecipeVersion
 from app.recipes.models.version_state import SEARCHABLE_RECIPE_STATES
-from app.recipes.models.embedding import RecipeEmbedding
 from app.recipes.schemas.recipe import RecipeVersionOut
-from app.infrastructure.embeddings.semantic_search import SemanticSearch
 from app.recipes.services.recipes import recipe_version_out
 
 
@@ -45,5 +45,10 @@ class RecipeSemanticSearch(SemanticSearch[RecipeSearchCandidate]):
                 RecipeSearchCandidate(
                     recipe_version_out(version), float(distance_value)
                 )
-                for version, distance_value in session.execute(statement)
+                for version, distance_value in session.execute(
+                    statement,
+                    execution_options={
+                        "kochwiki_query_name": "Search recipes by embedding"
+                    },
+                )
             ]

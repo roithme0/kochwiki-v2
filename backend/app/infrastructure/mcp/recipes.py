@@ -14,12 +14,12 @@ from app.infrastructure.embeddings.embeddings import (
 from app.infrastructure.mcp.asserted_identity import current_caller
 from app.infrastructure.mcp.errors import tool_errors
 from app.infrastructure.mcp.services import MCPServices
-from app.recipes.schemas.recipe import RecipeLineageOut, RecipeVersionOut
 from app.recipes.schemas.proposal import (
     RecipeProposalCreate,
     RecipeProposalDetailsOut,
     RecipeProposalOut,
 )
+from app.recipes.schemas.recipe import RecipeLineageOut, RecipeVersionOut
 from app.recipes.services import recipes
 from app.recipes.services.proposal_presentations import (
     resolve_recipe_proposal_presentation,
@@ -60,11 +60,12 @@ def register_recipe_tools(server: MCPServer, services: MCPServices) -> None:
             UUID, Field(description="ID of a persisted recipe version in the lineage")
         ],
     ) -> RecipeLineageOut:
-        """Retrieve the complete lineage containing the supplied recipe version.
+        """Retrieve current versions in the supplied recipe version's lineage.
 
-        Returns all active, draft and historical versions with ingredients, steps
+        Returns active and draft versions with ingredients, steps
         and per-serving nutrition, ordered by modification time then version ID,
-        both descending. Excludes unsaved proposals; unknown/deleted IDs error.
+        both descending. Historical IDs can identify a lineage, but historical
+        versions and unsaved proposals are excluded; unknown/deleted IDs error.
         Requires no embeddings.
         """
         with tool_errors("Recipe lineage", "retrieval"), SessionLocal() as session:

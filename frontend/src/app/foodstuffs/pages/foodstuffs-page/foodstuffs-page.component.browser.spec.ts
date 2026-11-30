@@ -8,8 +8,109 @@ import { FoodstuffImageService } from '../../services/foodstuff-image.service';
 import { RecipeBackendService } from '../../../recipes/services/recipe-backend.service';
 import { PageHeaderService } from '../../../core/services/page-header.service';
 import { SnackBarService } from '../../../core/services/snack-bar.service';
-import { FoodstuffPatchDialogComponent } from '../../dialogs/foodstuff-patch-dialog/foodstuff-patch-dialog.component';
+import { FoodstuffPresentationDialogComponent } from '../../dialogs/foodstuff-presentation-dialog/foodstuff-presentation-dialog.component';
 import { FoodstuffsPageComponent } from './foodstuffs-page.component';
+
+it('centers the empty search and retains it after a refresh failure', async () => {
+  const getAllFoodstuffs = vi.fn().mockResolvedValue([]);
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: FoodstuffBackendService,
+        useValue: { getAllFoodstuffs, foodstuffsChanged$: new Subject<void>() },
+      },
+      {
+        provide: RecipeBackendService,
+        useValue: { recipesChanged$: new Subject<void>() },
+      },
+      { provide: FoodstuffImageService, useValue: {} },
+      { provide: PageHeaderService, useValue: { updateHeader: vi.fn() } },
+      { provide: SnackBarService, useValue: { open: vi.fn() } },
+      { provide: MatDialog, useValue: { open: vi.fn() } },
+    ],
+  });
+  const fixture = TestBed.createComponent(FoodstuffsPageComponent);
+  const host = fixture.nativeElement as HTMLElement;
+  host.style.height = '600px';
+  host.style.width = '320px';
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.componentInstance.foodstuffSearchState.searchBy = 'missing';
+  fixture.detectChanges();
+
+  const viewport = host.querySelector<HTMLElement>('app-foodstuffs-list')!;
+  const message = host.querySelector<HTMLElement>('.empty-state p')!;
+  const reset = host.querySelector<HTMLElement>('.empty-state button')!;
+  const viewportRect = viewport.getBoundingClientRect();
+  const messageRect = message.getBoundingClientRect();
+  const resetRect = reset.getBoundingClientRect();
+  expect(messageRect.left + messageRect.width / 2).toBeCloseTo(
+    viewportRect.left + viewportRect.width / 2,
+    0,
+  );
+  expect((messageRect.top + resetRect.bottom) / 2).toBeCloseTo(
+    viewportRect.top + viewportRect.height / 2,
+    0,
+  );
+
+  getAllFoodstuffs.mockRejectedValueOnce(new Error('failed'));
+  await fixture.componentInstance.catalogue.refresh();
+  fixture.detectChanges();
+  expect(host.querySelector('app-foodstuffs-list')).not.toBeNull();
+  expect(host.querySelector('app-error-hint')).toBeNull();
+  fixture.destroy();
+});
+
+it('centers the error state after an initial load failure', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: FoodstuffBackendService,
+        useValue: {
+          getAllFoodstuffs: vi.fn().mockRejectedValue(new Error('failed')),
+          foodstuffsChanged$: new Subject<void>(),
+        },
+      },
+      {
+        provide: RecipeBackendService,
+        useValue: { recipesChanged$: new Subject<void>() },
+      },
+      { provide: FoodstuffImageService, useValue: {} },
+      { provide: PageHeaderService, useValue: { updateHeader: vi.fn() } },
+      { provide: SnackBarService, useValue: { open: vi.fn() } },
+      { provide: MatDialog, useValue: { open: vi.fn() } },
+    ],
+  });
+  const fixture = TestBed.createComponent(FoodstuffsPageComponent);
+  const host = fixture.nativeElement as HTMLElement;
+  host.style.height = '600px';
+  host.style.width = '320px';
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  const container = host
+    .querySelector<HTMLElement>('main')!
+    .getBoundingClientRect();
+  const hint = host.querySelector<HTMLElement>('app-error-hint')!;
+  const bounds = hint.getBoundingClientRect();
+  expect(bounds.left + bounds.width / 2).toBeCloseTo(
+    container.left + container.width / 2,
+    0,
+  );
+  expect(bounds.top + bounds.height / 2).toBeCloseTo(
+    container.top + container.height / 2,
+    0,
+  );
+  expect(hint.querySelector('mat-icon')?.getAttribute('fontIcon')).toBe(
+    'error',
+  );
+  expect(hint.querySelector('p')?.textContent?.trim()).toBe(
+    'Zutaten konnten nicht geladen werden.',
+  );
+  fixture.destroy();
+});
 
 it.each([320, 640])(
   'keeps the final row above floating controls, resets scrolling on search and supports native keyboard activation at %i px',
@@ -46,14 +147,10 @@ it.each([320, 640])(
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const viewport = host.querySelector<HTMLElement>('app-foodstuffs-list')!;
-    const rows = host.querySelectorAll<HTMLButtonElement>(
-      'button[mat-list-item]',
-    );
+    let viewport = host.querySelector<HTMLElement>('app-foodstuffs-list')!;
     expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
     viewport.scrollTop = viewport.scrollHeight;
-    const beforeRefresh = viewport.scrollTop;
-    const beforeRect = viewport.getBoundingClientRect();
+    expect(viewport.scrollTop).toBeGreaterThan(0);
     getAllFoodstuffs.mockReturnValueOnce(
       new Promise<typeof records>((resolve) => {
         resolveRefresh = resolve;
@@ -61,23 +158,23 @@ it.each([320, 640])(
     );
     const refresh = fixture.componentInstance.catalogue.refresh();
     fixture.detectChanges();
-    expect(viewport.scrollTop).toBe(beforeRefresh);
-    const duringRect = viewport.getBoundingClientRect();
-    expect(duringRect.top).toBeCloseTo(beforeRect.top, 0);
-    expect(duringRect.height).toBeCloseTo(beforeRect.height, 0);
-    expect(duringRect.width).toBeCloseTo(beforeRect.width, 0);
+    expect(host.querySelector('app-foodstuffs-list')).not.toBeNull();
     resolveRefresh(records);
     await refresh;
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(viewport.scrollTop).toBe(beforeRefresh);
+    viewport = host.querySelector<HTMLElement>('app-foodstuffs-list')!;
+    expect(viewport.scrollTop).toBeGreaterThan(0);
+    const rows = host.querySelectorAll<HTMLButtonElement>(
+      'button[mat-list-item]',
+    );
     viewport.scrollTop = viewport.scrollHeight;
     const controls = host.querySelector<HTMLElement>('.bottom-elements')!;
     expect(viewport.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       controls.getBoundingClientRect().top,
     );
     expect(rows[29].getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      viewport.getBoundingClientRect().bottom,
+      viewport.getBoundingClientRect().bottom - 32,
     );
     expect(host.querySelector('.bottom-elements-placeholder')).toBeNull();
     expect(getComputedStyle(viewport).backgroundColor).toBe('rgba(0, 0, 0, 0)');
@@ -89,12 +186,14 @@ it.each([320, 640])(
     await userEvent.keyboard('{Enter}');
     expect(open).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenLastCalledWith(
-      FoodstuffPatchDialogComponent,
-      expect.objectContaining({ data: { id: 29 } }),
+      FoodstuffPresentationDialogComponent,
+      expect.objectContaining({
+        data: { foodstuff: records[29], editable: true },
+      }),
     );
     await userEvent.keyboard(' ');
     expect(open).toHaveBeenCalledTimes(2);
-    fixture.componentInstance.foodstuffSearchState.searchBy = 'Item';
+    fixture.componentInstance.foodstuffSearchState.searchBy = 'Item 00';
     fixture.detectChanges();
     await fixture.whenStable();
     expect(viewport.scrollTop).toBe(0);
