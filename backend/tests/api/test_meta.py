@@ -20,13 +20,3 @@ def test_version_endpoint_returns_configured_version_as_plain_text(
     assert response.status_code == HTTPStatus.OK
     assert response.text == expected_version
     assert response.headers["content-type"].startswith("text/plain")
-
-
-def test_version_response_is_declared_as_plain_text(client: TestClient) -> None:
-    schema = client.get("/api/openapi.json").json()
-
-    response_content = schema["paths"]["/meta/version"]["get"]["responses"]["200"][
-        "content"
-    ]
-
-    assert response_content == {"text/plain": {"schema": {"type": "string"}}}

@@ -8,6 +8,7 @@ from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.foodstuffs.models.foodstuff import Foodstuff
 from app.foodstuffs.schemas.foodstuff import (
     FoodstuffCreate,
+    FoodstuffDetailOut,
     FoodstuffOut,
     FoodstuffSummaryOut,
     FoodstuffUpdate,
@@ -59,6 +60,13 @@ def foodstuff_out(foodstuff: Foodstuff) -> FoodstuffOut:
         recipeVersionIds=sorted(
             {ingredient.recipe_version_id for ingredient in foodstuff.ingredients}
         ),
+    )
+
+
+def foodstuff_detail_out(foodstuff: Foodstuff, *, user_id: int) -> FoodstuffDetailOut:
+    return FoodstuffDetailOut(
+        **foodstuff_out(foodstuff).model_dump(),
+        isOwner=foodstuff.owner_id == user_id,
     )
 
 
