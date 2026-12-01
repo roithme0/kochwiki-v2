@@ -1,9 +1,9 @@
 import pytest
 from pydantic import ValidationError
 
-from app.core.config import Settings
 from app.core.urls import validate_http_origin, validate_http_url
-from app.infrastructure.storage.config import StorageConfig
+from app.identity.config import OIDCSettings
+from app.infrastructure.storage.config import StorageSettings
 
 
 @pytest.mark.parametrize(
@@ -69,7 +69,7 @@ def test_origins_reject_paths_and_even_empty_query_or_fragment_delimiters(
 
 def test_storage_normalizes_trailing_slash() -> None:
     origin = "https://example.com/"
-    storage = StorageConfig(
+    storage = StorageSettings(
         endpoint_url=origin,
         public_origin=origin,
         region="garage",
@@ -83,7 +83,7 @@ def test_storage_normalizes_trailing_slash() -> None:
 
 def test_oidc_preserves_exact_issuer_spelling_and_its_path() -> None:
     issuer = "https://IDP.example:443/realms/services"
-    settings = Settings(
+    settings = OIDCSettings(
         _env_file=None,
         oidc_issuer=issuer,
         oidc_client_secret="test-client-secret-value-at-least-32-characters",
@@ -95,7 +95,7 @@ def test_oidc_preserves_exact_issuer_spelling_and_its_path() -> None:
 @pytest.mark.parametrize("suffix", ["?", "#", "\n", "/"])
 def test_oidc_keeps_stricter_issuer_policy(suffix: str) -> None:
     with pytest.raises(ValidationError):
-        Settings(
+        OIDCSettings(
             _env_file=None,
             oidc_issuer=f"https://idp.example/realms/services{suffix}",
             oidc_client_secret="test-client-secret-value-at-least-32-characters",

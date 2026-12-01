@@ -195,10 +195,10 @@ def test_origin_matches_configured_public_origin(
     callback: str,
     origin: str,
 ) -> None:
-    settings = dependencies.get_settings().model_copy(
+    settings = dependencies.get_oidc_settings().model_copy(
         update={"oidc_callback_url": callback}
     )
-    monkeypatch.setattr(dependencies, "get_settings", lambda: settings)
+    monkeypatch.setattr(dependencies, "get_oidc_settings", lambda: settings)
     response = client.post(
         "/recipes", json={"name": "Accepted", "servings": 1}, headers={"Origin": origin}
     )

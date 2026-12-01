@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from app.images.models import ImageAsset, ImageKind
 from app.images.storage import image_bucket
 from app.infrastructure.database.session import SessionLocal
-from app.infrastructure.storage.config import StorageConfig
+from app.infrastructure.storage.config import StorageSettings
 from app.infrastructure.storage.storage import Storage
 from tests.images.test_image_transfers import png
 from tests.infrastructure.storage.test_storage_adapter import configuration
@@ -38,7 +38,7 @@ def test_routes_isolate_uploads_and_content_by_configured_bucket(
         for bucket in (source_bucket, other_bucket)
     }
 
-    def storage_for_bucket(configured: StorageConfig, *, bucket: str) -> Storage:
+    def storage_for_bucket(configured: StorageSettings, *, bucket: str) -> Storage:
         assert configured is config
         return adapters[bucket]
 
@@ -72,9 +72,9 @@ def test_routes_isolate_uploads_and_content_by_configured_bucket(
                 {"Bucket": source_bucket, "Key": temporary_key},
             )
             settings = stack.enter_context(
-                patch("app.images.dependencies.get_settings")
+                patch("app.images.dependencies.get_storage_settings")
             )
-            settings.return_value.storage_config = config
+            settings.return_value = config
             stack.enter_context(
                 patch("app.images.dependencies.Storage", side_effect=storage_for_bucket)
             )

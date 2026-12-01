@@ -19,9 +19,8 @@ from pydantic import ValidationError
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
-from app.core.config import Settings
 from app.identity import dependencies
-from app.identity.config import LOGIN_COOKIE, LOGIN_COOKIE_PATH
+from app.identity.config import LOGIN_COOKIE, LOGIN_COOKIE_PATH, OIDCSettings
 from app.identity.logging import AuthQueryFilter
 from app.identity.models.application_session import ApplicationSession
 from app.identity.models.login_transaction import LoginTransaction
@@ -109,8 +108,8 @@ class Provider:
 
 
 @pytest.fixture(name="settings")
-def settings_fixture() -> Settings:
-    return Settings(
+def settings_fixture() -> OIDCSettings:
+    return OIDCSettings(
         _env_file=None,
         oidc_issuer=ISSUER,
         oidc_client_secret=SECRET,
@@ -127,9 +126,9 @@ def provider_fixture(monkeypatch: pytest.MonkeyPatch) -> Provider:
 
 @pytest.fixture(name="browser")
 def browser_fixture(
-    monkeypatch: pytest.MonkeyPatch, settings: Settings, provider: Provider
+    monkeypatch: pytest.MonkeyPatch, settings: OIDCSettings, provider: Provider
 ) -> Iterator[TestClient]:
-    monkeypatch.setattr(dependencies, "get_settings", lambda: settings)
+    monkeypatch.setattr(dependencies, "get_oidc_settings", lambda: settings)
     application = FastAPI()
     application.include_router(auth.router, prefix="/api")
     with TestClient(application, base_url="http://localhost:8000") as client:
@@ -447,7 +446,7 @@ def test_discovery_mismatch_and_outage(browser: TestClient, provider: Provider) 
 
 
 def test_atomic_consumption_and_restart(
-    browser: TestClient, provider: Provider, settings: Settings
+    browser: TestClient, provider: Provider, settings: OIDCSettings
 ) -> None:
     query = begin(browser, provider)
     binding = browser.cookies.get(LOGIN_COOKIE)
@@ -466,7 +465,7 @@ def test_atomic_consumption_and_restart(
 
 
 def test_cookie_flags(
-    browser: TestClient, provider: Provider, settings: Settings
+    browser: TestClient, provider: Provider, settings: OIDCSettings
 ) -> None:
     response = browser.get("/api/auth/login", follow_redirects=False)
     cookie = response.headers["set-cookie"]
@@ -499,7 +498,7 @@ def test_cookie_flags(
 )
 def test_invalid_configuration(values: dict[str, str]) -> None:
     with pytest.raises(ValidationError) as error:
-        Settings(_env_file=None, **values)
+        OIDCSettings(_env_file=None, **values)
     assert SECRET not in str(error.value)
 
 
@@ -516,9 +515,9 @@ def test_nonlocal_http_requires_opt_in(field: str, allow_http: bool) -> None:
     urls[field] = urls[field].replace("https://", "http://", 1)
     if not allow_http:
         with pytest.raises(ValidationError, match="OIDC URLs require HTTPS"):
-            Settings(_env_file=None, oidc_client_secret=SECRET, **urls)
+            OIDCSettings(_env_file=None, oidc_client_secret=SECRET, **urls)
         return
-    configured = Settings(
+    configured = OIDCSettings(
         _env_file=None, oidc_client_secret=SECRET, oidc_allow_insecure_http=True, **urls
     )
     service = oidc.OIDCLogin(configured)
@@ -542,7 +541,7 @@ def test_nonlocal_http_requires_opt_in(field: str, allow_http: bool) -> None:
 )
 def test_http_opt_in_preserves_url_validation(issuer: str) -> None:
     with pytest.raises(ValidationError):
-        Settings(
+        OIDCSettings(
             _env_file=None,
             oidc_issuer=issuer,
             oidc_client_secret=SECRET,
@@ -551,7 +550,7 @@ def test_http_opt_in_preserves_url_validation(issuer: str) -> None:
         )
 
 
-def test_backchannel_never_changes_identity(settings: Settings) -> None:
+def test_backchannel_never_changes_identity(settings: OIDCSettings) -> None:
     service = oidc.OIDCLogin(
         settings.model_copy(
             update={

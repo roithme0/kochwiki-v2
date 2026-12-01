@@ -8,10 +8,9 @@ from botocore.response import StreamingBody
 from botocore.stub import Stubber
 from pydantic import SecretStr, ValidationError
 
-from app.core.config import Settings
 from app.images.models import ImageKind
 from app.images.storage import image_bucket
-from app.infrastructure.storage.config import StorageConfig
+from app.infrastructure.storage.config import StorageSettings
 from app.infrastructure.storage.storage import (
     Storage,
     StorageObjectTooLarge,
@@ -19,8 +18,8 @@ from app.infrastructure.storage.storage import (
 )
 
 
-def configuration() -> StorageConfig:
-    return StorageConfig(
+def configuration() -> StorageSettings:
+    return StorageSettings(
         endpoint_url="http://file-storage:3900",
         public_origin="https://example.invalid:8443/",
         region="garage",
@@ -238,12 +237,11 @@ class StorageTests(unittest.TestCase):
                 self.storage.write("denied", b"png", content_type="image/png")
 
     def test_configuration_rejects_partial_or_invalid_addresses(self) -> None:
-        with patch.dict("os.environ", {}, clear=True):
-            self.assertIsNone(Settings(_env_file=None).storage_config)
-            with self.assertRaises(ValidationError):
-                Settings(
-                    _env_file=None, storage_bucket_recipe_images="only-one-setting"
-                )
+        with (
+            patch.dict("os.environ", {}, clear=True),
+            self.assertRaises(ValidationError),
+        ):
+            StorageSettings(_env_file=None, bucket_recipe_images="only-one-setting")
         for origin in (
             "https://example.invalid/storage",
             "https://user:secret@example.invalid",
@@ -253,7 +251,7 @@ class StorageTests(unittest.TestCase):
             "ftp://example.invalid",
         ):
             with self.subTest(origin=origin), self.assertRaises(ValidationError):
-                StorageConfig.model_validate(
+                StorageSettings.model_validate(
                     configuration().model_dump() | {"public_origin": origin}
                 )
 
@@ -262,25 +260,20 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(image_bucket(config, ImageKind.RECIPE), "explicit-bucket")
         self.assertEqual(image_bucket(config, ImageKind.FOODSTUFF), "foodstuff-bucket")
         with self.assertRaises(ValidationError):
-            StorageConfig.model_validate(
+            StorageSettings.model_validate(
                 config.model_dump() | {"bucket_foodstuff_images": "explicit-bucket"}
             )
 
     def test_enabled_storage_requires_every_setting(self) -> None:
-        values = {
-            "storage_" + name: value
-            for name, value in configuration().model_dump().items()
-        }
+        values = {name: value for name, value in configuration().model_dump().items()}
         with patch.dict("os.environ", {}, clear=True):
-            self.assertEqual(
-                Settings(_env_file=None, **values).storage_config, configuration()
-            )
+            self.assertEqual(StorageSettings(_env_file=None, **values), configuration())
             for name in values:
                 with (
                     self.subTest(missing=name),
                     self.assertRaises(ValidationError) as failure,
                 ):
-                    Settings(
+                    StorageSettings(
                         _env_file=None,
                         **{key: value for key, value in values.items() if key != name},
                     )

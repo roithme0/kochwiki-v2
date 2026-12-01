@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 from xml.etree import ElementTree
 
-from app.core.config import Settings
+from app.infrastructure.storage.config import get_storage_settings
 from app.infrastructure.storage.storage import PresignedTransfer, Storage
 
 
@@ -41,7 +41,7 @@ def transfer(
 
 
 def main() -> None:
-    config = Settings().storage_config
+    config = get_storage_settings()
     if config is None:
         raise RuntimeError(
             "Configure all STORAGE_* settings, including STORAGE_BUCKET_RECIPE_IMAGES, before verification"

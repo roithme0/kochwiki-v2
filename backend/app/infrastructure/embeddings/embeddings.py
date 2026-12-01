@@ -5,8 +5,11 @@ from typing import Literal, Protocol
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.core.config import Settings
-from app.infrastructure.embeddings.config import PROFILE, STORAGE_DIMENSIONS
+from app.infrastructure.embeddings.config import (
+    PROFILE,
+    STORAGE_DIMENSIONS,
+    EmbeddingSettings,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +80,7 @@ class EmbeddingClient:
         self.profile = profile
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> "EmbeddingClient":
+    def from_settings(cls, settings: EmbeddingSettings) -> "EmbeddingClient":
         provider = (
             HTTPEmbeddingProvider(settings.ai_gateway_url)
             if settings.ai_gateway_url

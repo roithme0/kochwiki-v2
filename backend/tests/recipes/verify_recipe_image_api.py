@@ -7,11 +7,11 @@ import os
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from app.core.config import Settings
 from app.identity.config import SESSION_COOKIE
 from app.identity.services.sessions import secret_hash
 from app.images.models import ImageAsset
 from app.infrastructure.database.session import SessionLocal
+from app.infrastructure.storage.config import get_storage_settings
 from app.infrastructure.storage.storage import Storage
 from app.recipes.schemas.image import (
     RecipeImageOut,
@@ -61,7 +61,7 @@ def request(
 
 
 def main() -> None:
-    config = Settings().storage_config
+    config = get_storage_settings()
     if config is None:
         raise RuntimeError("Configure STORAGE_* before verification")
     session_secret = os.environ.get("STORAGE_VERIFY_SESSION")

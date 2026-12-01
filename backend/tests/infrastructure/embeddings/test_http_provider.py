@@ -4,8 +4,11 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from app.core.config import Settings
-from app.infrastructure.embeddings.config import PROFILE, STORAGE_DIMENSIONS
+from app.infrastructure.embeddings.config import (
+    PROFILE,
+    STORAGE_DIMENSIONS,
+    EmbeddingSettings,
+)
 from app.infrastructure.embeddings.embeddings import (
     EmbeddingClient,
     HTTPEmbeddingProvider,
@@ -171,7 +174,7 @@ def test_configuration_uses_gateway_url_and_profile(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("AI_GATEWAY_URL", " http://ai-gateway:8000/ ")
-    settings = Settings(_env_file=None)
+    settings = EmbeddingSettings(_env_file=None)
     client = EmbeddingClient.from_settings(settings)
     try:
         assert settings.ai_gateway_url == "http://ai-gateway:8000"
@@ -186,7 +189,9 @@ def test_configuration_uses_gateway_url_and_profile(
 
 @pytest.mark.parametrize("url", [None, "", "  "])
 def test_missing_url_disables_generation(url: str | None) -> None:
-    client = EmbeddingClient.from_settings(Settings(_env_file=None, ai_gateway_url=url))
+    client = EmbeddingClient.from_settings(
+        EmbeddingSettings(_env_file=None, ai_gateway_url=url)
+    )
     assert not client.available
     with pytest.raises(RuntimeError, match="AI_GATEWAY_URL"):
         client.embed("Soup", PROFILE)
@@ -206,4 +211,4 @@ def test_missing_url_disables_generation(url: str | None) -> None:
 )
 def test_invalid_gateway_origin_is_rejected(url: str) -> None:
     with pytest.raises(ValidationError):
-        Settings(_env_file=None, ai_gateway_url=url)
+        EmbeddingSettings(_env_file=None, ai_gateway_url=url)

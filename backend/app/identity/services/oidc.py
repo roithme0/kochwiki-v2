@@ -11,9 +11,8 @@ import jwt
 from pydantic import ValidationError
 from sqlalchemy import delete
 
-from app.core.config import Settings
 from app.core.urls import validate_http_url
-from app.identity.config import LOGIN_TRANSACTION_LIFETIME_SECONDS
+from app.identity.config import LOGIN_TRANSACTION_LIFETIME_SECONDS, OIDCSettings
 from app.identity.models.login_transaction import LoginTransaction
 from app.identity.schemas.oidc import (
     CompletedLogin,
@@ -73,7 +72,7 @@ def fetch(url: str, form: dict[str, str] | None = None) -> bytes:
 
 
 class OIDCLogin:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: OIDCSettings) -> None:
         assert (
             settings.oidc_issuer
             and settings.oidc_client_secret

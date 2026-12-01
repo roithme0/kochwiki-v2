@@ -8,7 +8,6 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app.core.config import Settings
 from app.foodstuffs.models.embedding import FoodstuffEmbedding
 from app.foodstuffs.models.foodstuff import Foodstuff
 from app.foodstuffs.models.unit import Unit
@@ -26,6 +25,7 @@ from app.foodstuffs.services.foodstuffs import (
 from app.foodstuffs.services.search import FoodstuffSemanticSearch
 from app.identity.schemas.user import UserOut
 from app.infrastructure.database.session import SessionLocal
+from app.infrastructure.embeddings.config import EmbeddingSettings
 from app.infrastructure.embeddings.embeddings import (
     PROFILE,
     STORAGE_DIMENSIONS,
@@ -303,7 +303,7 @@ def test_empty_catalogue_and_provider_failures_are_distinct() -> None:
 
 
 def test_no_service_url_disables_capability(caplog: pytest.LogCaptureFixture) -> None:
-    settings = Settings(ai_gateway_url="")
+    settings = EmbeddingSettings(ai_gateway_url="")
     embeddings = EmbeddingClient.from_settings(settings)
     assert not embeddings.available
     refresh = FoodstuffEmbeddingService(SessionLocal, embeddings)

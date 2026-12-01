@@ -11,13 +11,13 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, func, literal, select, text, update
 
-from app.core.config import Settings
 from app.identity import dependencies
 from app.identity.config import (
     SESSION_COOKIE,
     SESSION_COOKIE_PATH,
     SESSION_LIFETIME,
     SESSION_LIFETIME_SECONDS,
+    OIDCSettings,
 )
 from app.identity.models.application_session import ApplicationSession
 from app.identity.models.user import User
@@ -402,12 +402,12 @@ def test_login_rotates_only_after_successful_validation(
 def test_https_cookie_and_default_origin_port(
     browser: TestClient,
     provider: Provider,
-    settings: Settings,
+    settings: OIDCSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
         dependencies,
-        "get_settings",
+        "get_oidc_settings",
         lambda: settings.model_copy(
             update={"oidc_callback_url": "https://cook.example/api/auth/callback"}
         ),

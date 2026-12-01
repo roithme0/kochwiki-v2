@@ -7,20 +7,25 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.api.router import router
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.exceptions import DomainError
 from app.core.schemas.errors import ErrorResponse
+from app.identity.config import get_oidc_settings
 from app.identity.logging import configure_auth_logging
 from app.images.dependencies import ImageStoragePool
+from app.infrastructure.database.config import get_database_settings
 from app.infrastructure.database.metrics import observe_postgresql
 from app.infrastructure.database.session import engine
+from app.infrastructure.embeddings.config import get_embedding_settings
 from app.infrastructure.embeddings.lifecycle import (
     embedding_refresh_workers,
     semantic_search_services,
 )
+from app.infrastructure.mcp.config import get_mcp_settings
 from app.infrastructure.mcp.server import create_mcp_server
 from app.infrastructure.mcp.services import MCPServices
 from app.infrastructure.metrics import create_metrics_provider, instrument_metrics
+from app.infrastructure.storage.config import get_storage_settings
 from app.recipes.services.proposal_store import RecipeProposalStore
 
 logger = logging.getLogger("uvicorn.error.metrics")
@@ -34,9 +39,19 @@ async def handle_domain_error(_: Request, error: DomainError) -> JSONResponse:
     )
 
 
+def load_settings() -> Settings:
+    settings = get_settings()
+    get_database_settings()
+    get_embedding_settings()
+    get_mcp_settings()
+    get_oidc_settings()
+    get_storage_settings()
+    return settings
+
+
 def create_app() -> FastAPI:
     configure_auth_logging()
-    settings = get_settings()
+    settings = load_settings()
     recipe_proposals = RecipeProposalStore()
     image_storages = ImageStoragePool()
     mcp_services = MCPServices(recipe_proposals)
@@ -53,7 +68,7 @@ def create_app() -> FastAPI:
                         )
                     )
                 embeddings = stack.enter_context(
-                    semantic_search_services(settings, mcp_services)
+                    semantic_search_services(get_embedding_settings(), mcp_services)
                 )
                 stack.enter_context(embedding_refresh_workers(embeddings))
                 async with mcp_server.session_manager.run():

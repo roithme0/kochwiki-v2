@@ -4,6 +4,7 @@ from starlette.applications import Starlette
 
 from app.core.config import get_settings
 from app.infrastructure.mcp.asserted_identity import capture_identity
+from app.infrastructure.mcp.config import get_mcp_settings
 from app.infrastructure.mcp.foodstuffs import register_foodstuff_tools
 from app.infrastructure.mcp.instructions import KOCHWIKI_INSTRUCTIONS
 from app.infrastructure.mcp.recipes import register_recipe_tools
@@ -31,7 +32,7 @@ def create_mcp_server(
         stateless_http=True,
         json_response=True,
         transport_security=TransportSecuritySettings(
-            allowed_hosts=settings.mcp_allowed_host_list,
+            allowed_hosts=get_mcp_settings().allowed_host_list,
         ),
     )
     return server, mcp_app

@@ -4,11 +4,11 @@ import base64
 import os
 from uuid import UUID
 
-from app.core.config import Settings
 from app.identity.services.sessions import authenticated_user
 from app.images.models import ImageAsset, ImageKind
 from app.images.transfers import ImageTransfers, ImageUploadNotFound
 from app.infrastructure.database.session import SessionLocal
+from app.infrastructure.storage.config import get_storage_settings
 from app.infrastructure.storage.storage import Storage
 from app.recipes.models.image_upload import RecipeImageUpload
 from app.recipes.services.image_uploads import RecipeImageUploads
@@ -16,7 +16,7 @@ from tests.infrastructure.storage.verify_storage_adapter import transfer
 
 
 def main() -> None:
-    config = Settings().storage_config
+    config = get_storage_settings()
     if config is None:
         raise RuntimeError("Configure STORAGE_* settings before verification")
     with SessionLocal.begin() as session:

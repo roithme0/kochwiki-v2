@@ -11,7 +11,6 @@ from sqlalchemy import event, func, select, update
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.config import get_settings
 from app.foodstuffs.models.image_upload import FoodstuffImageUpload
 from app.foodstuffs.routes.images import (
     get_foodstuff_image_storage,
@@ -27,6 +26,7 @@ from app.identity.services.sessions import (
     invalidate_session,
     secret_hash,
 )
+from app.images import dependencies as image_dependencies
 from app.images.config import MAX_IMAGE_BYTES
 from app.images.models import ImageAsset, ImageKind
 from app.images.schemas import ImageUpload
@@ -234,16 +234,7 @@ def test_persistence_errors_are_sanitized(client: TestClient, kind: ImageKind) -
 def test_storage_not_configured(
     client: TestClient, kind: ImageKind, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    for name in (
-        "storage_endpoint_url",
-        "storage_public_origin",
-        "storage_region",
-        "storage_bucket_recipe_images",
-        "storage_bucket_foodstuff_images",
-        "storage_access_key_id",
-        "storage_secret_access_key",
-    ):
-        monkeypatch.setattr(get_settings(), name, None)
+    monkeypatch.setattr(image_dependencies, "get_storage_settings", lambda: None)
     response = client.post(f"/{kind.value}-image-uploads")
     assert response.status_code == HTTPStatus.SERVICE_UNAVAILABLE
     response = client.get(f"/{kind.value}-images/{uuid4()}/content")
