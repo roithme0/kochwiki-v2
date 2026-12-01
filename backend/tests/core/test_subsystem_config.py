@@ -12,6 +12,42 @@ from app.infrastructure.mcp.config import MCPSettings
 from app.infrastructure.storage.config import StorageSettings, get_storage_settings
 
 
+def test_storage_normalizes_trailing_slash() -> None:
+    origin = "https://example.com/"
+    storage = StorageSettings(
+        endpoint_url=origin,
+        public_origin=origin,
+        region="garage",
+        bucket_recipe_images="recipes",
+        bucket_foodstuff_images="foodstuffs",
+        access_key_id="test-key",
+        secret_access_key="test-secret",
+    )
+    assert storage.endpoint_url == storage.public_origin == origin.rstrip("/")
+
+
+def test_oidc_preserves_exact_issuer_spelling_and_its_path() -> None:
+    issuer = "https://IDP.example:443/realms/services"
+    settings = OIDCSettings(
+        _env_file=None,
+        oidc_issuer=issuer,
+        oidc_client_secret="test-client-secret-value-at-least-32-characters",
+        oidc_callback_url="https://wiki.example/api/auth/callback",
+    )
+    assert settings.oidc_issuer == issuer
+
+
+@pytest.mark.parametrize("suffix", ["?", "#", "\n", "/"])
+def test_oidc_keeps_stricter_issuer_policy(suffix: str) -> None:
+    with pytest.raises(ValidationError):
+        OIDCSettings(
+            _env_file=None,
+            oidc_issuer=f"https://idp.example/realms/services{suffix}",
+            oidc_client_secret="test-client-secret-value-at-least-32-characters",
+            oidc_callback_url="https://wiki.example/api/auth/callback",
+        )
+
+
 def test_infrastructure_environment_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DATABASE_URL", "postgresql://db.example/test")
     monkeypatch.setenv("MCP_ALLOWED_HOSTS", "localhost, example.com:*")
