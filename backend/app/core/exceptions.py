@@ -1,3 +1,6 @@
+from http import HTTPStatus
+
+
 class DomainError(Exception):
     status_code: int
 
@@ -7,12 +10,12 @@ class DomainError(Exception):
 
 
 class NotFoundError(DomainError):
-    status_code = 404
+    status_code = HTTPStatus.NOT_FOUND
 
 
 class ConflictError(DomainError):
-    status_code = 409
+    status_code = HTTPStatus.CONFLICT
 
 
 class ForbiddenError(DomainError):
-    status_code = 403
+    status_code = HTTPStatus.FORBIDDEN
