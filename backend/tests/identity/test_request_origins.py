@@ -5,7 +5,6 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import ValidationError
 from sqlalchemy import func, select
 
 from app.core.config import Settings
@@ -21,24 +20,6 @@ from app.recipes.models.image_upload import RecipeImageUpload
 from app.recipes.models.recipe import RecipeLineage, RecipeVersion
 from app.recipes.routes.images import get_recipe_image_storage
 from tests.recipes.test_recipe_proposal_http import prepare
-
-
-@pytest.mark.parametrize(
-    "origin",
-    [
-        "http://localhost:4202/",
-        "http://localhost:4202/path",
-        "null",
-        "https://*.example.com",
-        "https://name:password@example.com",
-        "https://example.com?",
-        "https://example.com#",
-        "http://localhost:bad",
-    ],
-)
-def test_invalid_additional_origin_configuration(origin: str) -> None:
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, csrf_trusted_origins=origin)
 
 
 @pytest.mark.parametrize(

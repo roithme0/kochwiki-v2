@@ -11,6 +11,14 @@ class Settings(BaseSettings):
         env_file=".env", extra="ignore", hide_input_in_errors=True
     )
 
+    @field_validator("app_version")
+    @classmethod
+    def validate_app_version(cls, value: str) -> str:
+        version = value.strip()
+        if not version:
+            raise ValueError("App version must not be empty")
+        return version
+
     @field_validator("csrf_trusted_origins")
     @classmethod
     def validate_csrf_trusted_origins(cls, value: str) -> str:
