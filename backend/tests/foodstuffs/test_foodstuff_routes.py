@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from http import HTTPStatus
 from unittest.mock import Mock
 
@@ -16,26 +15,7 @@ from app.foodstuffs.models.foodstuff import Foodstuff
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.routes import foodstuffs as routes
 from app.foodstuffs.schemas.foodstuff import FoodstuffCreate, FoodstuffUpdate
-from app.identity.dependencies import require_current_user
 from app.identity.models.user import User
-from app.infrastructure.database.session import get_db, get_write_db
-
-
-@pytest.fixture
-def route_dependencies(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> Iterator[tuple[User, Session]]:
-    user = User(id=42)
-    session = Session()
-    monkeypatch.setitem(client.app.dependency_overrides, get_db, lambda: session)
-    monkeypatch.setitem(client.app.dependency_overrides, get_write_db, lambda: session)
-    monkeypatch.setitem(
-        client.app.dependency_overrides, require_current_user, lambda: user
-    )
-    try:
-        yield user, session
-    finally:
-        session.close()
 
 
 def expected_foodstuff_json(item: Foodstuff) -> dict[str, object]:
@@ -136,16 +116,15 @@ def test_post_foodstuff_creates_for_current_user(
 
 def test_post_foodstuff_rejects_missing_name(
     client: TestClient,
-    monkeypatch: pytest.MonkeyPatch,
     route_dependencies: tuple[User, Session],
 ) -> None:
-    create_foodstuff = Mock()
-    monkeypatch.setattr(routes.foodstuffs, "create_foodstuff", create_foodstuff)
-
     response = client.post("/foodstuffs", json={"unit": "G"})
 
     assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
-    create_foodstuff.assert_not_called()
+    assert any(
+        error["loc"] == ["body", "name"] and error["type"] == "missing"
+        for error in response.json()["detail"]
+    )
 
 
 @pytest.mark.parametrize(
@@ -194,16 +173,15 @@ def test_patch_foodstuff_updates_for_current_user(
 
 def test_patch_foodstuff_rejects_null_name(
     client: TestClient,
-    monkeypatch: pytest.MonkeyPatch,
     route_dependencies: tuple[User, Session],
 ) -> None:
-    update_foodstuff = Mock()
-    monkeypatch.setattr(routes.foodstuffs, "update_foodstuff", update_foodstuff)
-
     response = client.patch("/foodstuffs/7", json={"name": None})
 
     assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
-    update_foodstuff.assert_not_called()
+    assert any(
+        error["loc"] == ["body"] and "name cannot be null" in error["msg"]
+        for error in response.json()["detail"]
+    )
 
 
 @pytest.mark.parametrize(

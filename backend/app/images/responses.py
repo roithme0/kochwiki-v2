@@ -48,7 +48,7 @@ def begin_image_upload_response(uploads: ImageUploads, user_id: int) -> ImageUpl
     return ImageUploadOut(
         uploadId=upload.id,
         url=upload.transfer.url,
-        method="PUT",
+        method=upload.transfer.method,
         headers={"Content-Type": IMAGE_CONTENT_TYPE},
         expiresIn=upload.transfer.expires_in,
     )
