@@ -4,8 +4,8 @@ from typing import Protocol
 
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
 from app.infrastructure.database.session import SessionLocal
+from app.infrastructure.embeddings.config import get_embedding_settings
 from app.infrastructure.embeddings.embeddings import (
     EmbeddingClient,
     QueryEmbeddingError,
@@ -54,7 +54,7 @@ def run_search_command[Candidate](
 
 def _run_with_embeddings(operation: Callable[[EmbeddingClient], int]) -> int:
     logging.basicConfig(level=logging.INFO)
-    embeddings = EmbeddingClient.from_settings(get_settings())
+    embeddings = EmbeddingClient.from_settings(get_embedding_settings())
     try:
         if not embeddings.available:
             raise SemanticSearchUnavailable(

@@ -131,64 +131,6 @@ export type FoodstuffDetailOut = {
 };
 
 /**
- * FoodstuffImageOut
- */
-export type FoodstuffImageOut = {
-    /**
-     * Contenttype
-     */
-    contentType: 'image/png';
-    /**
-     * Createdat
-     */
-    createdAt: string;
-    /**
-     * Height
-     */
-    height: number;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Size
-     */
-    size: number;
-    /**
-     * Width
-     */
-    width: number;
-};
-
-/**
- * FoodstuffImageUploadOut
- */
-export type FoodstuffImageUploadOut = {
-    /**
-     * Expiresin
-     */
-    expiresIn: number;
-    /**
-     * Headers
-     */
-    headers: {
-        [key: string]: string;
-    };
-    /**
-     * Method
-     */
-    method: 'PUT';
-    /**
-     * Uploadid
-     */
-    uploadId: string;
-    /**
-     * Url
-     */
-    url: string;
-};
-
-/**
  * FoodstuffOut
  */
 export type FoodstuffOut = {
@@ -348,6 +290,64 @@ export type HttpValidationError = {
 };
 
 /**
+ * ImageOut
+ */
+export type ImageOut = {
+    /**
+     * Contenttype
+     */
+    contentType: 'image/png';
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Height
+     */
+    height: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Width
+     */
+    width: number;
+};
+
+/**
+ * ImageUploadOut
+ */
+export type ImageUploadOut = {
+    /**
+     * Expiresin
+     */
+    expiresIn: number;
+    /**
+     * Headers
+     */
+    headers: {
+        [key: string]: string;
+    };
+    /**
+     * Method
+     */
+    method: 'PUT';
+    /**
+     * Uploadid
+     */
+    uploadId: string;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
  * IngredientOut
  */
 export type IngredientOut = {
@@ -424,64 +424,6 @@ export type RecipeImageDimensionsOut = {
      * Width
      */
     width: number;
-};
-
-/**
- * RecipeImageOut
- */
-export type RecipeImageOut = {
-    /**
-     * Contenttype
-     */
-    contentType: 'image/png';
-    /**
-     * Createdat
-     */
-    createdAt: string;
-    /**
-     * Height
-     */
-    height: number;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Size
-     */
-    size: number;
-    /**
-     * Width
-     */
-    width: number;
-};
-
-/**
- * RecipeImageUploadOut
- */
-export type RecipeImageUploadOut = {
-    /**
-     * Expiresin
-     */
-    expiresIn: number;
-    /**
-     * Headers
-     */
-    headers: {
-        [key: string]: string;
-    };
-    /**
-     * Method
-     */
-    method: 'PUT';
-    /**
-     * Uploadid
-     */
-    uploadId: string;
-    /**
-     * Url
-     */
-    url: string;
 };
 
 /**
@@ -985,7 +927,7 @@ export type BeginUploadFoodstuffImageUploadsPostResponses = {
     /**
      * Successful Response
      */
-    200: FoodstuffImageUploadOut;
+    200: ImageUploadOut;
 };
 
 export type BeginUploadFoodstuffImageUploadsPostResponse = BeginUploadFoodstuffImageUploadsPostResponses[keyof BeginUploadFoodstuffImageUploadsPostResponses];
@@ -1035,7 +977,7 @@ export type CompleteUploadFoodstuffImageUploadsUploadIdCompletePostResponses = {
     /**
      * Successful Response
      */
-    200: FoodstuffImageOut;
+    200: ImageOut;
 };
 
 export type CompleteUploadFoodstuffImageUploadsUploadIdCompletePostResponse = CompleteUploadFoodstuffImageUploadsUploadIdCompletePostResponses[keyof CompleteUploadFoodstuffImageUploadsUploadIdCompletePostResponses];
@@ -1375,7 +1317,7 @@ export type BeginUploadRecipeImageUploadsPostResponses = {
     /**
      * Successful Response
      */
-    200: RecipeImageUploadOut;
+    200: ImageUploadOut;
 };
 
 export type BeginUploadRecipeImageUploadsPostResponse = BeginUploadRecipeImageUploadsPostResponses[keyof BeginUploadRecipeImageUploadsPostResponses];
@@ -1425,7 +1367,7 @@ export type CompleteUploadRecipeImageUploadsUploadIdCompletePostResponses = {
     /**
      * Successful Response
      */
-    200: RecipeImageOut;
+    200: ImageOut;
 };
 
 export type CompleteUploadRecipeImageUploadsUploadIdCompletePostResponse = CompleteUploadRecipeImageUploadsUploadIdCompletePostResponses[keyof CompleteUploadRecipeImageUploadsUploadIdCompletePostResponses];

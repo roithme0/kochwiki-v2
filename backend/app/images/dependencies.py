@@ -3,20 +3,19 @@ from threading import Lock
 
 from fastapi import HTTPException, Request
 
-from app.core.config import get_settings
 from app.images.models import ImageKind
 from app.images.storage import image_bucket
-from app.infrastructure.storage.config import StorageConfig
+from app.infrastructure.storage.config import StorageSettings, get_storage_settings
 from app.infrastructure.storage.storage import Storage
 
 
 class ImageStoragePool:
     def __init__(self) -> None:
-        self._storages: dict[tuple[StorageConfig, ImageKind], Storage] = {}
+        self._storages: dict[tuple[StorageSettings, ImageKind], Storage] = {}
         self._lock = Lock()
         self._cleanup = ExitStack()
 
-    def get(self, config: StorageConfig, kind: ImageKind) -> Storage:
+    def get(self, config: StorageSettings, kind: ImageKind) -> Storage:
         key = (config, kind)
         with self._lock:
             if key not in self._storages:
@@ -32,7 +31,7 @@ class ImageStoragePool:
 
 
 def image_storage(request: Request, kind: ImageKind) -> Storage:
-    config = get_settings().storage_config
+    config = get_storage_settings()
     if config is None:
         raise HTTPException(
             503, "Image storage is unavailable", headers={"Cache-Control": "no-store"}

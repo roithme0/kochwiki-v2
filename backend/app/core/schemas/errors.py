@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -7,17 +9,23 @@ class ErrorResponse(BaseModel):
     detail: str
 
 
-NOT_FOUND_RESPONSE = {404: {"model": ErrorResponse}}
-CONFLICT_RESPONSE = {409: {"model": ErrorResponse}}
+NOT_FOUND_RESPONSE = {HTTPStatus.NOT_FOUND: {"model": ErrorResponse}}
+CONFLICT_RESPONSE = {HTTPStatus.CONFLICT: {"model": ErrorResponse}}
 NOT_FOUND_AND_CONFLICT_RESPONSES = {**NOT_FOUND_RESPONSE, **CONFLICT_RESPONSE}
 
 AUTHENTICATION_RESPONSES = {
-    401: {"model": ErrorResponse, "description": "Invalid or expired session"},
-    503: {"model": ErrorResponse, "description": "Login not configured"},
+    HTTPStatus.UNAUTHORIZED: {
+        "model": ErrorResponse,
+        "description": "Invalid or expired session",
+    },
+    HTTPStatus.SERVICE_UNAVAILABLE: {
+        "model": ErrorResponse,
+        "description": "Login not configured",
+    },
 }
 
 FORBIDDEN_RESPONSE = {
-    403: {
+    HTTPStatus.FORBIDDEN: {
         "model": ErrorResponse,
         "description": "Untrusted request origin or insufficient permissions",
     }

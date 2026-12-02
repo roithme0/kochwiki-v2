@@ -2,7 +2,6 @@ from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
 from uuid import UUID
 
-from app.core.config import Settings
 from app.foodstuffs.services.embeddings import (
     FoodstuffEmbeddingService,
 )
@@ -11,6 +10,7 @@ from app.foodstuffs.services.embeddings import (
 )
 from app.foodstuffs.services.search import FoodstuffSemanticSearch
 from app.infrastructure.database.session import SessionLocal
+from app.infrastructure.embeddings.config import EmbeddingSettings
 from app.infrastructure.embeddings.embeddings import EmbeddingClient
 from app.infrastructure.embeddings.refresh import EmbeddingRefreshWorker
 from app.infrastructure.mcp.services import MCPServices
@@ -25,7 +25,7 @@ from app.recipes.services.search import RecipeSemanticSearch
 
 @contextmanager
 def semantic_search_services(
-    settings: Settings, services: MCPServices
+    settings: EmbeddingSettings, services: MCPServices
 ) -> Iterator[EmbeddingClient]:
     with ExitStack() as cleanup:
         embeddings = EmbeddingClient.from_settings(settings)

@@ -3,13 +3,12 @@ from collections.abc import Generator
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import ORMExecuteState, Session, sessionmaker
 
-from app.core.config import get_settings
-
 # Register ORM models before accessing metadata or opening sessions.
 from app.infrastructure.database import models as _models  # noqa: F401
+from app.infrastructure.database.config import get_database_settings
 from app.infrastructure.database.metrics import ObservedQueuePool
 
-settings = get_settings()
+settings = get_database_settings()
 engine = create_engine(
     settings.database_url, pool_pre_ping=True, poolclass=ObservedQueuePool
 )
