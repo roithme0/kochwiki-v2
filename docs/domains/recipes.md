@@ -27,6 +27,12 @@ A recipe has a stable identity across versions. Each version contains ingredient
 - Proposals are private to their creator. Creating, refining, and saving them requires ownership of the source recipe lineage.
 - Proposals are held in memory and do not survive a backend restart. Persisted drafts do.
 
+## Serving display
+
+Readers can adjust the displayed servings from 1 to 99 on saved recipes and conversation previews. Ingredient amounts scale from the authored amounts and serving count, using German formatting with at most one decimal place. Positive amounts that round to zero appear as `< 0,1` in their unit. Each card keeps its selection locally and resets to the authored count when reopened or when it displays a different recipe version or preview.
+
+Editing and saving proposals use the authored amounts and serving count. The recipe display shows the authored preparation steps and nutrition per serving.
+
 ## Nutrition per serving
 
 Ingredient contributions use the [foodstuff nutrition basis](foodstuffs.md#glossary), are summed, then divided by servings. Each nutrition field has its own completeness status:

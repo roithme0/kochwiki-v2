@@ -39,8 +39,8 @@ export class RecipePage {
     await expect(this.pageHeader.title).toBeVisible();
     await expect(this.pageHeader.title).toHaveText(values.name);
     await expect(
-      this.page.getByText(`${values.servings} Portionen`, { exact: true }),
-    ).toBeVisible();
+      this.page.getByRole('spinbutton', { name: 'Portionen', exact: true }),
+    ).toHaveValue(String(values.servings));
     await expect(this.editButton).toBeVisible();
   }
 
