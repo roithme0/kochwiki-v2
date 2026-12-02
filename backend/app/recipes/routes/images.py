@@ -1,7 +1,8 @@
+from http import HTTPStatus
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session
 
 from app.core.schemas.errors import (
@@ -14,25 +15,22 @@ from app.identity.models.user import User
 from app.images.config import IMAGE_CONTENT_TYPE
 from app.images.dependencies import image_storage
 from app.images.models import ImageKind
-from app.images.transfers import (
-    ImagePersistenceFailed,
-    ImageTransfers,
-    ImageUploadNotFound,
-    InvalidImage,
+from app.images.responses import (
+    begin_image_upload_response,
+    complete_image_upload_response,
+    image_content_response,
 )
+from app.images.schemas import ImageOut, ImageUploadOut
+from app.images.transfers import ImageTransfers
 from app.infrastructure.database.session import SessionLocal, get_db
-from app.infrastructure.storage.storage import Storage, StorageUnavailable
-from app.recipes.schemas.image import (
-    RecipeImageOut,
-    RecipeImageUploadOut,
-)
+from app.infrastructure.storage.storage import Storage
 from app.recipes.services.image_uploads import RecipeImageUploads
 
 router = APIRouter(
     dependencies=[Depends(require_current_user)],
     responses={
         **AUTHENTICATION_RESPONSES,
-        503: {
+        HTTPStatus.SERVICE_UNAVAILABLE: {
             "model": ErrorResponse,
             "description": "Login not configured or image transfer unavailable",
         },
@@ -60,10 +58,12 @@ def get_recipe_image_uploads(
     "/recipe-images/{image_id}/content",
     response_class=Response,
     responses={
-        200: {
-            "content": {"image/png": {"schema": {"type": "string", "format": "binary"}}}
+        HTTPStatus.OK: {
+            "content": {
+                IMAGE_CONTENT_TYPE: {"schema": {"type": "string", "format": "binary"}}
+            }
         },
-        404: {"model": ErrorResponse},
+        HTTPStatus.NOT_FOUND: {"model": ErrorResponse},
     },
 )
 def image_content(
@@ -71,69 +71,33 @@ def image_content(
     transfers: Annotated[ImageTransfers, Depends(get_recipe_image_transfers)],
     session: Annotated[Session, Depends(get_db, scope="function")],
 ) -> Response:
-    try:
-        target = transfers.content_handoff(session, image_id)
-    except StorageUnavailable:
-        raise HTTPException(
-            503, "Image storage is unavailable", headers={"Cache-Control": "no-store"}
-        ) from None
-    if target is None:
-        raise HTTPException(
-            404, "Recipe image not found", headers={"Cache-Control": "no-store"}
-        )
-    return Response(headers={"X-Accel-Redirect": target})
+    return image_content_response(
+        transfers, session, image_id, not_found="Recipe image not found"
+    )
 
 
 @router.post(
     "/recipe-image-uploads",
-    response_model=RecipeImageUploadOut,
     responses=FORBIDDEN_RESPONSE,
 )
 def begin_upload(
     user: Annotated[User, Depends(require_current_user)],
     uploads: Annotated[RecipeImageUploads, Depends(get_recipe_image_uploads)],
-) -> RecipeImageUploadOut:
-    try:
-        upload = uploads.begin(user.id)
-    except StorageUnavailable:
-        raise HTTPException(503, "Image storage is unavailable") from None
-    except ImagePersistenceFailed:
-        raise HTTPException(503, "Image upload could not be started") from None
-    return RecipeImageUploadOut(
-        uploadId=upload.id,
-        url=upload.transfer.url,
-        method="PUT",
-        headers={"Content-Type": IMAGE_CONTENT_TYPE},
-        expiresIn=upload.transfer.expires_in,
-    )
+) -> ImageUploadOut:
+    return begin_image_upload_response(uploads, user.id)
 
 
 @router.post(
     "/recipe-image-uploads/{upload_id}/complete",
-    response_model=RecipeImageOut,
     responses={
         **FORBIDDEN_RESPONSE,
-        **{status: {"model": ErrorResponse} for status in (400, 404)},
+        HTTPStatus.BAD_REQUEST: {"model": ErrorResponse},
+        HTTPStatus.NOT_FOUND: {"model": ErrorResponse},
     },
 )
 def complete_upload(
     upload_id: UUID,
     user: Annotated[User, Depends(require_current_user)],
     uploads: Annotated[RecipeImageUploads, Depends(get_recipe_image_uploads)],
-) -> RecipeImageOut:
-    try:
-        image = uploads.complete(upload_id, user.id)
-    except ImageUploadNotFound:
-        raise HTTPException(404, "Upload has not been received") from None
-    except InvalidImage as error:
-        raise HTTPException(400, str(error)) from None
-    except (StorageUnavailable, ImagePersistenceFailed):
-        raise HTTPException(503, "Image upload could not be completed") from None
-    return RecipeImageOut(
-        id=image.id,
-        contentType=IMAGE_CONTENT_TYPE,
-        size=image.size,
-        width=image.width,
-        height=image.height,
-        createdAt=image.created_at,
-    )
+) -> ImageOut:
+    return complete_image_upload_response(uploads, upload_id, user.id)

@@ -9,7 +9,7 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
-from app.infrastructure.storage.config import StorageConfig
+from app.infrastructure.storage.config import StorageSettings
 
 if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
@@ -38,7 +38,7 @@ class StoredObject:
 
 
 class Storage:
-    def __init__(self, config: StorageConfig, *, bucket: str) -> None:
+    def __init__(self, config: StorageSettings, *, bucket: str) -> None:
         if (
             not bucket
             or bucket != bucket.strip()

@@ -18,9 +18,9 @@ export const zExactNutrition = z.strictObject({
 });
 
 /**
- * FoodstuffImageOut
+ * ImageOut
  */
-export const zFoodstuffImageOut = z.strictObject({
+export const zImageOut = z.strictObject({
     contentType: z.literal('image/png'),
     createdAt: z.iso.datetime(),
     height: z.int(),
@@ -30,9 +30,9 @@ export const zFoodstuffImageOut = z.strictObject({
 });
 
 /**
- * FoodstuffImageUploadOut
+ * ImageUploadOut
  */
-export const zFoodstuffImageUploadOut = z.strictObject({
+export const zImageUploadOut = z.strictObject({
     expiresIn: z.int(),
     headers: z.record(z.string(), z.string()),
     method: z.literal('PUT'),
@@ -70,29 +70,6 @@ export const zMinimumNutrition = z.strictObject({
 export const zRecipeImageDimensionsOut = z.strictObject({
     height: z.int().check(z.gt(0)),
     width: z.int().check(z.gt(0))
-});
-
-/**
- * RecipeImageOut
- */
-export const zRecipeImageOut = z.strictObject({
-    contentType: z.literal('image/png'),
-    createdAt: z.iso.datetime(),
-    height: z.int(),
-    id: z.uuid(),
-    size: z.int(),
-    width: z.int()
-});
-
-/**
- * RecipeImageUploadOut
- */
-export const zRecipeImageUploadOut = z.strictObject({
-    expiresIn: z.int(),
-    headers: z.record(z.string(), z.string()),
-    method: z.literal('PUT'),
-    uploadId: z.uuid(),
-    url: z.string()
 });
 
 /**

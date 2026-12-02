@@ -1,4 +1,3 @@
-from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
@@ -27,11 +26,11 @@ router = APIRouter(
 )
 
 
-@router.get("/foodstuffs", response_model=list[FoodstuffOut])
+@router.get("/foodstuffs")
 def get_foodstuffs(
     session: Annotated[Session, Depends(get_db)],
     user: Annotated[User, Depends(require_current_user)],
-) -> Sequence[FoodstuffOut]:
+) -> list[FoodstuffOut]:
     return [
         foodstuffs.foodstuff_out(foodstuff)
         for foodstuff in foodstuffs.list_foodstuffs(session, owner_id=user.id)
@@ -40,7 +39,6 @@ def get_foodstuffs(
 
 @router.get(
     "/foodstuffs/{foodstuff_id}",
-    response_model=FoodstuffDetailOut,
     responses=NOT_FOUND_RESPONSE,
 )
 def get_foodstuff(
@@ -49,15 +47,11 @@ def get_foodstuff(
     user: Annotated[User, Depends(require_current_user)],
 ) -> FoodstuffDetailOut:
     foodstuff = foodstuffs.get_foodstuff(session, foodstuff_id)
-    return FoodstuffDetailOut(
-        **foodstuffs.foodstuff_out(foodstuff).model_dump(),
-        isOwner=foodstuff.owner_id == user.id,
-    )
+    return foodstuffs.foodstuff_detail_out(foodstuff, user_id=user.id)
 
 
 @router.post(
     "/foodstuffs",
-    response_model=FoodstuffOut,
     status_code=status.HTTP_201_CREATED,
     responses={**NOT_FOUND_AND_CONFLICT_RESPONSES, **FORBIDDEN_RESPONSE},
 )
@@ -72,7 +66,6 @@ def post_foodstuff(
 
 @router.patch(
     "/foodstuffs/{foodstuff_id}",
-    response_model=FoodstuffOut,
     responses={**NOT_FOUND_AND_CONFLICT_RESPONSES, **FORBIDDEN_RESPONSE},
 )
 def patch_foodstuff(

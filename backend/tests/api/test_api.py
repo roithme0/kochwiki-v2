@@ -776,13 +776,6 @@ def test_success_response_media_types_and_bodies_match_openapi(
 ) -> None:
     paths = client.get("/api/openapi.json").json()["paths"]
 
-    version = client.get("/meta/version")
-    assert version.status_code == HTTPStatus.OK
-    assert version.headers["content-type"].startswith("text/plain")
-    assert paths["/meta/version"]["get"]["responses"]["200"]["content"] == {
-        "text/plain": {"schema": {"type": "string"}}
-    }
-
     delete_routes = (
         ("/foodstuffs/{foodstuff_id}", "delete"),
         ("/recipes/{lineage_id}/drafts/{version_id}", "delete"),

@@ -3,14 +3,14 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from app.core.config import get_settings
 
 # Register ORM models before accessing metadata or opening sessions.
 from app.infrastructure.database import models as _models  # noqa: F401
 from app.infrastructure.database.base import Base
+from app.infrastructure.database.config import get_database_settings
 
 config = context.config
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+config.set_main_option("sqlalchemy.url", get_database_settings().database_url)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name, disable_existing_loggers=False)

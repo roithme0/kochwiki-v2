@@ -1,9 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import type { RecipeImageOut } from '../../core/api/generated';
-import {
-  zRecipeImageOut,
-  zRecipeImageUploadOut,
-} from '../../core/api/generated/zod.gen';
+import type { ImageOut } from '../../core/api/generated';
+import { zImageOut, zImageUploadOut } from '../../core/api/generated/zod.gen';
 import { ImageTransferService } from '../../core/services/image-transfer.service';
 import { backendUrl } from '../../core/constants/api';
 
@@ -15,12 +12,12 @@ export class RecipeImageService {
     return `${backendUrl}/recipe-images/${encodeURIComponent(imageId)}/content`;
   }
 
-  upload(file: File): Promise<RecipeImageOut> {
+  upload(file: File): Promise<ImageOut> {
     return this.transfers.upload(
       file,
       backendUrl + '/recipe-image-uploads',
-      zRecipeImageUploadOut,
-      zRecipeImageOut,
+      zImageUploadOut,
+      zImageOut,
     );
   }
 }

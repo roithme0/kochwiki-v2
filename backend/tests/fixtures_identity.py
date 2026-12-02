@@ -4,9 +4,8 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.config import Settings
 from app.identity import dependencies
-from app.identity.config import SESSION_COOKIE
+from app.identity.config import SESSION_COOKIE, OIDCSettings
 from app.identity.schemas.oidc import Identity
 from app.identity.schemas.user import UserOut
 from app.identity.services.sessions import establish_session
@@ -37,13 +36,13 @@ def sign_in(
     monkeypatch: pytest.MonkeyPatch,
     provider_user: Callable[[str], UserOut],
 ) -> Callable[[TestClient], UserOut]:
-    settings = Settings(
+    settings = OIDCSettings(
         _env_file=None,
         oidc_issuer="http://localhost:8006/realms/services",
         oidc_client_secret="test-client-secret-value-at-least-32-characters",
         oidc_callback_url="http://localhost:8000/api/auth/callback",
     )
-    monkeypatch.setattr(dependencies, "get_settings", lambda: settings)
+    monkeypatch.setattr(dependencies, "get_oidc_settings", lambda: settings)
 
     def authenticate(test_client: TestClient) -> UserOut:
         user = provider_user("Test user")

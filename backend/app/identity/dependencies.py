@@ -12,6 +12,7 @@ from app.identity.config import (
     SESSION_COOKIE,
     SESSION_COOKIE_PATH,
     SESSION_LIFETIME_SECONDS,
+    get_oidc_settings,
 )
 from app.identity.models.user import User
 from app.identity.services.oidc import OIDCLogin
@@ -29,8 +30,8 @@ HEADERS = {
 
 
 def login_service() -> OIDCLogin | None:
-    settings = get_settings()
-    return OIDCLogin(settings) if settings.oidc_issuer else None
+    config = get_oidc_settings()
+    return OIDCLogin(config) if config.oidc_issuer else None
 
 
 def set_session_cookie(
