@@ -10,13 +10,10 @@ from uuid import UUID
 from app.identity.config import SESSION_COOKIE
 from app.identity.services.sessions import secret_hash
 from app.images.models import ImageAsset
+from app.images.schemas import ImageOut, ImageUploadOut
 from app.infrastructure.database.session import SessionLocal
 from app.infrastructure.storage.config import get_storage_settings
 from app.infrastructure.storage.storage import Storage
-from app.recipes.schemas.image import (
-    RecipeImageOut,
-    RecipeImageUploadOut,
-)
 
 
 def request(
@@ -91,7 +88,7 @@ def main() -> None:
         for data, expected in ((png, 200), (b"invalid PNG", 400)):
             status, body = request(api, "POST", headers=api_headers)
             assert status == 200, f"Upload start failed: {status}"
-            upload = RecipeImageUploadOut.model_validate_json(body)
+            upload = ImageUploadOut.model_validate_json(body)
             temporary = f"recipe-image-uploads/{upload.uploadId}"
             keys.append(temporary)
             status, _ = request(upload.url, upload.method, data, upload.headers)
@@ -101,7 +98,7 @@ def main() -> None:
             )
             assert status == expected, f"Unexpected completion status: {status}"
             if status == 200:
-                image = RecipeImageOut.model_validate_json(body)
+                image = ImageOut.model_validate_json(body)
                 image_ids.append(image.id)
                 with SessionLocal() as session:
                     saved = session.get(ImageAsset, image.id)
