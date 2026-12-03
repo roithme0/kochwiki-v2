@@ -29,6 +29,8 @@ A recipe has a stable identity across versions. Each version contains ingredient
 
 ## Serving display
 
+In the recipe editor, the servings control in **Zutaten** sets the saved number of portions. New recipes start at 2, and existing recipes start at their saved count. The control accepts whole numbers from 1 through 99 and restores the last valid value when an invalid entry loses focus. Changing the count updates the editor's nutrition preview per serving while keeping the entered ingredient amounts.
+
 Readers can adjust the displayed servings from 1 through 99 on saved recipes and conversation previews. Ingredient amounts scale from the authored quantities and serving count, using German number formatting with at most one decimal place. Positive amounts that round to zero appear as `< 0,1` with their unit.
 
 Each card starts at the authored count and keeps its selection local. Reopening the card, replacing the saved recipe data, switching to a different conversation artifact, or changing the authored serving count resets the selection and clears any uncommitted input. When a conversation preview receives an updated snapshot of the same artifact with the same authored serving count, the card preserves the selection and any uncommitted input and scales the latest authored ingredients.

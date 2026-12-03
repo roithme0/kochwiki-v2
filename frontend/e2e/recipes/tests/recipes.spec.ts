@@ -10,7 +10,7 @@ import { RecipesPage } from '../support/recipes-page';
 
 test.describe('Recipe management', () => {
   test('creates-minimal-recipe-and-persists-after-reload', async ({ page }) => {
-    const values = { name: `E2E Recipe ${randomUUID()}`, servings: 2 };
+    const values = { name: `E2E Recipe ${randomUUID()}`, servings: 4 };
     const recipesPage = new RecipesPage(page);
     const recipePage = new RecipePage(page);
     const createDialog = new RecipeCreateDialog(page);
@@ -18,7 +18,7 @@ test.describe('Recipe management', () => {
     await recipesPage.goto();
     await recipesPage.expectLoaded();
     await recipesPage.addButton.click();
-    await createDialog.create({ name: values.name });
+    await createDialog.create(values);
     await recipePage.expectLoaded(values);
     const recipeUrl = recipePage.url;
 
@@ -62,7 +62,7 @@ test.describe('Recipe management', () => {
 
   test('updates-recipe-and-persists-after-reload', async ({ page }) => {
     const values = { name: `E2E Recipe Update ${randomUUID()}`, servings: 2 };
-    const updatedValues = { name: `${values.name} updated`, servings: 4 };
+    const updatedValues = { name: `${values.name} updated`, servings: 3 };
     const recipesPage = new RecipesPage(page);
     const recipePage = new RecipePage(page);
     const createDialog = new RecipeCreateDialog(page);
@@ -77,7 +77,8 @@ test.describe('Recipe management', () => {
 
     await recipePage.editButton.click();
     await editDialog.expectLoaded(values, 'empty');
-    await editDialog.form.fill(updatedValues);
+    await editDialog.form.fill({ name: updatedValues.name });
+    await editDialog.form.incrementServingsButton.click();
     await editDialog.expectLoaded(updatedValues, 'empty');
     await editDialog.save();
     await recipePage.expectLoaded(updatedValues, recipeUrl);

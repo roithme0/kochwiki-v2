@@ -8,6 +8,7 @@ export interface RecipeFormValues {
 export class RecipeForm {
   readonly nameInput: Locator;
   readonly servingsInput: Locator;
+  readonly incrementServingsButton: Locator;
 
   constructor(container: Locator) {
     this.nameInput = container.getByRole('textbox', {
@@ -16,6 +17,10 @@ export class RecipeForm {
     });
     this.servingsInput = container.getByRole('spinbutton', {
       name: 'Portionen',
+      exact: true,
+    });
+    this.incrementServingsButton = container.getByRole('button', {
+      name: 'Portionen erhöhen',
       exact: true,
     });
   }

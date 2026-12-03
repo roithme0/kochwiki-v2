@@ -4,10 +4,6 @@
   gap: 1rem;
 }
 
-.short-number-field {
-  width: min(100%, 9rem);
-}
-
 .nutrition-section {
   min-height: 13rem;
   display: flex;
@@ -42,10 +38,6 @@
   gap: 0.25rem;
   min-width: 0;
   container: nutrition-legend / inline-size;
-}
-
-.nutrition-message {
-  margin: auto 0;
 }
 
 .ingredients-wrapper {
