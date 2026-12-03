@@ -177,21 +177,4 @@ describe('ingredients card servings', () => {
     v.select('2');
     expect(data).toEqual(copy);
   });
-
-  it('renders a historic count exactly without editable controls', () => {
-    const v = mount(recipe(120, [1.24, 0.01]));
-    expect(
-      v.host.querySelector('.servings-row span:last-child')!.textContent.trim(),
-    ).toBe('120');
-    expect(
-      v.host.querySelector('.servings-row input, .servings-row button'),
-    ).toBeNull();
-  });
-
-  it('formats historic authored amounts at the authored count', () => {
-    expect(mount(recipe(120, [1.24, 0.01])).amounts()).toEqual([
-      '1,2 g',
-      '< 0,1 Stück',
-    ]);
-  });
 });

@@ -1,16 +1,12 @@
 <span>Portionen</span>
-@if (authoredServings() > 99) {
-  <span>{{ authoredServings() }}</span>
-} @else {
-  @for (key of [resetKey()]; track key) {
-    <app-integer-stepper
-      label="Portionen"
-      decrementLabel="Portionen verringern"
-      incrementLabel="Portionen erhöhen"
-      [value]="servings()"
-      [min]="1"
-      [max]="99"
-      (valueChange)="servingsChange.emit($event)"
-    />
-  }
+@for (key of [resetKey()]; track key) {
+  <app-integer-stepper
+    label="Portionen"
+    decrementLabel="Portionen verringern"
+    incrementLabel="Portionen erhöhen"
+    [value]="servings()"
+    [min]="1"
+    [max]="99"
+    (valueChange)="servingsChange.emit($event)"
+  />
 }

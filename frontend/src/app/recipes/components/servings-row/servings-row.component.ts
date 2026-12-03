@@ -9,7 +9,6 @@ import { IntegerStepperComponent } from '../../../core/components/integer-steppe
   host: { class: 'servings-row' },
 })
 export class ServingsRowComponent {
-  readonly authoredServings = input.required<number>();
   readonly servings = input.required<number>();
   readonly resetKey = input.required<number>();
 
