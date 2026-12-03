@@ -4,7 +4,7 @@
 
 ## Test cases
 
-<Use one independently failing behavior per case. Reference the acceptance criterion IDs. Cite candidate tests and note partial coverage or changed expectations where relevant. Include each case even when an existing test may cover it.>
+<Use one independently failing behavior per case. Reference the acceptance criterion IDs and name the test layer. For a higher-layer case, name the dependency that requires it. Include each case even when an existing test may cover it. Add a brief candidate note only when it helps Test Delivery decide what to reuse or update.>
 
 - **TC-1** (`AC-1`, <test layer>). Given <starting condition>, when <action or input>, expect <observable result>.
 

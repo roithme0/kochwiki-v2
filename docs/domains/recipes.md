@@ -29,9 +29,11 @@ A recipe has a stable identity across versions. Each version contains ingredient
 
 ## Serving display
 
-Readers can adjust the displayed servings from 1 to 99 on saved recipes and conversation previews. Ingredient amounts scale from the authored amounts and serving count, using German formatting with at most one decimal place. Positive amounts that round to zero appear as `< 0,1` in their unit. Each card keeps its selection locally and resets to the authored count when reopened or when it displays a different recipe version or preview.
+Readers can adjust the displayed servings from 1 through 99 on saved recipes and conversation previews. Ingredient amounts scale from the authored quantities and serving count, using German number formatting with at most one decimal place. Positive amounts that round to zero appear as `< 0,1` with their unit. If a historic recipe has an authored count above 99, the card displays that exact count as read-only text and formats the authored amounts in the same way.
 
-Editing and saving proposals use the authored amounts and serving count. The recipe display shows the authored preparation steps and nutrition per serving.
+Each card starts at the authored count and keeps its selection local. Reopening the card, replacing the saved recipe data, switching to a different conversation artifact, or changing the authored serving count resets the selection and clears any uncommitted input. When a conversation preview receives an updated snapshot of the same artifact with the same authored serving count, the card preserves the selection and any uncommitted input and scales the latest authored ingredients.
+
+Serving adjustments only affect the display and require no server request. Recipe editing and proposal saving use the authored amounts and serving count. Preparation steps, preparation time, and nutrition per serving stay the same as the displayed serving count changes.
 
 ## Nutrition per serving
 

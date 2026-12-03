@@ -1,6 +1,6 @@
 ---
 name: orchestrate-delivery
-description: Coordinate spec preparation, production delivery, and test delivery through sequential milestone reviews. Use when asked to orchestrate an implementation slice.
+description: Coordinate spec preparation, production delivery, and test delivery through sequential milestone reviews. Use only when the user explicitly requests orchestrate-delivery or the spec-driven delivery workflow.
 ---
 
 # Orchestrate Delivery

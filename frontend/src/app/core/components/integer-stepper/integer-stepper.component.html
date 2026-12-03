@@ -1,0 +1,25 @@
+﻿<div class="stepper">
+  <button
+    type="button"
+    [attr.aria-label]="decrementLabel()"
+    [disabled]="value() <= min()"
+    (click)="step(-1)"
+  ></button>
+  <input
+    #field
+    type="number"
+    [attr.aria-label]="label()"
+    [min]="min()"
+    [max]="max()"
+    (input)="onInput($event)"
+    (blur)="restoreDisplayedValue()"
+    (keydown)="onKeydown($event)"
+  />
+  <button
+    class="increment"
+    type="button"
+    [attr.aria-label]="incrementLabel()"
+    [disabled]="value() >= max()"
+    (click)="step(1)"
+  ></button>
+</div>
