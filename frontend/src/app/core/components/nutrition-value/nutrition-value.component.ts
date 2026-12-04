@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
 import {
   NutritionResult,
   formatNutritionResult,
@@ -7,7 +6,6 @@ import {
 
 @Component({
   selector: 'app-nutrition-value',
-  imports: [MatCardModule],
   templateUrl: './nutrition-value.component.html',
   styleUrl: './nutrition-value.component.scss',
 })

@@ -1,11 +1,9 @@
 import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
 import { ChartLegendElement } from '../../models/chart-legend-element';
 import { formatNutritionResult } from '../../models/nutrition-result';
 
 @Component({
   selector: 'app-chart-legend-element',
-  imports: [MatCardModule],
   templateUrl: './chart-legend-element.component.html',
   styleUrl: './chart-legend-element.component.scss',
 })

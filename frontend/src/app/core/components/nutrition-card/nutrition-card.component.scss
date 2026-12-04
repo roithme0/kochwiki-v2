@@ -1,3 +1,5 @@
+@use '../../../../styles/nutrition-legend';
+
 .nutrition-content {
   display: grid;
   place-items: center;
@@ -9,19 +11,10 @@
 }
 
 .legend {
-  min-width: 0;
-  container: nutrition-legend / inline-size;
+  @include nutrition-legend.layout;
+
   margin-top: 0.5rem;
   width: 100%;
   max-width: 30rem;
-  display: flex;
-  flex-direction: column;
   gap: 0.5rem;
-}
-
-.nutrition-separator {
-  align-self: stretch;
-  margin: 0.25rem 0;
-  border: 0;
-  border-top: 1px solid var(--mat-sys-outline-variant, currentColor);
 }

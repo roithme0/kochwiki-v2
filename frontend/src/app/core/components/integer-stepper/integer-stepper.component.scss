@@ -5,8 +5,8 @@
   grid-template-columns: 2.5rem auto 2.5rem;
   min-height: 2.25rem;
   color: tokens.$high-emphasis-font-color;
-  background: color-mix(in srgb, currentcolor 15%, transparent);
-  border-radius: 0.375rem;
+  background: tokens.$inset-surface-background;
+  border-radius: tokens.$inset-surface-radius;
   overflow: hidden;
 }
 

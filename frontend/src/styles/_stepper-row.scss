@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.5rem 1rem;
-  background: color-mix(in srgb, #{tokens.$base-container-color} 90%, black);
-  border-radius: 0.5rem;
+  padding: tokens.$row-surface-padding;
+  background: tokens.$row-surface-background;
+  border-radius: tokens.$row-surface-radius;
 }

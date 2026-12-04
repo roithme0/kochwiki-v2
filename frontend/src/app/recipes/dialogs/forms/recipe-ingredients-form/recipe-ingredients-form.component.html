@@ -53,13 +53,11 @@
               @for (element of legend(); track element.displayName) {
                 <app-chart-legend-element [legendElement]="element" />
               }
+              <app-nutrition-value
+                label="Ballaststoffe"
+                [value]="state.nutrition.fiber"
+              />
             </div>
-            <hr class="nutrition-separator" />
-            <app-nutrition-value
-              class="additional-nutrition"
-              label="Ballaststoffe"
-              [value]="state.nutrition.fiber"
-            />
           </div>
         </div>
       }

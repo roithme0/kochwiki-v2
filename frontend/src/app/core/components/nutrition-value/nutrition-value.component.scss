@@ -1,18 +1,15 @@
+@use '../../../../styles/style-tokens' as tokens;
+
 :host {
-  display: block;
-}
-
-mat-card {
-  --mdc-elevated-card-container-shape: 0.1rem;
-  --mdc-elevated-card-container-color: transparent;
-}
-
-.value-content {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem;
+  padding: tokens.$row-surface-padding;
+  font-size: tokens.$primary-font-size;
+  background: tokens.$row-surface-background;
+  border-radius: tokens.$row-surface-radius;
 }
 
 p {
@@ -20,6 +17,7 @@ p {
 }
 
 .display-name {
+  grid-column: 2;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -27,20 +25,13 @@ p {
 }
 
 .value-absolute {
+  grid-column: 4;
   justify-self: end;
   white-space: nowrap;
 }
 
 @container nutrition-legend (max-width: 18rem) {
-  .value-content {
-    padding: 0.25rem;
-  }
-
   .display-name {
-    grid-column: 1 / -1;
-  }
-
-  .value-absolute {
-    grid-column: 2;
+    grid-column: 2 / -1;
   }
 }
