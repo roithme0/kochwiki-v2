@@ -1,6 +1,6 @@
 # End-to-end tests
 
-Run the relevant isolated E2E tests for changes to browser flows, frontend/backend integration, or deployment behavior. Prepare the [repository prerequisites](general.md#prerequisites) and [frontend dependencies and Chromium](frontend-testing.md#frontend-checks).
+Run the relevant isolated E2E tests for changes to browser flows, frontend/backend integration, or deployment behavior. Prepare the [repository prerequisites](general.md#prerequisites) and [frontend dependencies and Chromium](validation.md#test-prerequisites).
 
 Check out [identity-provider](https://github.com/roithme0/identity-provider) beside this repository at the revision in [identity-provider.ref](../../deployment/tests/identity-provider.ref). Its configuration and apply script must have no local changes. Set `IDENTITY_PROVIDER_REPOSITORY` to use another checkout path. CI checks out the pinned revision automatically; update the pin deliberately when adopting provider changes.
 

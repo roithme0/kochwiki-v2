@@ -11,7 +11,10 @@
           Als Entwurf speichern
         </button>
       }
-      <app-recipe-presentation [recipe]="payload" />
+      <app-recipe-presentation
+        [recipe]="payload"
+        [recipeIdentity]="artifact.id"
+      />
     }
   </ng-template>
   <ng-template #foodstuffRenderer let-payload>

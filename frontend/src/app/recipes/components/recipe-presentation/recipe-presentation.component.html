@@ -1,5 +1,6 @@
-<app-ingredients-card
+﻿<app-ingredients-card
   [recipe]="recipe()"
+  [recipeIdentity]="recipeIdentity()"
   [interactive]="interactiveIngredients()"
   (activated)="ingredientActivated.emit($event)"
 />

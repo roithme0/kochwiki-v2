@@ -1,8 +1,6 @@
 # Development
 
 - [Validation](validation.md)
-- [Frontend testing](frontend-testing.md)
-- [Backend testing](backend-testing.md)
 - [End-to-end tests](end-to-end-tests.md)
 - [Agentic coding](agentic-coding.md)
 

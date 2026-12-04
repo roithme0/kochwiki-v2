@@ -13,8 +13,8 @@ A recipe has a stable identity across versions. Each version contains ingredient
 | Historical version (`historical`) | A formerly active version retained after another version replaces it. Its recipe content cannot be edited. |
 | Ingredient (`Ingredient`, Zutat) | An ordered entry referencing a [foodstuff](foodstuffs.md) with a positive amount in that foodstuff's unit. A foodstuff occurs at most once per version. |
 | Step (`Step`, Zubereitungsschritt) | An ordered preparation instruction belonging to a version. |
-| Servings (`servings`, Portionen) | The positive number of portions produced by the ingredient amounts. |
-| Preparation time (`preptime`) | Optional preparation duration in minutes. |
+| Servings (`servings`, Portionen) | The number of portions produced by the ingredient amounts. A saved recipe version must have between 1 and 99 servings. |
+| Preparation time (`preptime`) | Optional preparation duration from 1 to 999 minutes. |
 | Proposal (`RecipeProposal`, Vorschlag) | An unsaved recipe suggestion tied to a source version. It may reference existing foodstuffs or define temporary ones. |
 | Presentation | A view of recipe content enriched with resolved foodstuffs and calculated nutrition. Resolving it does not save a recipe. |
 
@@ -26,6 +26,14 @@ A recipe has a stable identity across versions. Each version contains ingredient
 - Saving a proposal creates a draft in the source version's lineage and creates any temporary foodstuffs in the owner's [catalogue](foodstuffs.md). Saving does not publish it.
 - Proposals are private to their creator. Creating, refining, and saving them requires ownership of the source recipe lineage.
 - Proposals are held in memory and do not survive a backend restart. Persisted drafts do.
+
+## Serving display
+
+Readers can adjust the displayed servings from 1 through 99 on saved recipes and conversation previews. Ingredient amounts scale from the authored quantities and serving count, using German number formatting with at most one decimal place. Positive amounts that round to zero appear as `< 0,1` with their unit.
+
+Each card starts at the authored count and keeps its selection local. Reopening the card, replacing the saved recipe data, switching to a different conversation artifact, or changing the authored serving count resets the selection and clears any uncommitted input. When a conversation preview receives an updated snapshot of the same artifact with the same authored serving count, the card preserves the selection and any uncommitted input and scales the latest authored ingredients.
+
+Serving adjustments only affect the display and require no server request. Recipe editing and proposal saving use the authored amounts and serving count. Preparation steps, preparation time, and nutrition per serving stay the same as the displayed serving count changes.
 
 ## Nutrition per serving
 
