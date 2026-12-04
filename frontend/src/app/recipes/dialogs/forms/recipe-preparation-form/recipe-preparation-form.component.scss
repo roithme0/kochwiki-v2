@@ -1,11 +1,16 @@
+@use '../../../../../styles/stepper-row';
+
 .preparation-mat-step {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.short-number-field {
-  width: min(100%, 9rem);
+.prep-time-row {
+  @include stepper-row.layout;
+
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
 }
 
 .steps-wrapper {

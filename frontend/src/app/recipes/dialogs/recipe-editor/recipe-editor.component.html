@@ -81,6 +81,9 @@
             <mat-card-content>
               <app-recipe-preparation-form
                 [attr.inert]="busy() ? '' : null"
+                [preparationFormGroup]="
+                  recipeForm.controls.preparationFormGroup
+                "
                 [recipeVersion]="recipeVersion() ?? undefined"
               />
             </mat-card-content>

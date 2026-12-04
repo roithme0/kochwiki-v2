@@ -2,7 +2,7 @@
 
 .stepper {
   display: grid;
-  grid-template-columns: 2.5rem 2.75rem 2.5rem;
+  grid-template-columns: 2.5rem auto 2.5rem;
   min-height: 2.25rem;
   color: tokens.$high-emphasis-font-color;
   background: color-mix(in srgb, currentcolor 15%, transparent);
@@ -50,6 +50,21 @@ input {
   min-width: 0;
   font-variant-numeric: tabular-nums;
   appearance: textfield;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 2.75rem;
+}
+
+.with-unit {
+  grid-template-columns: 2.75rem auto;
+}
+
+.unit {
+  align-self: center;
+  padding-inline-end: 0.25rem;
+  font-size: 0.875em;
 }
 
 input::-webkit-inner-spin-button,

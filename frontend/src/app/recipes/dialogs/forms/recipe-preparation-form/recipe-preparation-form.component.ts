@@ -4,10 +4,9 @@ import { Component, NgZone, ViewChild, inject, input } from '@angular/core';
 
 import {
   FormArray,
-  AbstractControl,
   FormBuilder,
+  FormControl,
   FormGroup,
-  FormGroupDirective,
   Validators,
   ReactiveFormsModule,
 } from '@angular/forms';
@@ -18,6 +17,16 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { IntegerStepperComponent } from '../../../../core/components/integer-stepper/integer-stepper.component';
+
+export interface StepFormControls {
+  description: FormControl<string | null>;
+}
+
+export interface RecipePreparationFormControls {
+  preptime: FormControl<number | null>;
+  steps: FormArray<FormGroup<StepFormControls>>;
+}
 
 @Component({
   selector: 'app-recipe-preparation-form',
@@ -28,41 +37,45 @@ import { MatIconModule } from '@angular/material/icon';
     MatFormFieldModule,
     MatIconModule,
     DragDropModule,
+    IntegerStepperComponent,
   ],
   templateUrl: './recipe-preparation-form.component.html',
   styleUrl: './recipe-preparation-form.component.scss',
 })
 export class RecipePreparationFormComponent implements OnInit {
-  recipeVersion = input<RecipeVersionOut>();
+  readonly recipeVersion = input<RecipeVersionOut>();
+  readonly preparationFormGroup =
+    input.required<FormGroup<RecipePreparationFormControls>>();
 
-  readonly recipeFormDirective = inject(FormGroupDirective);
   readonly fb = inject(FormBuilder);
   readonly ngZone = inject(NgZone);
 
-  recipeForm!: FormGroup;
-  preparationFormGroup!: FormGroup;
-
   @ViewChild('autosize') readonly autosize!: CdkTextareaAutosize;
 
-  ngOnInit() {
-    this.recipeForm = this.recipeFormDirective.control;
-    this.preparationFormGroup = this.recipeForm.get(
-      'preparationFormGroup',
-    ) as FormGroup;
-
+  ngOnInit(): void {
     const recipeVersion: RecipeVersionOut | undefined = this.recipeVersion();
     if (recipeVersion !== undefined) {
-      this.recipeForm.get('preparationFormGroup')?.patchValue({
-        preptime: recipeVersion.preptime,
-      });
-      [...recipeVersion.steps]
-        .sort((a, b) => a.index - b.index)
-        .forEach((step) => this.addStep(step));
+      this.initializeForm(recipeVersion);
     }
   }
 
-  get steps(): FormArray {
-    return this.recipeForm.get('preparationFormGroup.steps') as FormArray;
+  private initializeForm(recipeVersion: RecipeVersionOut): void {
+    this.preparationFormGroup().controls.preptime.setValue(
+      recipeVersion.preptime,
+    );
+    [...recipeVersion.steps]
+      .sort((a, b) => a.index - b.index)
+      .forEach((step) => this.addStep(step));
+  }
+
+  get steps(): FormArray<FormGroup<StepFormControls>> {
+    return this.preparationFormGroup().controls.steps;
+  }
+
+  setPrepTime(value: number | null): void {
+    const control = this.preparationFormGroup().controls.preptime;
+    control.markAsDirty();
+    control.setValue(value);
   }
 
   addStep(step?: StepOut): void {
@@ -82,7 +95,7 @@ export class RecipePreparationFormComponent implements OnInit {
     this.steps.removeAt(index);
   }
 
-  dropStep(event: CdkDragDrop<AbstractControl[]>): void {
+  dropStep(event: CdkDragDrop<FormGroup<StepFormControls>[]>): void {
     const previousIndex = event.previousIndex;
     const currentIndex = event.currentIndex;
     if (
@@ -100,7 +113,7 @@ export class RecipePreparationFormComponent implements OnInit {
     this.steps.insert(currentIndex, step);
   }
 
-  triggerTextareaResize() {
+  triggerTextareaResize(): void {
     this.ngZone.onStable
       .pipe(take(1))
       .subscribe(() => this.autosize.resizeToFitContent(true));

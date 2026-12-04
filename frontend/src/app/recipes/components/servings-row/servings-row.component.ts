@@ -13,4 +13,8 @@ export class ServingsRowComponent {
   readonly resetKey = input(0);
 
   readonly servingsChange = output<number>();
+
+  setServings(value: number | null): void {
+    if (value !== null) this.servingsChange.emit(value);
+  }
 }

@@ -1,11 +1,5 @@
-﻿@use '../../../../styles/style-tokens' as tokens;
+@use '../../../../styles/stepper-row';
 
 :host {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 1rem;
-  background: color-mix(in srgb, #{tokens.$base-container-color} 90%, black);
-  border-radius: 0.5rem;
+  @include stepper-row.layout;
 }

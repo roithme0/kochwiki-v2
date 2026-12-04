@@ -20,7 +20,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { startWith } from 'rxjs';
 import {
-  FormArray,
   FormBuilder,
   FormControl,
   FormGroup,
@@ -48,7 +47,11 @@ import {
   type RecipeIngredientsFormControls,
 } from '../forms/recipe-ingredients-form/recipe-ingredients-form.component';
 import { RecipeMetaFormComponent } from '../forms/recipe-meta-form/recipe-meta-form.component';
-import { RecipePreparationFormComponent } from '../forms/recipe-preparation-form/recipe-preparation-form.component';
+import {
+  RecipePreparationFormComponent,
+  type RecipePreparationFormControls,
+  type StepFormControls,
+} from '../forms/recipe-preparation-form/recipe-preparation-form.component';
 
 type RecipeEditorState =
   | { status: 'loading' }
@@ -60,14 +63,7 @@ interface RecipeFormControls {
     name: FormControl<string | null>;
   }>;
   ingredientsFormGroup: FormGroup<RecipeIngredientsFormControls>;
-  preparationFormGroup: FormGroup<{
-    preptime: FormControl<number | null>;
-    steps: FormArray<FormGroup<StepFormControls>>;
-  }>;
-}
-
-interface StepFormControls {
-  description: FormControl<string | null>;
+  preparationFormGroup: FormGroup<RecipePreparationFormControls>;
 }
 
 export type RecipeEditorMode = 'create' | 'active' | 'draft';

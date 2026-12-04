@@ -1,6 +1,7 @@
 ﻿import {
   AfterViewInit,
   Component,
+  computed,
   ElementRef,
   input,
   OnChanges,
@@ -15,19 +16,32 @@
   styleUrl: './integer-stepper.component.scss',
 })
 export class IntegerStepperComponent implements AfterViewInit, OnChanges {
-  readonly value = input.required<number>();
+  readonly value = input.required<number | null>();
   readonly min = input.required<number>();
   readonly max = input.required<number>();
+  readonly stepSize = input(1);
+  readonly allowEmpty = input(false);
+  readonly unit = input('');
   readonly label = input.required<string>();
   readonly decrementLabel = input.required<string>();
   readonly incrementLabel = input.required<string>();
 
-  readonly valueChange = output<number>();
+  readonly valueChange = output<number | null>();
+
+  readonly decrementDisabled = computed(() => {
+    const value = this.value();
+    return value === null || value <= this.min();
+  });
+
+  readonly incrementDisabled = computed(() => {
+    const value = this.value();
+    return value !== null && value >= this.max();
+  });
 
   private readonly field =
     viewChild.required<ElementRef<HTMLInputElement>>('field');
 
-  private emittedValue: number | undefined;
+  private emittedValue: number | null | undefined;
 
   ngAfterViewInit(): void {
     this.restoreDisplayedValue();
@@ -48,32 +62,40 @@ export class IntegerStepperComponent implements AfterViewInit, OnChanges {
   onInput(event: Event): void {
     const field = event.target as HTMLInputElement;
     const value = field.valueAsNumber;
+    if (this.allowEmpty() && field.value === '' && !field.validity.badInput) {
+      this.emitValue(null);
+      return;
+    }
+
     if (
       field.value !== '' &&
       Number.isInteger(value) &&
       value >= this.min() &&
       value <= this.max()
     ) {
-      if (value !== this.value()) {
-        this.emittedValue = value;
-        this.valueChange.emit(value);
-      }
+      this.emitValue(value);
     }
   }
 
   restoreDisplayedValue(): void {
-    this.field().nativeElement.value = String(this.value());
+    this.field().nativeElement.value = String(this.value() ?? '');
   }
 
-  step(delta: number): void {
+  step(direction: -1 | 1): void {
+    const value = this.value();
+    const size = this.stepSize();
+    if (value === null && direction === -1) {
+      this.field().nativeElement.value = '';
+      return;
+    }
+
+    const current = (value ?? 0) / size;
+    const multiple = direction === 1 ? Math.floor(current) : Math.ceil(current);
     const next = Math.min(
       this.max(),
-      Math.max(this.min(), this.value() + delta),
+      Math.max(this.min(), (multiple + direction) * size),
     );
-    if (next !== this.value()) {
-      this.emittedValue = next;
-      this.valueChange.emit(next);
-    }
+    this.emitValue(next);
     this.field().nativeElement.value = String(next);
   }
 
@@ -84,6 +106,13 @@ export class IntegerStepperComponent implements AfterViewInit, OnChanges {
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
       this.step(event.key === 'ArrowUp' ? 1 : -1);
+    }
+  }
+
+  private emitValue(value: number | null): void {
+    if (value !== this.value()) {
+      this.emittedValue = value;
+      this.valueChange.emit(value);
     }
   }
 }

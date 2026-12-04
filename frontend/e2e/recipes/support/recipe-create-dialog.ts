@@ -50,7 +50,7 @@ export class RecipeCreateDialog {
   async create(
     values: Pick<RecipeFormValues, 'name'> & Partial<RecipeFormValues>,
   ): Promise<void> {
-    await this.expectLoaded({ name: '', servings: 2 }, 'empty');
+    await this.expectLoaded({ name: '', servings: 2, prepTime: null }, 'empty');
     await this.form.fill(values);
     await this.form.expectValues(values);
     await this.save();

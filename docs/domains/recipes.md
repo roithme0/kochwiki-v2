@@ -37,6 +37,12 @@ Each card starts at the authored count and keeps its selection local. Reopening 
 
 Serving adjustments only affect the display and require no server request. Recipe editing and proposal saving use the authored amounts and serving count. Preparation steps, preparation time, and nutrition per serving stay the same as the displayed serving count changes.
 
+## Preparation time
+
+The **Zubereitungszeit** control in the recipe editor starts empty for new recipes and shows the saved duration when editing. Authors can enter whole minutes from 1 through 999 or clear the field to remove the duration. Invalid entries restore the last accepted value when the field loses focus.
+
+The plus and minus buttons move to the next multiple of ten in their direction and stop at the nearest bound. From an empty field, plus sets the duration to 10 minutes.
+
 ## Nutrition per serving
 
 Ingredient contributions use the [foodstuff nutrition basis](foodstuffs.md#glossary), are summed, then divided by servings. Each nutrition field has its own completeness status:
