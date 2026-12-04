@@ -1,4 +1,3 @@
-import { FoodstuffNutritionRowComponent } from '../foodstuff-nutrition-row/foodstuff-nutrition-row.component';
 import { ImageEditorComponent } from '../../../core/components/image-editor/image-editor.component';
 import {
   Component,
@@ -10,8 +9,7 @@ import {
   output,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { MacroChartComponent } from '../../../core/components/macro-chart/macro-chart.component';
-import { buildNutritionLegend } from '../../../core/utils/nutrition-legend';
+import { NutritionDisplayComponent } from '../../../core/components/nutrition-display/nutrition-display.component';
 import { toNutritionSummary } from '../../../core/models/nutrition-result';
 import { ImageEditorState } from '../../../core/services/image-editor-state.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -27,7 +25,7 @@ import type {
 import {
   foodstuffFieldLabels,
   foodstuffUnitChoices,
-} from '../../models/foodstuff-labels';
+} from '../../constants/foodstuff-labels';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { FoodstuffImageService } from '../../services/foodstuff-image.service';
@@ -38,8 +36,7 @@ import { foodstuffImagePlaceholder } from '../../../core/constants/image-assets'
   providers: [ImageEditorState],
   imports: [
     ImageEditorComponent,
-    MacroChartComponent,
-    FoodstuffNutritionRowComponent,
+    NutritionDisplayComponent,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -84,13 +81,10 @@ export class FoodstuffFormComponent {
     fiber: this.fb.control<number | null>(null),
   });
 
-  readonly macroKeys = ['carbs', 'protein', 'fat'] as const;
-
   private readonly formValue = toSignal(this.form.valueChanges, {
     initialValue: this.form.getRawValue(),
   });
   readonly nutrition = computed(() => toNutritionSummary(this.formValue()));
-  readonly legend = computed(() => buildNutritionLegend(this.nutrition()));
 
   constructor() {
     effect(() => {

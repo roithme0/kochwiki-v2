@@ -50,46 +50,11 @@
     <mat-card-header
       ><mat-card-title><h3>Nährwerte</h3></mat-card-title></mat-card-header
     >
-    <mat-card-content class="nutrition-wrapper">
-      <div class="macro-editor">
-        <div class="chart-editor">
-          <app-macro-chart
-            class="macro-chart"
-            role="img"
-            aria-label="Makronährstoffverteilung"
-            [nutrition]="nutrition()"
-            [showKcal]="false"
-          />
-          <mat-form-field
-            class="calories-field foodstuff-nutrition-input"
-            appearance="outline"
-            subscriptSizing="dynamic"
-          >
-            <input
-              matInput
-              type="number"
-              step="any"
-              formControlName="kcal"
-              [attr.aria-label]="fieldLabels.kcal"
-            />
-            <span matTextSuffix>kcal</span>
-          </mat-form-field>
-        </div>
-        <div class="macros-wrapper">
-          @for (macro of macroKeys; track macro) {
-            <app-foodstuff-nutrition-row
-              [label]="fieldLabels[macro]"
-              [control]="form.controls[macro]"
-              [color]="legend()[macro].color"
-            />
-          }
-        </div>
-      </div>
-      <hr class="nutrition-separator" />
-      <app-foodstuff-nutrition-row
-        class="fiber-field"
-        [label]="fieldLabels.fiber"
-        [control]="form.controls.fiber"
+    <mat-card-content>
+      <app-nutrition-display
+        chartMaxDiameter="11rem"
+        [nutrition]="nutrition()"
+        [nutrientControls]="form.controls"
       />
     </mat-card-content>
   </mat-card>

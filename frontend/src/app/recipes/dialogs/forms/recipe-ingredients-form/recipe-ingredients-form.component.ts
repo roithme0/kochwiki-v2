@@ -30,10 +30,7 @@ import { IngredientFieldComponent } from './ingredient-field/ingredient-field.co
 import { MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { buildNutritionLegend } from '../../../../core/utils/nutrition-legend';
-import { NutritionValueComponent } from '../../../../core/components/nutrition-value/nutrition-value.component';
-import { ChartLegendElementComponent } from '../../../../core/components/chart-legend-element/chart-legend-element.component';
-import { MacroChartComponent } from '../../../../core/components/macro-chart/macro-chart.component';
+import { NutritionDisplayComponent } from '../../../../core/components/nutrition-display/nutrition-display.component';
 import { ServingsRowComponent } from '../../../components/servings-row/servings-row.component';
 import {
   DraftIngredientNutrition,
@@ -59,9 +56,7 @@ export interface RecipeIngredientsFormControls {
     MatButtonModule,
     ReactiveFormsModule,
     MatIconModule,
-    ChartLegendElementComponent,
-    NutritionValueComponent,
-    MacroChartComponent,
+    NutritionDisplayComponent,
     ServingsRowComponent,
   ],
   templateUrl: './recipe-ingredients-form.component.html',
@@ -86,13 +81,6 @@ export class RecipeIngredientsFormComponent implements OnInit {
       this.selectedFoodstuffs(),
     ),
   );
-  readonly legend = computed(() => {
-    const state = this.nutritionState();
-    return state.status === 'ready'
-      ? Object.values(buildNutritionLegend(state.nutrition))
-      : [];
-  });
-
   ngOnInit(): void {
     this.populateFormFromRecipeVersion();
     this.keepNutritionDraftInSync();

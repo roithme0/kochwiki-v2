@@ -1,25 +1,16 @@
-import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
-import {
-  NutritionResult,
-  formatNutritionResult,
-} from '../../models/nutrition-result';
+import { Component, input } from '@angular/core';
+import type { FormControl } from '@angular/forms';
+import type { NutritionResult } from '../../models/nutrition-result';
+import { NutritionAmountComponent } from '../nutrition-amount/nutrition-amount.component';
 
 @Component({
   selector: 'app-nutrition-value',
-  imports: [MatCardModule],
+  imports: [NutritionAmountComponent],
   templateUrl: './nutrition-value.component.html',
   styleUrl: './nutrition-value.component.scss',
 })
 export class NutritionValueComponent {
   readonly label = input.required<string>();
   readonly value = input.required<NutritionResult>();
-
-  private readonly locale = inject(LOCALE_ID);
-
-  readonly displayedValue = computed((): string => {
-    const value = this.value();
-    const formatted = formatNutritionResult(value, 1, this.locale);
-    return value.status === 'unknown' ? formatted : `${formatted}\u00a0g`;
-  });
+  readonly control = input<FormControl<number | null>>();
 }
