@@ -1,7 +1,0 @@
-@mixin layout {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
-  grid-auto-rows: 1fr;
-  min-width: 0;
-  container: nutrition-legend / inline-size;
-}

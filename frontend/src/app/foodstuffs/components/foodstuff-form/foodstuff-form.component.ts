@@ -1,4 +1,3 @@
-import { FoodstuffNutritionRowComponent } from '../foodstuff-nutrition-row/foodstuff-nutrition-row.component';
 import { ImageEditorComponent } from '../../../core/components/image-editor/image-editor.component';
 import {
   Component,
@@ -11,7 +10,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NutritionDisplayComponent } from '../../../core/components/nutrition-display/nutrition-display.component';
-import { buildNutritionLegend } from '../../../core/utils/nutrition-legend';
 import { toNutritionSummary } from '../../../core/models/nutrition-result';
 import { ImageEditorState } from '../../../core/services/image-editor-state.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -39,7 +37,6 @@ import { foodstuffImagePlaceholder } from '../../../core/constants/image-assets'
   imports: [
     ImageEditorComponent,
     NutritionDisplayComponent,
-    FoodstuffNutritionRowComponent,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -84,13 +81,10 @@ export class FoodstuffFormComponent {
     fiber: this.fb.control<number | null>(null),
   });
 
-  readonly macroKeys = ['carbs', 'protein', 'fat'] as const;
-
   private readonly formValue = toSignal(this.form.valueChanges, {
     initialValue: this.form.getRawValue(),
   });
   readonly nutrition = computed(() => toNutritionSummary(this.formValue()));
-  readonly legend = computed(() => buildNutritionLegend(this.nutrition()));
 
   constructor() {
     effect(() => {

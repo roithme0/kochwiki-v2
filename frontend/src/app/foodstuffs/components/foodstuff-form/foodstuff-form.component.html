@@ -55,11 +55,11 @@
         chartMaxDiameter="11rem"
         [nutrition]="nutrition()"
         [chartCenter]="calories"
-        [nutrientRows]="nutrients"
+        [nutrientControls]="form.controls"
       >
         <ng-template #calories>
           <mat-form-field
-            class="calories-field foodstuff-nutrition-input"
+            class="calories-field nutrition-input"
             appearance="outline"
             subscriptSizing="dynamic"
           >
@@ -72,19 +72,6 @@
             />
             <span matTextSuffix>kcal</span>
           </mat-form-field>
-        </ng-template>
-        <ng-template #nutrients>
-          @for (macro of macroKeys; track macro) {
-            <app-foodstuff-nutrition-row
-              [label]="fieldLabels[macro]"
-              [control]="form.controls[macro]"
-              [color]="legend()[macro].color"
-            />
-          }
-          <app-foodstuff-nutrition-row
-            [label]="fieldLabels.fiber"
-            [control]="form.controls.fiber"
-          />
         </ng-template>
       </app-nutrition-display>
     </mat-card-content>

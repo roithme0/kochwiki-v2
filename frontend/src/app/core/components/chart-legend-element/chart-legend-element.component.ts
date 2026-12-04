@@ -1,22 +1,18 @@
-import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
+import type { FormControl } from '@angular/forms';
 import { ChartLegendElement } from '../../models/chart-legend-element';
-import { formatNutritionResult } from '../../models/nutrition-result';
+import { NutritionAmountComponent } from '../nutrition-amount/nutrition-amount.component';
 
 @Component({
   selector: 'app-chart-legend-element',
+  imports: [NutritionAmountComponent],
   templateUrl: './chart-legend-element.component.html',
   styleUrl: './chart-legend-element.component.scss',
 })
 export class ChartLegendElementComponent {
   legendElement = input.required<ChartLegendElement>();
+  readonly control = input<FormControl<number | null>>();
 
-  private readonly locale = inject(LOCALE_ID);
-
-  readonly displayedValue = computed((): string => {
-    const value = this.legendElement().value;
-    const formatted = formatNutritionResult(value, 1, this.locale);
-    return value.status === 'unknown' ? formatted : `${formatted}\u00a0g`;
-  });
   displayedValuePercentage = computed((): number | null => {
     const valuePercentage: number | null | undefined =
       this.legendElement().valuePercentage;

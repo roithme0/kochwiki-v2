@@ -49,22 +49,3 @@ p {
 .value-absolute {
   grid-column: 4;
 }
-
-@container nutrition-legend (max-width: 18rem) {
-  :host {
-    column-gap: 0.25rem;
-  }
-
-  .display-name {
-    grid-column: 2 / -1;
-  }
-
-  .value-percentage {
-    padding: 0.25rem;
-  }
-
-  .value-percentage,
-  .value-absolute {
-    grid-row: 2;
-  }
-}

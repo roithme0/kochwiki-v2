@@ -7,6 +7,9 @@ const MACROS = [
   { key: 'fat', displayName: 'Fett', color: 'rgb(201, 92, 82)' },
 ] as const;
 
+export type MacroKey = (typeof MACROS)[number]['key'];
+export const macroKeys: readonly MacroKey[] = MACROS.map(({ key }) => key);
+
 export function hasMacroDistribution(nutrition: NutritionSummary): boolean {
   const { carbs, protein, fat } = nutrition;
   return (

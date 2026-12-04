@@ -29,9 +29,3 @@ p {
   justify-self: end;
   white-space: nowrap;
 }
-
-@container nutrition-legend (max-width: 18rem) {
-  .display-name {
-    grid-column: 2 / -1;
-  }
-}

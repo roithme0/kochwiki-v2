@@ -11,15 +11,16 @@
     </div>
   }
 </div>
-@if (nutrientRows(); as rows) {
-  <div class="rows">
-    <ng-container [ngTemplateOutlet]="rows" />
-  </div>
-} @else {
-  <div class="rows legend">
-    @for (entry of legend(); track entry.displayName) {
-      <app-chart-legend-element [legendElement]="entry" />
-    }
-    <app-nutrition-value label="Ballaststoffe" [value]="nutrition().fiber" />
-  </div>
-}
+<div class="legend">
+  @for (key of macroKeys; track key) {
+    <app-chart-legend-element
+      [legendElement]="legend()[key]"
+      [control]="nutrientControls()?.[key]"
+    />
+  }
+  <app-nutrition-value
+    label="Ballaststoffe"
+    [value]="nutrition().fiber"
+    [control]="nutrientControls()?.fiber"
+  />
+</div>

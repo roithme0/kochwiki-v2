@@ -1,0 +1,24 @@
+@if (control(); as amountControl) {
+  <mat-form-field
+    class="nutrition-input"
+    appearance="outline"
+    subscriptSizing="dynamic"
+  >
+    <input
+      matInput
+      type="number"
+      step="any"
+      [formControl]="amountControl"
+      [attr.aria-label]="label()"
+    />
+    <span matTextSuffix>g</span>
+  </mat-form-field>
+} @else {
+  <p
+    [attr.aria-label]="
+      value().status === 'unknown' ? label() + ': Angabe fehlt' : null
+    "
+  >
+    {{ displayedValue() }}
+  </p>
+}

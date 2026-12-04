@@ -12,13 +12,9 @@
 ) {
   <p class="value-percentage">{{ displayedValuePercentage() }}&nbsp;%</p>
 }
-<p
+<app-nutrition-amount
   class="value-absolute"
-  [attr.aria-label]="
-    legendElement().value.status === 'unknown'
-      ? legendElement().displayName + ': Angabe fehlt'
-      : null
-  "
->
-  {{ displayedValue() }}
-</p>
+  [label]="legendElement().displayName"
+  [value]="legendElement().value"
+  [control]="control()"
+/>
