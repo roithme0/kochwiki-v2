@@ -1,19 +1,8 @@
-<div class="ingredients-mat-step" [formGroup]="ingredientsFormGroup">
-  <!-- servings -->
-  <mat-form-field
-    appearance="outline"
-    floatLabel="always"
-    class="short-number-field"
-  >
-    <mat-label>Portionen</mat-label>
-    <input matInput type="number" formControlName="servings" />
-    @if (
-      ingredientsFormGroup.get('servings')?.hasError('required') &&
-      ingredientsFormGroup.get('servings')?.touched
-    ) {
-      <mat-error>Bitte die Anzahl der Portionen eingeben.</mat-error>
-    }
-  </mat-form-field>
+<div class="ingredients-mat-step" [formGroup]="ingredientsFormGroup()">
+  <app-servings-row
+    [servings]="ingredientsFormGroup().controls.servings.value"
+    (servingsChange)="setServings($event)"
+  />
 
   <!-- ingredients -->
   <div class="ingredients-wrapper" formArrayName="ingredients">
@@ -54,29 +43,10 @@
   <div class="nutrition-section">
     @if (nutritionState(); as state) {
       @if (state.status === 'ready') {
-        <div class="nutrition-chart-area">
-          <div class="nutrition-preview">
-            <app-macro-chart
-              class="macro-chart"
-              [nutrition]="state.nutrition"
-            />
-            <div id="recipe-draft-macro-legend" class="legend">
-              @for (element of legend(); track element.displayName) {
-                <app-chart-legend-element [legendElement]="element" />
-              }
-            </div>
-            <hr class="nutrition-separator" />
-            <app-nutrition-value
-              class="additional-nutrition"
-              label="Ballaststoffe"
-              [value]="state.nutrition.fiber"
-            />
-          </div>
-        </div>
-      } @else {
-        <p class="nutrition-message">
-          Nährwerte werden angezeigt, sobald die Portionen gültig sind.
-        </p>
+        <app-nutrition-display
+          chartMaxDiameter="11rem"
+          [nutrition]="state.nutrition"
+        />
       }
     }
   </div>

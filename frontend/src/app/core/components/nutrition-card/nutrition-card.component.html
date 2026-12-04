@@ -6,20 +6,6 @@
     </mat-card-header>
   }
   <mat-card-content>
-    <div class="nutrition-content">
-      <app-macro-chart class="macro-chart" [nutrition]="nutrition()" />
-      @if (showLegend()) {
-        <div class="legend">
-          @for (entry of nutrientLegend(); track entry.displayName) {
-            <app-chart-legend-element [legendElement]="entry" />
-          }
-          <hr class="nutrition-separator" />
-          <app-nutrition-value
-            label="Ballaststoffe"
-            [value]="nutrition().fiber"
-          />
-        </div>
-      }
-    </div>
+    <app-nutrition-display [nutrition]="nutrition()" />
   </mat-card-content>
 </mat-card>

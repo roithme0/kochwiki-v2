@@ -1,4 +1,4 @@
-@if (ingredientsSorted().length) {
+﻿@if (ingredientsSorted().length) {
   <mat-action-list aria-label="Zutaten">
     @for (ingredient of ingredientsSorted(); track ingredient.index) {
       <button
@@ -14,7 +14,8 @@
           [showBrand]="true"
         />
         <span matListItemMeta class="amount"
-          >{{ ingredient.amount }} {{ ingredient.foodstuff.unitVerbose }}</span
+          >{{ amountLabels().get(ingredient.index) ?? ingredient.amount }}
+          {{ ingredient.foodstuff.unitVerbose }}</span
         >
       </button>
     }

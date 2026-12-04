@@ -1,0 +1,5 @@
+@use '../../../../styles/stepper-row';
+
+:host {
+  @include stepper-row.layout;
+}

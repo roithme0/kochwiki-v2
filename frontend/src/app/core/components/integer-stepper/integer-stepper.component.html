@@ -1,0 +1,31 @@
+﻿<div class="stepper">
+  <button
+    type="button"
+    [attr.aria-label]="decrementLabel()"
+    [disabled]="decrementDisabled()"
+    (click)="step(-1)"
+  ></button>
+  <div class="field" [class.with-unit]="unit()">
+    <input
+      #field
+      type="number"
+      [attr.aria-label]="label()"
+      [attr.aria-description]="unit() || null"
+      [min]="min()"
+      [max]="max()"
+      (input)="onInput($event)"
+      (blur)="restoreDisplayedValue()"
+      (keydown)="onKeydown($event)"
+    />
+    @if (unit()) {
+      <span class="unit" aria-hidden="true">{{ unit() }}</span>
+    }
+  </div>
+  <button
+    class="increment"
+    type="button"
+    [attr.aria-label]="incrementLabel()"
+    [disabled]="incrementDisabled()"
+    (click)="step(1)"
+  ></button>
+</div>

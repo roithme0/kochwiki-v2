@@ -1,0 +1,11 @@
+@use 'style-tokens' as tokens;
+
+@mixin layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: tokens.$row-surface-padding;
+  background: tokens.$row-surface-background;
+  border-radius: tokens.$row-surface-radius;
+}

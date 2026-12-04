@@ -2,8 +2,7 @@
 @use '../../../../styles/style-tokens' as tokens;
 
 form,
-.fields,
-.nutrition-wrapper {
+.fields {
   display: flex;
   flex-direction: column;
 }
@@ -12,13 +11,11 @@ form {
   gap: 1rem;
 }
 
-.fields,
-.nutrition-wrapper {
+.fields {
   gap: 0.75rem;
 }
 
-.required-fields,
-.macros-wrapper {
+.required-fields {
   display: grid;
   gap: 0.75rem;
 }
@@ -31,30 +28,6 @@ mat-card-content {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 
-.macro-editor {
-  display: grid;
-  grid-template-columns: minmax(9.5rem, 2fr) minmax(0, 3fr);
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.macros-wrapper {
-  gap: 0.25rem;
-}
-
-.chart-editor {
-  position: relative;
-  width: 100%;
-  max-width: 11rem;
-  aspect-ratio: 1;
-  justify-self: center;
-}
-
-.macro-chart {
-  width: 100%;
-  height: 100%;
-}
-
 mat-form-field {
   @include mat.form-field-overrides(
     (
@@ -63,25 +36,6 @@ mat-form-field {
   );
   min-width: 0;
   width: 100%;
-}
-
-.calories-field {
-  position: absolute;
-  top: 50%;
-  left: 20%;
-  width: 60%;
-  transform: translateY(-50%);
-}
-
-.calories-field input {
-  text-align: right;
-}
-
-.nutrition-separator {
-  align-self: stretch;
-  margin: 0.25rem 0;
-  border: 0;
-  border-top: 1px solid var(--mat-sys-outline-variant, currentColor);
 }
 
 p {

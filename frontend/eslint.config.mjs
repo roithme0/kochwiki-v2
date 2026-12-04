@@ -1,4 +1,5 @@
 import eslint from '@eslint/js';
+import stylistic from '@stylistic/eslint-plugin';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import angular from 'angular-eslint';
 import globals from 'globals';
@@ -21,7 +22,7 @@ export default defineConfig(
     'src/app/core/api/generated/**',
     'src/version.ts',
   ]),
-  { plugins: { kochwiki } },
+  { plugins: { kochwiki, '@stylistic': stylistic } },
   {
     files: ['**/*.{js,cjs,mjs}'],
     extends: [eslint.configs.recommended],
@@ -42,6 +43,23 @@ export default defineConfig(
     },
     processor: angular.processInlineTemplates,
     rules: {
+      '@stylistic/padding-line-between-statements': [
+        'error',
+        { blankLine: 'always', prev: 'function', next: '*' },
+        { blankLine: 'always', prev: '*', next: 'function' },
+        {
+          blankLine: 'always',
+          prev: {
+            selector:
+              "ExpressionStatement[expression.callee.name='it'], ExpressionStatement[expression.callee.callee.object.name='it']",
+          },
+          next: {
+            selector:
+              "ExpressionStatement[expression.callee.name='it'], ExpressionStatement[expression.callee.callee.object.name='it']",
+          },
+        },
+      ],
+      'kochwiki/angular-field-groups': 'error',
       '@typescript-eslint/member-ordering': [
         'error',
         {

@@ -21,6 +21,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.database.base import Base
 from app.recipes.config import (
     MAX_NAME_LENGTH,
+    MAX_PREPTIME_MINUTES,
+    MAX_SERVINGS,
     MAX_STEP_DESCRIPTION_LENGTH,
 )
 from app.recipes.models.version_state import RecipeVersionState
@@ -49,6 +51,13 @@ class RecipeVersion(Base):
     __tablename__ = "recipe_version"
     __table_args__ = (
         CheckConstraint("servings >= 1", name="ck_recipe_version_servings_positive"),
+        CheckConstraint(
+            f"servings <= {MAX_SERVINGS}", name="ck_recipe_version_servings_max"
+        ),
+        CheckConstraint("preptime >= 1", name="ck_recipe_version_preptime_positive"),
+        CheckConstraint(
+            f"preptime <= {MAX_PREPTIME_MINUTES}", name="ck_recipe_version_preptime_max"
+        ),
         Index(
             "uq_recipe_version_active",
             "lineage_id",
