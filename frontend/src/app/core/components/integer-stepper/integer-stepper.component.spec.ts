@@ -16,9 +16,9 @@ import { IntegerStepperComponent } from './integer-stepper.component';
   />`,
 })
 class Host {
-  value = 6;
-  events: number[] = [];
-  changed(value: number): void {
+  value: number | null = 6;
+  events: (number | null)[] = [];
+  changed(value: number | null): void {
     this.events.push(value);
     this.value = value;
   }

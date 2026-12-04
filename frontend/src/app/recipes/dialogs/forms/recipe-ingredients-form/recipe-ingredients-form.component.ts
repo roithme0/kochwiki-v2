@@ -17,7 +17,6 @@ import {
   FormArray,
   FormControl,
   FormGroup,
-  FormGroupDirective,
   ReactiveFormsModule,
   Validators,
   FormBuilder,
@@ -30,24 +29,27 @@ import {
 import { IngredientFieldComponent } from './ingredient-field/ingredient-field.component';
 import { MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-import { MatInputModule } from '@angular/material/input';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatExpansionModule } from '@angular/material/expansion';
 import { buildNutritionLegend } from '../../../../core/utils/nutrition-legend';
 import { NutritionValueComponent } from '../../../../core/components/nutrition-value/nutrition-value.component';
 import { ChartLegendElementComponent } from '../../../../core/components/chart-legend-element/chart-legend-element.component';
 import { MacroChartComponent } from '../../../../core/components/macro-chart/macro-chart.component';
+import { ServingsRowComponent } from '../../../components/servings-row/servings-row.component';
 import {
   DraftIngredientNutrition,
   DraftNutritionState,
   calculateDraftNutrition,
 } from '../../../utils/recipe-nutrition';
 
-interface IngredientFormControls {
+export interface IngredientFormControls {
   index: FormControl<number | null>;
   foodstuffId: FormControl<number | null>;
   amount: FormControl<number | null>;
+}
+
+export interface RecipeIngredientsFormControls {
+  servings: FormControl<number>;
+  ingredients: FormArray<FormGroup<IngredientFormControls>>;
 }
 
 @Component({
@@ -56,24 +58,23 @@ interface IngredientFormControls {
     IngredientFieldComponent,
     MatButtonModule,
     ReactiveFormsModule,
-    MatInputModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatExpansionModule,
     ChartLegendElementComponent,
     NutritionValueComponent,
     MacroChartComponent,
+    ServingsRowComponent,
   ],
   templateUrl: './recipe-ingredients-form.component.html',
   styleUrl: './recipe-ingredients-form.component.scss',
 })
 export class RecipeIngredientsFormComponent implements OnInit {
-  readonly recipeFormDirective = inject(FormGroupDirective);
   readonly fb: FormBuilder = inject(FormBuilder);
   readonly dialog: MatDialog = inject(MatDialog);
   readonly destroyRef = inject(DestroyRef);
 
-  recipeVersion = input<RecipeVersionOut>();
+  readonly recipeVersion = input<RecipeVersionOut>();
+  readonly ingredientsFormGroup =
+    input.required<FormGroup<RecipeIngredientsFormControls>>();
 
   readonly selectedFoodstuffs = signal<FoodstuffSummaryOut[]>([]);
   readonly ingredientDrafts = signal<DraftIngredientNutrition[]>([]);
@@ -92,35 +93,20 @@ export class RecipeIngredientsFormComponent implements OnInit {
       : [];
   });
 
-  recipeForm!: FormGroup;
-  ingredientsFormGroup!: FormGroup;
-
   ngOnInit(): void {
-    this.recipeForm = this.recipeFormDirective.control;
-    this.ingredientsFormGroup = this.recipeForm.get(
-      'ingredientsFormGroup',
-    ) as FormGroup;
-
-    const recipeVersion: RecipeVersionOut | undefined = this.recipeVersion();
-    if (recipeVersion != undefined) {
-      this.recipeForm.get('ingredientsFormGroup')?.patchValue({
-        servings: recipeVersion.servings,
-      });
-      recipeVersion.ingredients.forEach((ingredient: IngredientOut) =>
-        this.addIngredient(ingredient.foodstuff, ingredient.amount),
-      );
-    }
-
-    this.ingredientsFormGroup.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.updateNutritionDraft());
+    this.populateFormFromRecipeVersion();
+    this.keepNutritionDraftInSync();
     this.updateNutritionDraft();
   }
 
   get ingredients(): FormArray<FormGroup<IngredientFormControls>> {
-    return this.ingredientsFormGroup.get('ingredients') as FormArray<
-      FormGroup<IngredientFormControls>
-    >;
+    return this.ingredientsFormGroup().controls.ingredients;
+  }
+
+  setServings(servings: number): void {
+    const control = this.ingredientsFormGroup().controls.servings;
+    control.markAsDirty();
+    control.setValue(servings);
   }
 
   addIngredient(
@@ -195,11 +181,26 @@ export class RecipeIngredientsFormComponent implements OnInit {
       });
   }
 
+  private populateFormFromRecipeVersion(): void {
+    const recipeVersion = this.recipeVersion();
+    if (recipeVersion === undefined) return;
+
+    this.ingredientsFormGroup().controls.servings.setValue(
+      recipeVersion.servings,
+    );
+    recipeVersion.ingredients.forEach((ingredient: IngredientOut) =>
+      this.addIngredient(ingredient.foodstuff, ingredient.amount),
+    );
+  }
+
+  private keepNutritionDraftInSync(): void {
+    this.ingredientsFormGroup()
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.updateNutritionDraft());
+  }
+
   private updateNutritionDraft(): void {
-    const rawValue = this.ingredientsFormGroup.getRawValue() as {
-      servings: number | null;
-      ingredients: DraftIngredientNutrition[];
-    };
+    const rawValue = this.ingredientsFormGroup().getRawValue();
     this.servings.set(rawValue.servings);
     this.ingredientDrafts.set(rawValue.ingredients);
   }

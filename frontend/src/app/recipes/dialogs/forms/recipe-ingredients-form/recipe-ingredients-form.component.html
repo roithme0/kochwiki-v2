@@ -1,19 +1,8 @@
-<div class="ingredients-mat-step" [formGroup]="ingredientsFormGroup">
-  <!-- servings -->
-  <mat-form-field
-    appearance="outline"
-    floatLabel="always"
-    class="short-number-field"
-  >
-    <mat-label>Portionen</mat-label>
-    <input matInput type="number" formControlName="servings" />
-    @if (
-      ingredientsFormGroup.get('servings')?.hasError('required') &&
-      ingredientsFormGroup.get('servings')?.touched
-    ) {
-      <mat-error>Bitte die Anzahl der Portionen eingeben.</mat-error>
-    }
-  </mat-form-field>
+<div class="ingredients-mat-step" [formGroup]="ingredientsFormGroup()">
+  <app-servings-row
+    [servings]="ingredientsFormGroup().controls.servings.value"
+    (servingsChange)="setServings($event)"
+  />
 
   <!-- ingredients -->
   <div class="ingredients-wrapper" formArrayName="ingredients">
@@ -73,10 +62,6 @@
             />
           </div>
         </div>
-      } @else {
-        <p class="nutrition-message">
-          Nährwerte werden angezeigt, sobald die Portionen gültig sind.
-        </p>
       }
     }
   </div>

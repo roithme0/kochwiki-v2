@@ -10,7 +10,11 @@ import { IntegerStepperComponent } from '../../../core/components/integer-steppe
 })
 export class ServingsRowComponent {
   readonly servings = input.required<number>();
-  readonly resetKey = input.required<number>();
+  readonly resetKey = input(0);
 
   readonly servingsChange = output<number>();
+
+  setServings(value: number | null): void {
+    if (value !== null) this.servingsChange.emit(value);
+  }
 }

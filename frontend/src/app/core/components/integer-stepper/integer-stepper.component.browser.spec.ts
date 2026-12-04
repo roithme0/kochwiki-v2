@@ -12,17 +12,28 @@ import { IntegerStepperComponent } from './integer-stepper.component';
     incrementLabel="Increase"
     [value]="value"
     [min]="1"
-    [max]="99"
+    [max]="max"
+    [stepSize]="stepSize"
+    [allowEmpty]="allowEmpty"
     (valueChange)="value = $event"
   />`,
 })
 class StepperHost {
-  value = 2;
+  value: number | null = 2;
+  max = 99;
+  stepSize = 1;
+  allowEmpty = false;
 }
 
-function mount(value = 2) {
+function mount(
+  value: number | null = 2,
+  { max = 99, stepSize = 1, allowEmpty = false } = {},
+) {
   const fixture = TestBed.createComponent(StepperHost);
   fixture.componentInstance.value = value;
+  fixture.componentInstance.max = max;
+  fixture.componentInstance.stepSize = stepSize;
+  fixture.componentInstance.allowEmpty = allowEmpty;
   fixture.detectChanges();
   const host = fixture.nativeElement as HTMLElement;
   const field = host.querySelector<HTMLInputElement>('input')!;
@@ -61,7 +72,16 @@ describe('native integer stepper interactions', () => {
     v.detect();
     expect(document.activeElement).toBe(v.field);
     expect(v.field.value).toBe('4');
-    expect(String(v.fixture.componentInstance.value)).toBe('4');
+    expect(v.fixture.componentInstance.value).toBe(4);
+  });
+
+  it('clears an optional value while the number field stays focused', async () => {
+    const v = mount(17, { allowEmpty: true });
+    await replace(v.field, '');
+    v.detect();
+    expect(document.activeElement).toBe(v.field);
+    expect(v.field.value).toBe('');
+    expect(v.fixture.componentInstance.value).toBeNull();
   });
 
   it.each([
@@ -87,6 +107,21 @@ describe('native integer stepper interactions', () => {
     expect(v.field.value).toBe(expected);
     expect(String(v.fixture.componentInstance.value)).toBe(expected);
   });
+
+  it.each([
+    { start: 995, key: 'ArrowUp', expected: '999' },
+    { start: 5, key: 'ArrowDown', expected: '1' },
+  ])(
+    'stops at the bound when stepping from $start',
+    async ({ start, key, expected }) => {
+      const v = mount(start, { max: 999, stepSize: 10 });
+      await userEvent.click(v.field);
+      await userEvent.keyboard(`{${key}}`);
+      v.detect();
+      expect(v.field.value).toBe(expected);
+      expect(String(v.fixture.componentInstance.value)).toBe(expected);
+    },
+  );
 
   it.each([
     { name: 'empty', text: '', entry: 'replace' as const, validity: undefined },
@@ -171,14 +206,26 @@ describe('native integer stepper interactions', () => {
     expect(String(v.fixture.componentInstance.value)).toBe('1');
   });
 
-  it('restores invalid input when focus leaves the field', async () => {
-    const v = mount();
+  it('restores an empty value when invalid input loses focus', async () => {
+    const v = mount(null, { allowEmpty: true });
     await replace(v.field, '0');
     await userEvent.tab();
     v.detect();
-    expect(v.field.value).toBe('2');
-    expect(String(v.fixture.componentInstance.value)).toBe('2');
+    expect(v.field.value).toBe('');
+    expect(v.fixture.componentInstance.value).toBeNull();
   });
+
+  it.each(['', '0'])(
+    'restores the committed value when a required field containing %j loses focus',
+    async (draftValue) => {
+      const v = mount();
+      await replace(v.field, draftValue);
+      await userEvent.tab();
+      v.detect();
+      expect(v.field.value).toBe('2');
+      expect(v.fixture.componentInstance.value).toBe(2);
+    },
+  );
 
   it.each(['Enter', 'blur'])(
     'normalizes a legal noncanonical integer on %s',

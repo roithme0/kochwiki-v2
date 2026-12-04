@@ -1,13 +1,19 @@
-<div class="preparation-mat-step" [formGroup]="preparationFormGroup">
-  <mat-form-field
-    appearance="outline"
-    floatLabel="always"
-    class="short-number-field"
-  >
-    <mat-label>Zubereitungszeit</mat-label>
-    <input matInput type="number" formControlName="preptime" />
-    <span matTextSuffix>min</span>
-  </mat-form-field>
+<div class="preparation-mat-step" [formGroup]="preparationFormGroup()">
+  <div class="prep-time-row">
+    <span>Zubereitungszeit</span>
+    <app-integer-stepper
+      label="Zubereitungszeit"
+      decrementLabel="Zubereitungszeit verringern"
+      incrementLabel="Zubereitungszeit erhöhen"
+      unit="min"
+      [value]="preparationFormGroup().controls.preptime.value"
+      [min]="1"
+      [max]="999"
+      [stepSize]="10"
+      [allowEmpty]="true"
+      (valueChange)="setPrepTime($event)"
+    />
+  </div>
 
   <div
     class="steps-wrapper"

@@ -20,7 +20,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { startWith } from 'rxjs';
 import {
-  FormArray,
   FormBuilder,
   FormControl,
   FormGroup,
@@ -42,9 +41,17 @@ import {
   SectionNavComponent,
   SectionNavItem,
 } from '../../../core/components/section-nav/section-nav.component';
-import { RecipeIngredientsFormComponent } from '../forms/recipe-ingredients-form/recipe-ingredients-form.component';
+import {
+  RecipeIngredientsFormComponent,
+  type IngredientFormControls,
+  type RecipeIngredientsFormControls,
+} from '../forms/recipe-ingredients-form/recipe-ingredients-form.component';
 import { RecipeMetaFormComponent } from '../forms/recipe-meta-form/recipe-meta-form.component';
-import { RecipePreparationFormComponent } from '../forms/recipe-preparation-form/recipe-preparation-form.component';
+import {
+  RecipePreparationFormComponent,
+  type RecipePreparationFormControls,
+  type StepFormControls,
+} from '../forms/recipe-preparation-form/recipe-preparation-form.component';
 
 type RecipeEditorState =
   | { status: 'loading' }
@@ -55,24 +62,8 @@ interface RecipeFormControls {
   metaFormGroup: FormGroup<{
     name: FormControl<string | null>;
   }>;
-  ingredientsFormGroup: FormGroup<{
-    servings: FormControl<number | null>;
-    ingredients: FormArray<FormGroup<IngredientFormControls>>;
-  }>;
-  preparationFormGroup: FormGroup<{
-    preptime: FormControl<number | null>;
-    steps: FormArray<FormGroup<StepFormControls>>;
-  }>;
-}
-
-interface IngredientFormControls {
-  index: FormControl<number | null>;
-  foodstuffId: FormControl<number | null>;
-  amount: FormControl<number | null>;
-}
-
-interface StepFormControls {
-  description: FormControl<string | null>;
+  ingredientsFormGroup: FormGroup<RecipeIngredientsFormControls>;
+  preparationFormGroup: FormGroup<RecipePreparationFormControls>;
 }
 
 export type RecipeEditorMode = 'create' | 'active' | 'draft';
@@ -148,8 +139,8 @@ export class RecipeEditorComponent implements OnInit, AfterViewInit {
     metaFormGroup: this.fb.group({
       name: this.fb.control('', Validators.required.bind(Validators)),
     }),
-    ingredientsFormGroup: this.fb.group({
-      servings: this.fb.control(2, Validators.required.bind(Validators)),
+    ingredientsFormGroup: this.fb.group<RecipeIngredientsFormControls>({
+      servings: this.fb.nonNullable.control(2),
       ingredients: this.fb.array<FormGroup<IngredientFormControls>>([]),
     }),
     preparationFormGroup: this.fb.group({
@@ -310,7 +301,6 @@ export class RecipeEditorComponent implements OnInit, AfterViewInit {
 
     if (
       metaFormGroup.name === null ||
-      ingredientsFormGroup.servings === null ||
       ingredientsFormGroup.ingredients.some(
         (ingredient) =>
           ingredient.index === null ||
