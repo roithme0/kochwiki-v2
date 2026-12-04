@@ -1,13 +1,28 @@
+@let kcalControl = nutrientControls()?.kcal;
+
 <div class="chart" [style.max-width]="chartMaxDiameter()">
   <app-macro-chart
     [nutrition]="nutrition()"
-    [showKcal]="!chartCenter()"
-    [attr.role]="chartCenter() ? 'img' : null"
-    [attr.aria-label]="chartCenter() ? 'Makronährstoffverteilung' : null"
+    [showKcal]="!kcalControl"
+    [attr.role]="kcalControl ? 'img' : null"
+    [attr.aria-label]="kcalControl ? 'Makronährstoffverteilung' : null"
   />
-  @if (chartCenter(); as center) {
+  @if (kcalControl) {
     <div class="chart-center">
-      <ng-container [ngTemplateOutlet]="center" />
+      <mat-form-field
+        class="calories-field nutrition-input"
+        appearance="outline"
+        subscriptSizing="dynamic"
+      >
+        <input
+          matInput
+          type="number"
+          step="any"
+          [formControl]="kcalControl"
+          [attr.aria-label]="nutritionLabels.kcal"
+        />
+        <span matTextSuffix>kcal</span>
+      </mat-form-field>
     </div>
   }
 </div>
@@ -19,7 +34,7 @@
     />
   }
   <app-nutrition-value
-    label="Ballaststoffe"
+    [label]="nutritionLabels.fiber"
     [value]="nutrition().fiber"
     [control]="nutrientControls()?.fiber"
   />

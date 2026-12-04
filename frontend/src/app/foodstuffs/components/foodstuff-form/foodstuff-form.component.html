@@ -54,26 +54,8 @@
       <app-nutrition-display
         chartMaxDiameter="11rem"
         [nutrition]="nutrition()"
-        [chartCenter]="calories"
         [nutrientControls]="form.controls"
-      >
-        <ng-template #calories>
-          <mat-form-field
-            class="calories-field nutrition-input"
-            appearance="outline"
-            subscriptSizing="dynamic"
-          >
-            <input
-              matInput
-              type="number"
-              step="any"
-              formControlName="kcal"
-              [attr.aria-label]="fieldLabels.kcal"
-            />
-            <span matTextSuffix>kcal</span>
-          </mat-form-field>
-        </ng-template>
-      </app-nutrition-display>
+      />
     </mat-card-content>
   </mat-card>
   @if (busy() && !image.uploadingImage()) {

@@ -25,6 +25,16 @@ app-macro-chart {
   pointer-events: none;
 }
 
+.calories-field {
+  width: 100%;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.calories-field input {
+  text-align: right;
+}
+
 .legend {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) max-content max-content;

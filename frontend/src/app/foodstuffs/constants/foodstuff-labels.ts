@@ -1,15 +1,12 @@
 import type { FoodstuffCreate, Unit } from '../../core/api/generated';
+import { nutritionLabels } from '../../core/constants/nutrition-labels';
 
 export const foodstuffFieldLabels = {
   name: 'Name',
   brand: 'Marke',
   details: 'Details',
   unit: 'Einheit',
-  kcal: 'Kalorien',
-  carbs: 'Kohlenhydrate',
-  protein: 'Proteine',
-  fat: 'Fett',
-  fiber: 'Ballaststoffe',
+  ...nutritionLabels,
 } satisfies Record<Exclude<keyof FoodstuffCreate, 'imageId'>, string>;
 
 const unitLabels = {

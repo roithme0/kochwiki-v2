@@ -25,7 +25,7 @@ import type {
 import {
   foodstuffFieldLabels,
   foodstuffUnitChoices,
-} from '../../models/foodstuff-labels';
+} from '../../constants/foodstuff-labels';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { FoodstuffImageService } from '../../services/foodstuff-image.service';
