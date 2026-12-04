@@ -1,0 +1,25 @@
+<div class="chart" [style.max-width]="chartMaxDiameter()">
+  <app-macro-chart
+    [nutrition]="nutrition()"
+    [showKcal]="!chartCenter()"
+    [attr.role]="chartCenter() ? 'img' : null"
+    [attr.aria-label]="chartCenter() ? 'Makronährstoffverteilung' : null"
+  />
+  @if (chartCenter(); as center) {
+    <div class="chart-center">
+      <ng-container [ngTemplateOutlet]="center" />
+    </div>
+  }
+</div>
+@if (nutrientRows(); as rows) {
+  <div class="rows">
+    <ng-container [ngTemplateOutlet]="rows" />
+  </div>
+} @else {
+  <div class="rows legend">
+    @for (entry of legend(); track entry.displayName) {
+      <app-chart-legend-element [legendElement]="entry" />
+    }
+    <app-nutrition-value label="Ballaststoffe" [value]="nutrition().fiber" />
+  </div>
+}

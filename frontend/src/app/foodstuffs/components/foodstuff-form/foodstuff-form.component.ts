@@ -10,7 +10,7 @@ import {
   output,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { MacroChartComponent } from '../../../core/components/macro-chart/macro-chart.component';
+import { NutritionDisplayComponent } from '../../../core/components/nutrition-display/nutrition-display.component';
 import { buildNutritionLegend } from '../../../core/utils/nutrition-legend';
 import { toNutritionSummary } from '../../../core/models/nutrition-result';
 import { ImageEditorState } from '../../../core/services/image-editor-state.service';
@@ -38,7 +38,7 @@ import { foodstuffImagePlaceholder } from '../../../core/constants/image-assets'
   providers: [ImageEditorState],
   imports: [
     ImageEditorComponent,
-    MacroChartComponent,
+    NutritionDisplayComponent,
     FoodstuffNutritionRowComponent,
     ReactiveFormsModule,
     MatButtonModule,

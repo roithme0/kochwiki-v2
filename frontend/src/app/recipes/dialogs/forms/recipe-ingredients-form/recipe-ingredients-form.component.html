@@ -43,23 +43,10 @@
   <div class="nutrition-section">
     @if (nutritionState(); as state) {
       @if (state.status === 'ready') {
-        <div class="nutrition-chart-area">
-          <div class="nutrition-preview">
-            <app-macro-chart
-              class="macro-chart"
-              [nutrition]="state.nutrition"
-            />
-            <div id="recipe-draft-macro-legend" class="legend">
-              @for (element of legend(); track element.displayName) {
-                <app-chart-legend-element [legendElement]="element" />
-              }
-              <app-nutrition-value
-                label="Ballaststoffe"
-                [value]="state.nutrition.fiber"
-              />
-            </div>
-          </div>
-        </div>
+        <app-nutrition-display
+          chartMaxDiameter="11rem"
+          [nutrition]="state.nutrition"
+        />
       }
     }
   </div>

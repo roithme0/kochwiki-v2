@@ -1,5 +1,3 @@
-@use '../../../../../styles/nutrition-legend';
-
 .ingredients-mat-step {
   display: flex;
   flex-direction: column;
@@ -8,36 +6,10 @@
 
 .nutrition-section {
   min-height: 13rem;
-  display: flex;
-  flex-direction: column;
 }
 
-.nutrition-chart-area {
-  min-height: 13rem;
-  box-sizing: border-box;
+app-nutrition-display {
   padding-block: 1rem;
-}
-
-.nutrition-preview {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 11rem;
-}
-
-.macro-chart {
-  display: block;
-  width: 100%;
-  max-width: 11rem;
-  aspect-ratio: 1;
-  justify-self: center;
-}
-
-.legend {
-  @include nutrition-legend.layout;
-
-  gap: 0.25rem;
 }
 
 .ingredients-wrapper {

@@ -50,16 +50,14 @@
     <mat-card-header
       ><mat-card-title><h3>Nährwerte</h3></mat-card-title></mat-card-header
     >
-    <mat-card-content class="nutrition-wrapper">
-      <div class="macro-editor">
-        <div class="chart-editor">
-          <app-macro-chart
-            class="macro-chart"
-            role="img"
-            aria-label="Makronährstoffverteilung"
-            [nutrition]="nutrition()"
-            [showKcal]="false"
-          />
+    <mat-card-content>
+      <app-nutrition-display
+        chartMaxDiameter="11rem"
+        [nutrition]="nutrition()"
+        [chartCenter]="calories"
+        [nutrientRows]="nutrients"
+      >
+        <ng-template #calories>
           <mat-form-field
             class="calories-field foodstuff-nutrition-input"
             appearance="outline"
@@ -74,8 +72,8 @@
             />
             <span matTextSuffix>kcal</span>
           </mat-form-field>
-        </div>
-        <div class="macros-wrapper">
+        </ng-template>
+        <ng-template #nutrients>
           @for (macro of macroKeys; track macro) {
             <app-foodstuff-nutrition-row
               [label]="fieldLabels[macro]"
@@ -83,14 +81,12 @@
               [color]="legend()[macro].color"
             />
           }
-        </div>
-      </div>
-      <hr class="nutrition-separator" />
-      <app-foodstuff-nutrition-row
-        class="fiber-field"
-        [label]="fieldLabels.fiber"
-        [control]="form.controls.fiber"
-      />
+          <app-foodstuff-nutrition-row
+            [label]="fieldLabels.fiber"
+            [control]="form.controls.fiber"
+          />
+        </ng-template>
+      </app-nutrition-display>
     </mat-card-content>
   </mat-card>
   @if (busy() && !image.uploadingImage()) {
