@@ -4,15 +4,13 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.core.schemas.common import JsonDecimal, NonnegativeJsonDecimal
+from app.core.schemas.common import NonnegativeJsonDecimal
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.schemas.foodstuff import FoodstuffFields
-from app.recipes.config import (
-    MAX_INGREDIENT_AMOUNT,
-    MAX_INGREDIENT_INDEX,
-)
+from app.recipes.config import MAX_INGREDIENT_INDEX
 from app.recipes.schemas.nutrition import NutrientResult
 from app.recipes.schemas.recipe import (
+    IngredientAmount,
     RecipePresentationStepOut,
     RecipeVersionFields,
     StepWrite,
@@ -43,7 +41,7 @@ class ProposalIngredient(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     index: int = Field(ge=1, le=MAX_INGREDIENT_INDEX)
-    amount: JsonDecimal = Field(gt=0, le=MAX_INGREDIENT_AMOUNT)
+    amount: IngredientAmount
     foodstuff: ProposalFoodstuff
 
 
@@ -128,7 +126,7 @@ class ProposalPresentationIngredientOut(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     index: int = Field(ge=1, le=MAX_INGREDIENT_INDEX)
-    amount: JsonDecimal = Field(gt=0, le=MAX_INGREDIENT_AMOUNT)
+    amount: IngredientAmount
     foodstuff: Annotated[
         ResolvedExistingProposalFoodstuff | ResolvedTemporaryProposalFoodstuff,
         Field(discriminator="kind"),

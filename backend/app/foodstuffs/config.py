@@ -1,0 +1,7 @@
+from typing import Final
+
+NUTRITION_PRECISION: Final = 12
+NUTRITION_SCALE: Final = 4
+NAME_MAX_LENGTH: Final = 50
+BRAND_MAX_LENGTH: Final = 100
+DETAILS_MAX_LENGTH: Final = 250

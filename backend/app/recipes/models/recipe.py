@@ -20,6 +20,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database.base import Base
 from app.recipes.config import (
+    INGREDIENT_AMOUNT_PRECISION,
+    INGREDIENT_AMOUNT_SCALE,
     MAX_NAME_LENGTH,
     MAX_PREPTIME_MINUTES,
     MAX_SERVINGS,
@@ -123,7 +125,9 @@ class Ingredient(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     index: Mapped[int] = mapped_column(nullable=False)
-    amount: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(
+        Numeric(INGREDIENT_AMOUNT_PRECISION, INGREDIENT_AMOUNT_SCALE), nullable=False
+    )
     foodstuff_id: Mapped[int] = mapped_column(
         ForeignKey("foodstuff.id", ondelete="RESTRICT"), nullable=False
     )

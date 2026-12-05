@@ -868,6 +868,7 @@
           "amount": {
             "exclusiveMinimum": 0.0,
             "maximum": 9999.0,
+            "multipleOf": 0.0001,
             "title": "Amount",
             "type": "number"
           },
@@ -977,6 +978,7 @@
           "amount": {
             "exclusiveMinimum": 0.0,
             "maximum": 9999.0,
+            "multipleOf": 0.0001,
             "title": "Amount",
             "type": "number"
           },

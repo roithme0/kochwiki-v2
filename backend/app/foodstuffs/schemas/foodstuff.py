@@ -4,6 +4,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.core.schemas.common import NonnegativeJsonDecimal
+from app.foodstuffs.config import BRAND_MAX_LENGTH, DETAILS_MAX_LENGTH, NAME_MAX_LENGTH
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.normalization import (
     normalize_foodstuff_name,
@@ -39,9 +40,9 @@ class FoodstuffSummaryOut(BaseModel):
 class FoodstuffFields(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(min_length=1, max_length=50)
-    brand: str | None = Field(default=None, max_length=100)
-    details: str | None = Field(default=None, max_length=250)
+    name: str = Field(min_length=1, max_length=NAME_MAX_LENGTH)
+    brand: str | None = Field(default=None, max_length=BRAND_MAX_LENGTH)
+    details: str | None = Field(default=None, max_length=DETAILS_MAX_LENGTH)
     unit: Unit
     kcal: NutrientValue | None = None
     carbs: NutrientValue | None = None
@@ -70,8 +71,8 @@ class FoodstuffCreate(FoodstuffFields):
 
 class FoodstuffUpdate(FoodstuffFields):
     imageId: UUID | None = None
-    name: str | None = Field(default=None, min_length=1, max_length=50)
-    brand: str | None = Field(default=None, max_length=100)
+    name: str | None = Field(default=None, min_length=1, max_length=NAME_MAX_LENGTH)
+    brand: str | None = Field(default=None, max_length=BRAND_MAX_LENGTH)
     unit: Unit | None = None
 
     @model_validator(mode="after")

@@ -16,6 +16,13 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.core.nutrition import NutritionField
+from app.foodstuffs.config import (
+    BRAND_MAX_LENGTH,
+    DETAILS_MAX_LENGTH,
+    NAME_MAX_LENGTH,
+    NUTRITION_PRECISION,
+    NUTRITION_SCALE,
+)
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.normalization import (
     normalize_foodstuff_name,
@@ -59,15 +66,27 @@ class Foodstuff(Base):
     image_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("image_asset.id", ondelete="RESTRICT"), nullable=True, index=True
     )
-    name: Mapped[str] = mapped_column(String(50), nullable=False)
-    brand: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    details: Mapped[str | None] = mapped_column(String(250), nullable=True)
+    name: Mapped[str] = mapped_column(String(NAME_MAX_LENGTH), nullable=False)
+    brand: Mapped[str | None] = mapped_column(String(BRAND_MAX_LENGTH), nullable=True)
+    details: Mapped[str | None] = mapped_column(
+        String(DETAILS_MAX_LENGTH), nullable=True
+    )
     unit: Mapped[Unit] = mapped_column(Enum(Unit, name="unit_enum"), nullable=False)
-    kcal: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
-    carbs: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
-    protein: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
-    fat: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
-    fiber: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
+    kcal: Mapped[Decimal | None] = mapped_column(
+        Numeric(NUTRITION_PRECISION, NUTRITION_SCALE), nullable=True
+    )
+    carbs: Mapped[Decimal | None] = mapped_column(
+        Numeric(NUTRITION_PRECISION, NUTRITION_SCALE), nullable=True
+    )
+    protein: Mapped[Decimal | None] = mapped_column(
+        Numeric(NUTRITION_PRECISION, NUTRITION_SCALE), nullable=True
+    )
+    fat: Mapped[Decimal | None] = mapped_column(
+        Numeric(NUTRITION_PRECISION, NUTRITION_SCALE), nullable=True
+    )
+    fiber: Mapped[Decimal | None] = mapped_column(
+        Numeric(NUTRITION_PRECISION, NUTRITION_SCALE), nullable=True
+    )
     ingredients: Mapped[list[Ingredient]] = relationship(back_populates="foodstuff")
 
     @validates("name")
