@@ -1,5 +1,5 @@
 from decimal import Decimal
-from typing import Annotated, Self
+from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.json_schema import SkipJsonSchema
@@ -7,10 +7,7 @@ from pydantic.json_schema import SkipJsonSchema
 from app.core.nutrition import NutritionField
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.schemas.foodstuff import FoodstuffOut
-
-NutrientFillValue = Annotated[
-    Decimal, Field(ge=0, max_digits=12, decimal_places=4, allow_inf_nan=False)
-]
+from app.foodstuffs.schemas.nutrition import NutrientValue
 
 
 def nutrition_fill_schema(schema: dict[str, object]) -> None:
@@ -22,7 +19,7 @@ def nutrition_fill_schema(schema: dict[str, object]) -> None:
                 field.pop("default", None)
 
 
-class FoodstuffIdentity(BaseModel):
+class FoodstuffNutritionSnapshot(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=50)
@@ -36,11 +33,11 @@ class NutritionFill(BaseModel):
         extra="forbid", allow_inf_nan=False, json_schema_extra=nutrition_fill_schema
     )
 
-    kcal: NutrientFillValue | SkipJsonSchema[None] = None
-    carbs: NutrientFillValue | SkipJsonSchema[None] = None
-    protein: NutrientFillValue | SkipJsonSchema[None] = None
-    fat: NutrientFillValue | SkipJsonSchema[None] = None
-    fiber: NutrientFillValue | SkipJsonSchema[None] = None
+    kcal: NutrientValue | SkipJsonSchema[None] = None
+    carbs: NutrientValue | SkipJsonSchema[None] = None
+    protein: NutrientValue | SkipJsonSchema[None] = None
+    fat: NutrientValue | SkipJsonSchema[None] = None
+    fiber: NutrientValue | SkipJsonSchema[None] = None
 
     @model_validator(mode="after")
     def require_values(self) -> Self:

@@ -15,7 +15,7 @@ from app.foodstuffs.schemas.foodstuff import (
     FoodstuffUpdate,
 )
 from app.foodstuffs.schemas.nutrition_enrichment import (
-    FoodstuffIdentity,
+    FoodstuffNutritionSnapshot,
     NutritionFill,
     NutritionFillResult,
 )
@@ -91,7 +91,7 @@ def register_foodstuff_tools(server: MCPServer, services: MCPServices) -> None:
     )
     def fill_foodstuff_nutrition(
         foodstuff_id: Annotated[int, Field(strict=True, ge=1)],
-        expected: FoodstuffIdentity,
+        expected: FoodstuffNutritionSnapshot,
         nutrition: NutritionFill,
     ) -> NutritionFillResult:
         """Fill only unknown nutrition in an owned catalogue foodstuff.

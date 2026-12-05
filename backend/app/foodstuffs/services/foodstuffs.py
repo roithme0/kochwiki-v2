@@ -11,7 +11,7 @@ from app.foodstuffs.schemas.foodstuff import (
     FoodstuffUpdate,
 )
 from app.foodstuffs.schemas.nutrition_enrichment import (
-    FoodstuffIdentity,
+    FoodstuffNutritionSnapshot,
     NutritionFill,
     NutritionFillResult,
 )
@@ -108,19 +108,15 @@ def _get_foodstuff_for_update(session: Session, foodstuff_id: int) -> Foodstuff:
 def fill_foodstuff_nutrition(
     session: Session,
     foodstuff_id: int,
-    expected: FoodstuffIdentity,
+    expected: FoodstuffNutritionSnapshot,
     nutrition: NutritionFill,
     *,
     owner_id: int,
 ) -> NutritionFillResult:
     foodstuff = _get_foodstuff_for_update(session, foodstuff_id)
     require_foodstuff_owner(foodstuff, owner_id)
-    if (foodstuff.name, foodstuff.brand, foodstuff.details, foodstuff.unit) != (
-        expected.name,
-        expected.brand,
-        expected.details,
-        expected.unit,
-    ):
+    current = FoodstuffNutritionSnapshot.model_validate(foodstuff, from_attributes=True)
+    if current != expected:
         raise ConflictError(
             "Foodstuff identity or unit changed; retrieve it and research again"
         )

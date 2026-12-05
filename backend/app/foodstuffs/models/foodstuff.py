@@ -13,10 +13,14 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.core.nutrition import NutritionField
 from app.foodstuffs.models.unit import Unit
+from app.foodstuffs.normalization import (
+    normalize_foodstuff_name,
+    normalize_foodstuff_optional_text,
+)
 from app.infrastructure.database.base import Base
 
 if TYPE_CHECKING:
@@ -27,7 +31,11 @@ class Foodstuff(Base):
     __tablename__ = "foodstuff"
     __table_args__ = (
         UniqueConstraint(
-            "owner_id", "name", "brand", name="uq_foodstuff_owner_name_brand"
+            "owner_id",
+            "name",
+            "brand",
+            name="uq_foodstuff_owner_name_brand",
+            postgresql_nulls_not_distinct=True,
         ),
         CheckConstraint(
             "kcal IS NULL OR kcal >= 0", name="ck_foodstuff_kcal_nonnegative"
@@ -61,6 +69,14 @@ class Foodstuff(Base):
     fat: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
     fiber: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
     ingredients: Mapped[list[Ingredient]] = relationship(back_populates="foodstuff")
+
+    @validates("name")
+    def normalize_name(self, key: str, value: str) -> str:
+        return normalize_foodstuff_name(value)
+
+    @validates("brand", "details")
+    def normalize_optional_text(self, key: str, value: str | None) -> str | None:
+        return normalize_foodstuff_optional_text(value)
 
     def fill_missing_nutrition(
         self, values: Iterable[tuple[NutritionField, Decimal]]

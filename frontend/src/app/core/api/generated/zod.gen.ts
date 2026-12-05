@@ -162,26 +162,26 @@ export const zFoodstuffCreate = z.strictObject({
     brand: z.nullish(z.string().check(z.maxLength(100))),
     carbs: z.nullish(z.union([
         z.number().check(z.gte(0)),
-        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/))
+        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     details: z.nullish(z.string().check(z.maxLength(250))),
     fat: z.nullish(z.union([
         z.number().check(z.gte(0)),
-        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/))
+        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     fiber: z.nullish(z.union([
         z.number().check(z.gte(0)),
-        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/))
+        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     imageId: z.nullish(z.uuid()),
     kcal: z.nullish(z.union([
         z.number().check(z.gte(0)),
-        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/))
+        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     name: z.string().check(z.minLength(1), z.maxLength(50)),
     protein: z.nullish(z.union([
         z.number().check(z.gte(0)),
-        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/))
+        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     unit: zUnit
 });
@@ -250,26 +250,26 @@ export const zFoodstuffUpdate = z.strictObject({
     brand: z.nullish(z.string().check(z.maxLength(100))),
     carbs: z.nullish(z.union([
         z.number().check(z.gte(0)),
-        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/))
+        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     details: z.nullish(z.string().check(z.maxLength(250))),
     fat: z.nullish(z.union([
         z.number().check(z.gte(0)),
-        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/))
+        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     fiber: z.nullish(z.union([
         z.number().check(z.gte(0)),
-        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/))
+        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     imageId: z.nullish(z.uuid()),
     kcal: z.nullish(z.union([
         z.number().check(z.gte(0)),
-        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/))
+        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     name: z.nullish(z.string().check(z.minLength(1), z.maxLength(50))),
     protein: z.nullish(z.union([
         z.number().check(z.gte(0)),
-        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/))
+        z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     unit: z.nullish(zUnit)
 });

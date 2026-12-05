@@ -1,9 +1,15 @@
 from collections.abc import Callable
 from decimal import Decimal
 
+import pytest
+
+from app.core.exceptions import ConflictError
 from app.foodstuffs.models.foodstuff import Foodstuff
 from app.foodstuffs.models.unit import Unit
-from app.foodstuffs.schemas.nutrition_enrichment import FoodstuffIdentity, NutritionFill
+from app.foodstuffs.schemas.nutrition_enrichment import (
+    FoodstuffNutritionSnapshot,
+    NutritionFill,
+)
 from app.foodstuffs.services.foodstuffs import fill_foodstuff_nutrition
 from app.identity.schemas.user import UserOut
 from app.infrastructure.database.session import SessionLocal
@@ -52,7 +58,9 @@ def test_fill_foodstuff_nutrition_reports_and_persists_update(
         result = fill_foodstuff_nutrition(
             session,
             foodstuff_id,
-            FoodstuffIdentity(name="Oats", brand=None, details=None, unit=Unit.G),
+            FoodstuffNutritionSnapshot(
+                name="Oats", brand=None, details=None, unit=Unit.G
+            ),
             NutritionFill(kcal=Decimal(370), protein=Decimal(13)),
             owner_id=owner.id,
         )
@@ -66,3 +74,42 @@ def test_fill_foodstuff_nutrition_reports_and_persists_update(
         assert saved is not None
         assert saved.kcal == result.foodstuff.kcal
         assert saved.protein == result.foodstuff.protein
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("name", "Wheat"),
+        ("brand", "Another brand"),
+        ("details", "Raw"),
+        ("unit", Unit.ML),
+    ],
+)
+def test_fill_foodstuff_nutrition_rejects_stale_snapshot(
+    provider_user: Callable[[str], UserOut], field: str, value: str | Unit
+) -> None:
+    owner = provider_user("Catalogue owner")
+    with SessionLocal.begin() as session:
+        foodstuff = Foodstuff(
+            name="Oats", brand="Mill", details="Cooked", unit=Unit.G, owner_id=owner.id
+        )
+        session.add(foodstuff)
+        session.flush()
+        foodstuff_id = foodstuff.id
+
+    expected = FoodstuffNutritionSnapshot(
+        name="Oats", brand="Mill", details="Cooked", unit=Unit.G
+    ).model_copy(update={field: value})
+    with pytest.raises(ConflictError), SessionLocal.begin() as session:
+        fill_foodstuff_nutrition(
+            session,
+            foodstuff_id,
+            expected,
+            NutritionFill(kcal=Decimal(370)),
+            owner_id=owner.id,
+        )
+
+    with SessionLocal() as session:
+        saved = session.get(Foodstuff, foodstuff_id)
+        assert saved is not None
+        assert saved.kcal is None
