@@ -15,6 +15,18 @@ from app.identity.schemas.user import UserOut
 from app.infrastructure.database.session import SessionLocal
 
 
+def test_enrichment_identity_preserves_exact_snapshot() -> None:
+    name = " Oats "
+    brand = " "
+    details = " raw "
+
+    snapshot = FoodstuffNutritionSnapshot(
+        name=name, brand=brand, details=details, unit=Unit.G
+    )
+
+    assert (snapshot.name, snapshot.brand, snapshot.details) == (name, brand, details)
+
+
 def test_fill_missing_nutrition_only_changes_unknown_supplied_values() -> None:
     foodstuff = Foodstuff(
         name="Oats",

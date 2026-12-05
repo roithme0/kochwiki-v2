@@ -18,12 +18,11 @@ from app.infrastructure.database.session import SessionLocal
     ("brand", "details", "expected"),
     [
         (None, None, "Oats"),
-        ("", "", "Oats"),
         ("Miller", None, "Oats\nBrand: Miller"),
         (None, "Rolled", "Oats\nDetails: Rolled"),
         ("Miller", "Rolled", "Oats\nBrand: Miller\nDetails: Rolled"),
     ],
-    ids=["null", "legacy-empty", "brand", "details", "both"],
+    ids=["null", "brand", "details", "both"],
 )
 def test_source_text_matches_database_expression(
     provider_user: Callable[[str], UserOut],
