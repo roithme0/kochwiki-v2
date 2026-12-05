@@ -1,13 +1,13 @@
 from decimal import Decimal
-from typing import Annotated, Literal, Self
+from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.json_schema import SkipJsonSchema
 
+from app.core.nutrition import NutritionField
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.schemas.foodstuff import FoodstuffOut
 
-FoodstuffNutrient = Literal["kcal", "carbs", "protein", "fat", "fiber"]
 NutrientFillValue = Annotated[
     Decimal, Field(ge=0, max_digits=12, decimal_places=4, allow_inf_nan=False)
 ]
@@ -50,8 +50,8 @@ class NutritionFill(BaseModel):
             raise ValueError("Nutritional values cannot be null")
         return self
 
-    def supplied_values(self) -> list[tuple[FoodstuffNutrient, Decimal]]:
-        values: tuple[tuple[FoodstuffNutrient, Decimal | None], ...] = (
+    def supplied_values(self) -> list[tuple[NutritionField, Decimal]]:
+        values: tuple[tuple[NutritionField, Decimal | None], ...] = (
             ("kcal", self.kcal),
             ("carbs", self.carbs),
             ("protein", self.protein),
@@ -65,5 +65,5 @@ class NutritionFillResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     foodstuff: FoodstuffOut
-    applied: list[FoodstuffNutrient]
-    retained: list[FoodstuffNutrient]
+    applied: list[NutritionField]
+    retained: list[NutritionField]

@@ -7,10 +7,8 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.foodstuffs.models.foodstuff import Foodstuff
-from app.foodstuffs.services.foodstuffs import (
-    foodstuff_summary_out,
-    owned_foodstuffs_by_id,
-)
+from app.foodstuffs.services.foodstuffs import owned_foodstuffs_by_id
+from app.foodstuffs.services.presentations import foodstuff_summary_out
 from app.images.models import ImageAsset, ImageKind
 from app.recipes.models.recipe import Ingredient, RecipeLineage, RecipeVersion, Step
 from app.recipes.models.version_state import RecipeVersionState

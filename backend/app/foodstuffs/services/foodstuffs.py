@@ -8,66 +8,18 @@ from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.foodstuffs.models.foodstuff import Foodstuff
 from app.foodstuffs.schemas.foodstuff import (
     FoodstuffCreate,
-    FoodstuffDetailOut,
-    FoodstuffOut,
-    FoodstuffSummaryOut,
     FoodstuffUpdate,
 )
 from app.foodstuffs.schemas.nutrition_enrichment import (
     FoodstuffIdentity,
-    FoodstuffNutrient,
     NutritionFill,
     NutritionFillResult,
 )
-from app.foodstuffs.services.embeddings import mark_foodstuff_refresh
+from app.foodstuffs.services.embeddings import mark_foodstuff_refresh, source_text
+from app.foodstuffs.services.presentations import foodstuff_out
 from app.images.models import ImageAsset, ImageKind
 from app.infrastructure.database.integrity import flush_for_unique_conflict
 from app.recipes.models.recipe import Ingredient
-
-
-def foodstuff_summary_out(foodstuff: Foodstuff) -> FoodstuffSummaryOut:
-    return FoodstuffSummaryOut(
-        id=foodstuff.id,
-        imageId=foodstuff.image_id,
-        name=foodstuff.name,
-        brand=foodstuff.brand,
-        details=foodstuff.details,
-        unit=foodstuff.unit,
-        unitVerbose=foodstuff.unit.verbose_name,
-        kcal=foodstuff.kcal,
-        carbs=foodstuff.carbs,
-        protein=foodstuff.protein,
-        fat=foodstuff.fat,
-        fiber=foodstuff.fiber,
-    )
-
-
-def foodstuff_out(foodstuff: Foodstuff) -> FoodstuffOut:
-    summary = foodstuff_summary_out(foodstuff)
-    return FoodstuffOut(
-        id=summary.id,
-        imageId=summary.imageId,
-        name=summary.name,
-        brand=summary.brand,
-        details=summary.details,
-        unit=summary.unit,
-        unitVerbose=summary.unitVerbose,
-        kcal=summary.kcal,
-        carbs=summary.carbs,
-        protein=summary.protein,
-        fat=summary.fat,
-        fiber=summary.fiber,
-        recipeVersionIds=sorted(
-            {ingredient.recipe_version_id for ingredient in foodstuff.ingredients}
-        ),
-    )
-
-
-def foodstuff_detail_out(foodstuff: Foodstuff, *, user_id: int) -> FoodstuffDetailOut:
-    return FoodstuffDetailOut(
-        **foodstuff_out(foodstuff).model_dump(),
-        isOwner=foodstuff.owner_id == user_id,
-    )
 
 
 def list_foodstuffs(session: Session, *, owner_id: int) -> Sequence[Foodstuff]:
@@ -122,7 +74,7 @@ def update_foodstuff(
     require_foodstuff_owner(foodstuff, owner_id)
     if "imageId" in payload.model_fields_set and payload.imageId != foodstuff.image_id:
         _validate_image(session, payload.imageId, owner_id=owner_id)
-    previous_input = (foodstuff.name, foodstuff.brand or "", foodstuff.details)
+    previous_input = source_text(foodstuff)
     for field_name, value in payload.model_dump(
         exclude_unset=True, exclude={"imageId"}
     ).items():
@@ -134,7 +86,7 @@ def update_foodstuff(
         "uq_foodstuff_owner_name_brand",
         "A foodstuff with the same name and brand already exists",
     )
-    if previous_input != (foodstuff.name, foodstuff.brand or "", foodstuff.details):
+    if previous_input != source_text(foodstuff):
         mark_foodstuff_refresh(session, foodstuff.id)
     return get_foodstuff(session, foodstuff.id)
 
@@ -172,14 +124,7 @@ def fill_foodstuff_nutrition(
         raise ConflictError(
             "Foodstuff identity or unit changed; retrieve it and research again"
         )
-    applied: list[FoodstuffNutrient] = []
-    retained: list[FoodstuffNutrient] = []
-    for name, value in nutrition.supplied_values():
-        if getattr(foodstuff, name) is None:
-            setattr(foodstuff, name, value)
-            applied.append(name)
-        else:
-            retained.append(name)
+    applied, retained = foodstuff.fill_missing_nutrition(nutrition.supplied_values())
     session.flush()
     return NutritionFillResult(
         foodstuff=foodstuff_out(foodstuff), applied=applied, retained=retained

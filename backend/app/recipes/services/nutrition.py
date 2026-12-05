@@ -1,8 +1,8 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Literal
 
+from app.core.nutrition import NutritionField
 from app.foodstuffs.models.foodstuff import Foodstuff
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.schemas.foodstuff import FoodstuffSummaryOut
@@ -15,7 +15,6 @@ from app.recipes.schemas.nutrition import (
 )
 from app.recipes.schemas.proposal import ResolvedProposalFoodstuffFields
 
-NutritionField = Literal["kcal", "carbs", "protein", "fat", "fiber"]
 NutritionFoodstuff = Foodstuff | FoodstuffSummaryOut | ResolvedProposalFoodstuffFields
 
 

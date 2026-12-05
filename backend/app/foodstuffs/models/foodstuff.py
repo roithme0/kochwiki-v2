@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from decimal import Decimal
 from typing import TYPE_CHECKING
 from uuid import UUID
@@ -14,6 +15,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.nutrition import NutritionField
 from app.foodstuffs.models.unit import Unit
 from app.infrastructure.database.base import Base
 
@@ -59,3 +61,16 @@ class Foodstuff(Base):
     fat: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
     fiber: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
     ingredients: Mapped[list[Ingredient]] = relationship(back_populates="foodstuff")
+
+    def fill_missing_nutrition(
+        self, values: Iterable[tuple[NutritionField, Decimal]]
+    ) -> tuple[list[NutritionField], list[NutritionField]]:
+        applied: list[NutritionField] = []
+        retained: list[NutritionField] = []
+        for name, value in values:
+            if getattr(self, name) is None:
+                setattr(self, name, value)
+                applied.append(name)
+            else:
+                retained.append(name)
+        return applied, retained

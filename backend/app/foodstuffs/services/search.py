@@ -7,8 +7,8 @@ from sqlalchemy.orm import Session
 from app.foodstuffs.models.embedding import FoodstuffEmbedding
 from app.foodstuffs.models.foodstuff import Foodstuff
 from app.foodstuffs.schemas.foodstuff import FoodstuffSummaryOut
-from app.foodstuffs.services.embeddings import current_source_text
-from app.foodstuffs.services.foodstuffs import foodstuff_summary_out
+from app.foodstuffs.services.embeddings import source_text_sql_expression
+from app.foodstuffs.services.presentations import foodstuff_summary_out
 from app.infrastructure.embeddings.embeddings import EmbeddingClient
 from app.infrastructure.embeddings.semantic_search import SemanticSearch
 
@@ -40,7 +40,7 @@ class FoodstuffSemanticSearch(SemanticSearch[FoodstuffSearchCandidate]):
             .where(
                 Foodstuff.owner_id == self.owner_id,
                 FoodstuffEmbedding.profile == self.profile,
-                FoodstuffEmbedding.source_text == current_source_text(),
+                FoodstuffEmbedding.source_text == source_text_sql_expression(),
             )
             .order_by(distance, Foodstuff.id)
             .limit(limit)

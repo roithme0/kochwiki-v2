@@ -1,0 +1,68 @@
+from collections.abc import Callable
+from decimal import Decimal
+
+from app.foodstuffs.models.foodstuff import Foodstuff
+from app.foodstuffs.models.unit import Unit
+from app.foodstuffs.schemas.nutrition_enrichment import FoodstuffIdentity, NutritionFill
+from app.foodstuffs.services.foodstuffs import fill_foodstuff_nutrition
+from app.identity.schemas.user import UserOut
+from app.infrastructure.database.session import SessionLocal
+
+
+def test_fill_missing_nutrition_only_changes_unknown_supplied_values() -> None:
+    foodstuff = Foodstuff(
+        name="Oats",
+        unit=Unit.G,
+        protein=Decimal(0),
+        carbs=Decimal(60),
+        fiber=Decimal(10),
+    )
+
+    applied, retained = foodstuff.fill_missing_nutrition(
+        [
+            ("fat", Decimal(7)),
+            ("protein", Decimal(13)),
+            ("kcal", Decimal(370)),
+            ("carbs", Decimal(65)),
+        ]
+    )
+
+    assert applied == ["fat", "kcal"]
+    assert retained == ["protein", "carbs"]
+    assert foodstuff.fat == Decimal(7)
+    assert foodstuff.kcal == Decimal(370)
+    assert foodstuff.protein == Decimal(0)
+    assert foodstuff.carbs == Decimal(60)
+    assert foodstuff.fiber == Decimal(10)
+
+
+def test_fill_foodstuff_nutrition_reports_and_persists_update(
+    provider_user: Callable[[str], UserOut],
+) -> None:
+    owner = provider_user("Catalogue owner")
+    with SessionLocal.begin() as session:
+        foodstuff = Foodstuff(
+            name="Oats", unit=Unit.G, owner_id=owner.id, protein=Decimal(0)
+        )
+        session.add(foodstuff)
+        session.flush()
+        foodstuff_id = foodstuff.id
+
+    with SessionLocal.begin() as session:
+        result = fill_foodstuff_nutrition(
+            session,
+            foodstuff_id,
+            FoodstuffIdentity(name="Oats", brand=None, details=None, unit=Unit.G),
+            NutritionFill(kcal=Decimal(370), protein=Decimal(13)),
+            owner_id=owner.id,
+        )
+
+    assert result.applied == ["kcal"]
+    assert result.retained == ["protein"]
+    assert result.foodstuff.kcal == Decimal(370)
+    assert result.foodstuff.protein == Decimal(0)
+    with SessionLocal() as session:
+        saved = session.get(Foodstuff, foodstuff_id)
+        assert saved is not None
+        assert saved.kcal == result.foodstuff.kcal
+        assert saved.protein == result.foodstuff.protein

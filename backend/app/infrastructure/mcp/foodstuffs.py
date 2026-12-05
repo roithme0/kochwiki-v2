@@ -19,7 +19,7 @@ from app.foodstuffs.schemas.nutrition_enrichment import (
     NutritionFill,
     NutritionFillResult,
 )
-from app.foodstuffs.services import foodstuffs
+from app.foodstuffs.services import foodstuffs, presentations
 from app.infrastructure.database.session import SessionLocal
 from app.infrastructure.embeddings.embeddings import (
     QueryEmbeddingError,
@@ -77,7 +77,7 @@ def register_foodstuff_tools(server: MCPServer, services: MCPServices) -> None:
         users' entries.
         """
         with tool_errors("Foodstuff", "retrieval"), SessionLocal() as session:
-            return foodstuffs.foodstuff_out(
+            return presentations.foodstuff_out(
                 foodstuffs.get_foodstuff(session, foodstuff_id)
             )
 
@@ -127,7 +127,7 @@ def register_foodstuff_tools(server: MCPServer, services: MCPServices) -> None:
             created = foodstuffs.create_foodstuff(
                 session, foodstuff, owner_id=current_caller().user_id
             )
-            result = foodstuffs.foodstuff_out(created)
+            result = presentations.foodstuff_out(created)
         return result
 
     @server.tool(
@@ -157,5 +157,5 @@ def register_foodstuff_tools(server: MCPServer, services: MCPServices) -> None:
             updated = foodstuffs.update_foodstuff(
                 session, foodstuff_id, changes, owner_id=current_caller().user_id
             )
-            result = foodstuffs.foodstuff_out(updated)
+            result = presentations.foodstuff_out(updated)
         return result
