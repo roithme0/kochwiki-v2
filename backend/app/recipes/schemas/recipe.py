@@ -1,10 +1,11 @@
 from datetime import datetime
+from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.core.schemas.common import JsonDecimal, PositiveJsonDecimal
+from app.core.schemas.common import JsonDecimal, JsonDecimalOf, PositiveJsonDecimal
 from app.foodstuffs.schemas.foodstuff import FoodstuffSummaryOut
 from app.recipes.config import (
     INGREDIENT_AMOUNT_PRECISION,
@@ -20,22 +21,16 @@ from app.recipes.config import (
 from app.recipes.models.version_state import RecipeVersionState
 from app.recipes.schemas.nutrition import NutrientResult
 
-IngredientAmount = Annotated[
-    JsonDecimal,
-    Field(
-        gt=0,
-        le=MAX_INGREDIENT_AMOUNT,
-        max_digits=INGREDIENT_AMOUNT_PRECISION,
-        decimal_places=INGREDIENT_AMOUNT_SCALE,
-    ),
-    WithJsonSchema(
-        {
-            "type": "number",
-            "exclusiveMinimum": 0,
-            "maximum": MAX_INGREDIENT_AMOUNT,
-            "multipleOf": 10**-INGREDIENT_AMOUNT_SCALE,
-        }
-    ),
+IngredientAmount = JsonDecimalOf[
+    Annotated[
+        Decimal,
+        Field(
+            gt=0,
+            le=MAX_INGREDIENT_AMOUNT,
+            max_digits=INGREDIENT_AMOUNT_PRECISION,
+            decimal_places=INGREDIENT_AMOUNT_SCALE,
+        ),
+    ]
 ]
 
 

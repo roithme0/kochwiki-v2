@@ -1,8 +1,10 @@
 from decimal import Decimal
 from math import isfinite
-from typing import Annotated
+from typing import Annotated, TypeVar
 
-from pydantic import BeforeValidator, Field, PlainSerializer, WithJsonSchema
+from pydantic import BeforeValidator, Field, GetJsonSchemaHandler, PlainSerializer
+from pydantic.json_schema import JsonSchemaValue
+from pydantic_core import core_schema
 
 
 def validate_numeric_decimal(value: object) -> Decimal:
@@ -11,16 +13,6 @@ def validate_numeric_decimal(value: object) -> Decimal:
         serialize_decimal(decimal)
         return decimal
     raise ValueError("must be a number")
-
-
-def numeric_decimal_schema(schema: dict[str, object]) -> None:
-    branches = schema.pop("anyOf", None)
-    if isinstance(branches, list):
-        for branch in branches:
-            if isinstance(branch, dict) and branch.get("type") == "number":
-                schema.update(branch)
-                break
-    schema["type"] = "number"
 
 
 def serialize_decimal(value: Decimal) -> float:
@@ -32,21 +24,50 @@ def serialize_decimal(value: Decimal) -> float:
     return number
 
 
-JsonDecimal = Annotated[
-    Decimal,
-    Field(allow_inf_nan=False, json_schema_extra=numeric_decimal_schema),
+class _NumericDecimalSchema:
+    @classmethod
+    def __get_pydantic_json_schema__(
+        cls, schema: core_schema.CoreSchema, handler: GetJsonSchemaHandler
+    ) -> JsonSchemaValue:
+        if schema["type"] != "function-before" or schema["schema"]["type"] != "decimal":
+            raise TypeError("JsonDecimal requires a Decimal schema")
+
+        decimal = schema["schema"]
+        multiple_of = decimal.get("multiple_of")
+        result = handler(
+            core_schema.float_schema(
+                gt=_float_or_none(decimal.get("gt")),
+                ge=_float_or_none(decimal.get("ge")),
+                lt=_float_or_none(decimal.get("lt")),
+                le=_float_or_none(decimal.get("le")),
+                multiple_of=_float_or_none(multiple_of),
+            )
+        )
+        decimal_places = decimal.get("decimal_places")
+        if decimal_places is not None:
+            step = float(Decimal(1).scaleb(-decimal_places))
+            if multiple_of is None:
+                result["multipleOf"] = step
+            else:
+                result["allOf"] = [{"multipleOf": step}]
+        return result
+
+
+def _float_or_none(value: Decimal | None) -> float | None:
+    return float(value) if value is not None else None
+
+
+_DecimalT = TypeVar("_DecimalT", bound=Decimal)
+
+# Pass field constraints through the type argument so they reach the Decimal schema.
+JsonDecimalOf = Annotated[
+    _DecimalT,
+    Field(allow_inf_nan=False),
     BeforeValidator(validate_numeric_decimal),
     PlainSerializer(serialize_decimal, return_type=float, when_used="json"),
+    _NumericDecimalSchema,
 ]
 
-PositiveJsonDecimal = Annotated[
-    JsonDecimal,
-    Field(gt=0),
-    WithJsonSchema({"type": "number", "exclusiveMinimum": 0}),
-]
-
-NonnegativeJsonDecimal = Annotated[
-    JsonDecimal,
-    Field(ge=0),
-    WithJsonSchema({"type": "number", "minimum": 0}),
-]
+JsonDecimal = JsonDecimalOf[Decimal]
+PositiveJsonDecimal = JsonDecimalOf[Annotated[Decimal, Field(gt=0)]]
+NonnegativeJsonDecimal = JsonDecimalOf[Annotated[Decimal, Field(ge=0)]]
