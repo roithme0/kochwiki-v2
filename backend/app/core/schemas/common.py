@@ -7,6 +7,12 @@ from pydantic.json_schema import JsonSchemaValue
 from pydantic_core import core_schema
 
 
+def reject_nul_characters(value: object) -> object:
+    if isinstance(value, str) and "\x00" in value:
+        raise ValueError("must not contain NUL characters")
+    return value
+
+
 def validate_numeric_decimal(value: object) -> Decimal:
     if not isinstance(value, bool) and isinstance(value, (int, float, Decimal)):
         decimal = value if isinstance(value, Decimal) else Decimal(str(value))

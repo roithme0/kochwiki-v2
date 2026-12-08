@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.core.schemas.common import JsonDecimal, JsonDecimalOf
+from app.core.schemas.common import JsonDecimal, JsonDecimalOf, reject_nul_characters
 from app.foodstuffs.schemas.foodstuff import FoodstuffSummaryOut
 from app.recipes.config import (
     INGREDIENT_AMOUNT_EXCLUSIVE_MIN,
@@ -63,6 +63,7 @@ class StepWrite(BaseModel):
     @field_validator("description", mode="before")
     @classmethod
     def trim_description(cls, value: object) -> object:
+        value = reject_nul_characters(value)
         return value.strip() if isinstance(value, str) else value
 
 
@@ -151,6 +152,7 @@ class RecipeVersionFields(BaseModel):
     @field_validator("name", mode="before")
     @classmethod
     def trim_name(cls, value: object) -> object:
+        value = reject_nul_characters(value)
         return value.strip() if isinstance(value, str) else value
 
 

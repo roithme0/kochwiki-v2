@@ -112,10 +112,12 @@ class Foodstuff(Base):
     )
     ingredients: Mapped[list[Ingredient]] = relationship(back_populates="foodstuff")
 
+    # Consider enforcing normalization in the database with constraints or triggers.
     @validates("name")
     def normalize_name(self, key: str, value: str) -> str:
         return normalize_foodstuff_name(value)
 
+    # Consider enforcing normalization in the database with constraints or triggers.
     @validates("brand", "details")
     def normalize_optional_text(self, key: str, value: str | None) -> str | None:
         return normalize_foodstuff_optional_text(value)

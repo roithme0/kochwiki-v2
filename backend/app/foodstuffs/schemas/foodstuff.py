@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.core.schemas.common import reject_nul_characters
 from app.core.schemas.nutrition import NutrientJsonValue
 from app.foodstuffs.config import (
     BRAND_MAX_LENGTH,
@@ -54,6 +55,11 @@ class FoodstuffFields(BaseModel):
     protein: NutrientValue | None = None
     fat: NutrientValue | None = None
     fiber: NutrientValue | None = None
+
+    @field_validator("name", "brand", "details", mode="before")
+    @classmethod
+    def reject_nul(cls, value: object) -> object:
+        return reject_nul_characters(value)
 
     @field_validator("name", mode="before")
     @classmethod

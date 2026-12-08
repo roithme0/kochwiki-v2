@@ -56,3 +56,23 @@ def test_temporary_proposal_normalizes_foodstuff() -> None:
         proposal.definition.brand,
         proposal.definition.details,
     ) == ("Oats", None, "raw")
+
+
+@pytest.mark.parametrize("schema", [FoodstuffCreate, FoodstuffUpdate])
+@pytest.mark.parametrize("field", ["name", "brand", "details"])
+def test_foodstuff_input_rejects_nul_characters(
+    schema: type[FoodstuffCreate] | type[FoodstuffUpdate], field: str
+) -> None:
+    payload = {"name": "Oats", "unit": "G", field: "text\x00value"}
+    with pytest.raises(ValidationError, match="NUL"):
+        schema.model_validate(payload)
+
+
+def test_temporary_proposal_rejects_nul_in_foodstuff() -> None:
+    with pytest.raises(ValidationError, match="NUL"):
+        TemporaryProposalFoodstuff.model_validate(
+            {
+                "kind": "temporary",
+                "definition": {"name": "Oats", "brand": "\x00", "unit": "G"},
+            }
+        )
