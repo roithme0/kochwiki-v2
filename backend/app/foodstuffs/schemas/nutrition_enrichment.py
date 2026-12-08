@@ -5,7 +5,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.json_schema import SkipJsonSchema
 
 from app.core.nutrition import NutritionField
-from app.foodstuffs.config import BRAND_MAX_LENGTH, DETAILS_MAX_LENGTH, NAME_MAX_LENGTH
+from app.foodstuffs.config import (
+    BRAND_MAX_LENGTH,
+    DETAILS_MAX_LENGTH,
+    NAME_MAX_LENGTH,
+    NAME_MIN_LENGTH,
+)
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.schemas.foodstuff import FoodstuffOut
 from app.foodstuffs.schemas.nutrition import NutrientValue
@@ -23,7 +28,7 @@ def nutrition_fill_schema(schema: dict[str, object]) -> None:
 class FoodstuffNutritionSnapshot(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(min_length=1, max_length=NAME_MAX_LENGTH)
+    name: str = Field(min_length=NAME_MIN_LENGTH, max_length=NAME_MAX_LENGTH)
     brand: str | None = Field(max_length=BRAND_MAX_LENGTH)
     details: str | None = Field(max_length=DETAILS_MAX_LENGTH)
     unit: Unit

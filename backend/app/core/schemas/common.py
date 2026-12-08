@@ -69,5 +69,3 @@ JsonDecimalOf = Annotated[
 ]
 
 JsonDecimal = JsonDecimalOf[Decimal]
-PositiveJsonDecimal = JsonDecimalOf[Annotated[Decimal, Field(gt=0)]]
-NonnegativeJsonDecimal = JsonDecimalOf[Annotated[Decimal, Field(ge=0)]]

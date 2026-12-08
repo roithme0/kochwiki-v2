@@ -11,7 +11,13 @@ from PIL import Image, UnidentifiedImageError
 from PIL.PngImagePlugin import PngImageFile
 from sqlalchemy.orm import Session
 
-from app.images.config import IMAGE_CONTENT_TYPE, MAX_IMAGE_BYTES, MAX_IMAGE_SIDE
+from app.images.config import (
+    IMAGE_CONTENT_TYPE,
+    MAX_IMAGE_BYTES,
+    MAX_IMAGE_SIDE,
+    MIN_IMAGE_BYTES,
+    MIN_IMAGE_SIDE,
+)
 from app.images.models import ImageAsset, ImageKind
 from app.images.schemas import ImageUpload, ValidatedImage
 from app.infrastructure.storage.storage import (
@@ -121,6 +127,8 @@ class ImageTransfers:
 
     @staticmethod
     def _validate(data: bytes) -> tuple[int, int]:
+        if len(data) < MIN_IMAGE_BYTES:
+            raise InvalidImage(f"Image must contain at least {MIN_IMAGE_BYTES} byte(s)")
         if len(data) > MAX_IMAGE_BYTES:
             raise InvalidImage(
                 f"Image must not exceed {MAX_IMAGE_BYTES / (1024 * 1024):g} MiB"
@@ -131,7 +139,10 @@ class ImageTransfers:
                 if not isinstance(image, PngImageFile):
                     raise InvalidImage("Image must be a valid PNG")
                 width, height = image.size
-                if not (1 <= width <= MAX_IMAGE_SIDE and 1 <= height <= MAX_IMAGE_SIDE):
+                if not (
+                    MIN_IMAGE_SIDE <= width <= MAX_IMAGE_SIDE
+                    and MIN_IMAGE_SIDE <= height <= MAX_IMAGE_SIDE
+                ):
                     raise InvalidImage(
                         f"Image dimensions must not exceed {MAX_IMAGE_SIDE} pixels per side"
                     )

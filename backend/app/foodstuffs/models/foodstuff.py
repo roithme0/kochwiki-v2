@@ -15,11 +15,14 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app.core.nutrition import NutritionField
+from app.core.nutrition import MIN_NUTRITION_VALUE, NutritionField
 from app.foodstuffs.config import (
     BRAND_MAX_LENGTH,
+    BRAND_MIN_LENGTH,
     DETAILS_MAX_LENGTH,
+    DETAILS_MIN_LENGTH,
     NAME_MAX_LENGTH,
+    NAME_MIN_LENGTH,
     NUTRITION_PRECISION,
     NUTRITION_SCALE,
 )
@@ -29,7 +32,7 @@ from app.foodstuffs.normalization import (
     normalize_foodstuff_optional_text,
 )
 from app.infrastructure.database.base import Base
-from app.infrastructure.database.text_constraints import nonblank_check
+from app.infrastructure.database.text_constraints import min_trimmed_length_check
 
 if TYPE_CHECKING:
     from app.recipes.models.recipe import Ingredient
@@ -38,13 +41,16 @@ if TYPE_CHECKING:
 class Foodstuff(Base):
     __tablename__ = "foodstuff"
     __table_args__ = (
-        CheckConstraint(nonblank_check("name"), name="ck_foodstuff_name_nonblank"),
         CheckConstraint(
-            f"brand IS NULL OR {nonblank_check('brand')}",
+            min_trimmed_length_check("name", NAME_MIN_LENGTH),
+            name="ck_foodstuff_name_nonblank",
+        ),
+        CheckConstraint(
+            f"brand IS NULL OR {min_trimmed_length_check('brand', BRAND_MIN_LENGTH)}",
             name="ck_foodstuff_brand_nonblank",
         ),
         CheckConstraint(
-            f"details IS NULL OR {nonblank_check('details')}",
+            f"details IS NULL OR {min_trimmed_length_check('details', DETAILS_MIN_LENGTH)}",
             name="ck_foodstuff_details_nonblank",
         ),
         UniqueConstraint(
@@ -55,17 +61,24 @@ class Foodstuff(Base):
             postgresql_nulls_not_distinct=True,
         ),
         CheckConstraint(
-            "kcal IS NULL OR kcal >= 0", name="ck_foodstuff_kcal_nonnegative"
+            f"kcal IS NULL OR kcal >= {MIN_NUTRITION_VALUE}",
+            name="ck_foodstuff_kcal_nonnegative",
         ),
         CheckConstraint(
-            "carbs IS NULL OR carbs >= 0", name="ck_foodstuff_carbs_nonnegative"
+            f"carbs IS NULL OR carbs >= {MIN_NUTRITION_VALUE}",
+            name="ck_foodstuff_carbs_nonnegative",
         ),
         CheckConstraint(
-            "protein IS NULL OR protein >= 0", name="ck_foodstuff_protein_nonnegative"
+            f"protein IS NULL OR protein >= {MIN_NUTRITION_VALUE}",
+            name="ck_foodstuff_protein_nonnegative",
         ),
-        CheckConstraint("fat IS NULL OR fat >= 0", name="ck_foodstuff_fat_nonnegative"),
         CheckConstraint(
-            "fiber IS NULL OR fiber >= 0", name="ck_foodstuff_fiber_nonnegative"
+            f"fat IS NULL OR fat >= {MIN_NUTRITION_VALUE}",
+            name="ck_foodstuff_fat_nonnegative",
+        ),
+        CheckConstraint(
+            f"fiber IS NULL OR fiber >= {MIN_NUTRITION_VALUE}",
+            name="ck_foodstuff_fiber_nonnegative",
         ),
     )
 

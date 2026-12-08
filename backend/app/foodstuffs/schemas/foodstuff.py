@@ -3,8 +3,13 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.core.schemas.common import NonnegativeJsonDecimal
-from app.foodstuffs.config import BRAND_MAX_LENGTH, DETAILS_MAX_LENGTH, NAME_MAX_LENGTH
+from app.core.schemas.nutrition import NutrientJsonValue
+from app.foodstuffs.config import (
+    BRAND_MAX_LENGTH,
+    DETAILS_MAX_LENGTH,
+    NAME_MAX_LENGTH,
+    NAME_MIN_LENGTH,
+)
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.normalization import (
     normalize_foodstuff_name,
@@ -23,11 +28,11 @@ class FoodstuffSummaryOut(BaseModel):
     details: str | None
     unit: Unit = Field(strict=False)
     unitVerbose: str
-    kcal: NonnegativeJsonDecimal | None
-    carbs: NonnegativeJsonDecimal | None
-    protein: NonnegativeJsonDecimal | None
-    fat: NonnegativeJsonDecimal | None
-    fiber: NonnegativeJsonDecimal | None
+    kcal: NutrientJsonValue | None
+    carbs: NutrientJsonValue | None
+    protein: NutrientJsonValue | None
+    fat: NutrientJsonValue | None
+    fiber: NutrientJsonValue | None
 
     @field_validator("unit", mode="before")
     @classmethod
@@ -40,7 +45,7 @@ class FoodstuffSummaryOut(BaseModel):
 class FoodstuffFields(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(min_length=1, max_length=NAME_MAX_LENGTH)
+    name: str = Field(min_length=NAME_MIN_LENGTH, max_length=NAME_MAX_LENGTH)
     brand: str | None = Field(default=None, max_length=BRAND_MAX_LENGTH)
     details: str | None = Field(default=None, max_length=DETAILS_MAX_LENGTH)
     unit: Unit
@@ -71,7 +76,9 @@ class FoodstuffCreate(FoodstuffFields):
 
 class FoodstuffUpdate(FoodstuffFields):
     imageId: UUID | None = None
-    name: str | None = Field(default=None, min_length=1, max_length=NAME_MAX_LENGTH)
+    name: str | None = Field(
+        default=None, min_length=NAME_MIN_LENGTH, max_length=NAME_MAX_LENGTH
+    )
     brand: str | None = Field(default=None, max_length=BRAND_MAX_LENGTH)
     unit: Unit | None = None
 

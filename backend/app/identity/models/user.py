@@ -1,7 +1,7 @@
 from sqlalchemy import CheckConstraint, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.identity.config import DISPLAY_NAME_MAX_LENGTH
+from app.identity.config import DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH
 from app.infrastructure.database.base import Base
 
 
@@ -10,7 +10,8 @@ class User(Base):
     __table_args__ = (
         UniqueConstraint("issuer", "subject", name="uq_user_identity"),
         CheckConstraint(
-            "length(display_name) >= 1", name="ck_user_display_name_nonempty"
+            f"length(display_name) >= {DISPLAY_NAME_MIN_LENGTH}",
+            name="ck_user_display_name_nonempty",
         ),
     )
 

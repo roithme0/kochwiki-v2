@@ -3,6 +3,11 @@ from collections.abc import Callable
 
 from sqlalchemy.orm import Session
 
+from app.infrastructure.embeddings.config import (
+    DEFAULT_SEARCH_RESULTS,
+    MAX_SEARCH_RESULTS,
+    MIN_SEARCH_RESULTS,
+)
 from app.infrastructure.embeddings.embeddings import (
     EmbeddingClient,
     QueryEmbeddingError,
@@ -18,15 +23,19 @@ class SemanticSearch[Candidate](ABC):
         self.embeddings = embeddings
         self.profile = embeddings.profile
 
-    def search(self, query: str, limit: int = 5) -> list[Candidate]:
+    def search(
+        self, query: str, limit: int = DEFAULT_SEARCH_RESULTS
+    ) -> list[Candidate]:
         if not query.strip():
             raise ValueError("Query must not be blank")
         if (
             isinstance(limit, bool)
             or not isinstance(limit, int)
-            or not 1 <= limit <= 20
+            or not MIN_SEARCH_RESULTS <= limit <= MAX_SEARCH_RESULTS
         ):
-            raise ValueError("Result limit must be between 1 and 20")
+            raise ValueError(
+                f"Result limit must be between {MIN_SEARCH_RESULTS} and {MAX_SEARCH_RESULTS}"
+            )
         if not self.embeddings.available:
             raise SemanticSearchUnavailable(
                 "Semantic search unavailable: AI_GATEWAY_URL is missing"

@@ -19,8 +19,9 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database.base import Base
-from app.infrastructure.database.text_constraints import nonblank_check
+from app.infrastructure.database.text_constraints import min_trimmed_length_check
 from app.recipes.config import (
+    INGREDIENT_AMOUNT_EXCLUSIVE_MIN,
     INGREDIENT_AMOUNT_PRECISION,
     INGREDIENT_AMOUNT_SCALE,
     MAX_INGREDIENT_INDEX,
@@ -30,8 +31,10 @@ from app.recipes.config import (
     MAX_STEP_DESCRIPTION_LENGTH,
     MAX_STEP_INDEX,
     MIN_INGREDIENT_INDEX,
+    MIN_NAME_LENGTH,
     MIN_PREPTIME_MINUTES,
     MIN_SERVINGS,
+    MIN_STEP_DESCRIPTION_LENGTH,
     MIN_STEP_INDEX,
 )
 from app.recipes.models.version_state import RecipeVersionState
@@ -59,7 +62,10 @@ class RecipeLineage(Base):
 class RecipeVersion(Base):
     __tablename__ = "recipe_version"
     __table_args__ = (
-        CheckConstraint(nonblank_check("name"), name="ck_recipe_version_name_nonblank"),
+        CheckConstraint(
+            min_trimmed_length_check("name", MIN_NAME_LENGTH),
+            name="ck_recipe_version_name_nonblank",
+        ),
         CheckConstraint(
             f"servings >= {MIN_SERVINGS}", name="ck_recipe_version_servings_positive"
         ),
@@ -138,7 +144,10 @@ class Ingredient(Base):
         CheckConstraint(
             f'"index" <= {MAX_INGREDIENT_INDEX}', name="ck_ingredient_index_max"
         ),
-        CheckConstraint("amount > 0", name="ck_ingredient_amount_positive"),
+        CheckConstraint(
+            f"amount > {INGREDIENT_AMOUNT_EXCLUSIVE_MIN}",
+            name="ck_ingredient_amount_positive",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -160,7 +169,8 @@ class Step(Base):
     __tablename__ = "step"
     __table_args__ = (
         CheckConstraint(
-            nonblank_check("description"), name="ck_step_description_nonblank"
+            min_trimmed_length_check("description", MIN_STEP_DESCRIPTION_LENGTH),
+            name="ck_step_description_nonblank",
         ),
         UniqueConstraint("recipe_version_id", "index", name="uq_step_recipe_index"),
         CheckConstraint(f'"index" >= {MIN_STEP_INDEX}', name="ck_step_index_positive"),

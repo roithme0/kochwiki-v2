@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.identity.config import DISPLAY_NAME_MAX_LENGTH
+from app.identity.config import DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH
 
 
 class Discovery(BaseModel):
@@ -26,7 +26,9 @@ class Identity(BaseModel):
     email: str = Field(min_length=1)
     email_verified: bool
     display_name: str = Field(
-        alias="displayName", min_length=1, max_length=DISPLAY_NAME_MAX_LENGTH
+        alias="displayName",
+        min_length=DISPLAY_NAME_MIN_LENGTH,
+        max_length=DISPLAY_NAME_MAX_LENGTH,
     )
     nonce: str
 

@@ -21,6 +21,11 @@ from app.foodstuffs.schemas.nutrition_enrichment import (
 )
 from app.foodstuffs.services import foodstuffs, presentations
 from app.infrastructure.database.session import SessionLocal
+from app.infrastructure.embeddings.config import (
+    DEFAULT_SEARCH_RESULTS,
+    MAX_SEARCH_RESULTS,
+    MIN_SEARCH_RESULTS,
+)
 from app.infrastructure.embeddings.embeddings import (
     QueryEmbeddingError,
     SemanticSearchUnavailable,
@@ -46,7 +51,9 @@ def register_foodstuff_tools(server: MCPServer, services: MCPServices) -> None:
                 description="Foodstuff name, brand, details or alias to search for",
             ),
         ],
-        limit: Annotated[int, Field(strict=True, ge=1, le=20)] = 5,
+        limit: Annotated[
+            int, Field(strict=True, ge=MIN_SEARCH_RESULTS, le=MAX_SEARCH_RESULTS)
+        ] = DEFAULT_SEARCH_RESULTS,
     ) -> list[FoodstuffSummaryOut]:
         """Find a ranked shortlist in the caller's catalogue by name, brand, details or alias.
 

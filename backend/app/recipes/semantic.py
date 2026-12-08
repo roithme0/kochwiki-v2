@@ -6,6 +6,7 @@ from app.infrastructure.embeddings.commands import (
     run_refresh_command,
     run_search_command,
 )
+from app.infrastructure.embeddings.config import DEFAULT_SEARCH_RESULTS
 from app.recipes.services.embeddings import RecipeEmbeddingService
 from app.recipes.services.search import RecipeSearchCandidate, RecipeSemanticSearch
 
@@ -22,7 +23,7 @@ def main() -> int:
     commands.add_parser("refresh")
     search = commands.add_parser("search")
     search.add_argument("query")
-    search.add_argument("--limit", type=int, default=5)
+    search.add_argument("--limit", type=int, default=DEFAULT_SEARCH_RESULTS)
     args = parser.parse_args()
     if args.command == "refresh":
         return run_refresh_command(RecipeEmbeddingService)
