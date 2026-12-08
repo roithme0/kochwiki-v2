@@ -14,37 +14,47 @@ def test_migration_normalizes_existing_text_across_owners(
     owner = provider_user("owner")
     other_owner = provider_user("other")
     migration = load_migration("20261205_27_normalize_foodstuff_text.py")
-    with engine.begin() as connection:
-        connection.execute(
-            text(
-                "INSERT INTO foodstuff (owner_id, name, brand, details, unit) VALUES (:owner, :name, :brand, :details, 'G')"
-            ),
-            [
-                {
-                    "owner": owner.id,
-                    "name": "\u2003Oats\t",
-                    "brand": "\t",
-                    "details": " raw\n",
-                },
-                {
-                    "owner": other_owner.id,
-                    "name": "Oats",
-                    "brand": None,
-                    "details": "\u2003",
-                },
-            ],
-        )
-        monkeypatch.setattr(migration.op, "get_bind", lambda: connection)
-        migration.upgrade()
-        rows = connection.execute(
-            text(
-                "SELECT owner_id, name, brand, details FROM foodstuff ORDER BY owner_id"
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        try:
+            for column in ("brand", "details"):
+                connection.execute(
+                    text(
+                        f"ALTER TABLE foodstuff DROP CONSTRAINT ck_foodstuff_{column}_nonblank"
+                    )
+                )
+            connection.execute(
+                text(
+                    "INSERT INTO foodstuff (owner_id, name, brand, details, unit) VALUES (:owner, :name, :brand, :details, 'G')"
+                ),
+                [
+                    {
+                        "owner": owner.id,
+                        "name": "\u2003Oats\t",
+                        "brand": "\t",
+                        "details": " raw\n",
+                    },
+                    {
+                        "owner": other_owner.id,
+                        "name": "Oats",
+                        "brand": None,
+                        "details": "\u2003",
+                    },
+                ],
             )
-        ).all()
-        assert [(row.name, row.brand, row.details) for row in rows] == [
-            ("Oats", None, "raw"),
-            ("Oats", None, None),
-        ]
+            monkeypatch.setattr(migration.op, "get_bind", lambda: connection)
+            migration.upgrade()
+            rows = connection.execute(
+                text(
+                    "SELECT owner_id, name, brand, details FROM foodstuff ORDER BY owner_id"
+                )
+            ).all()
+            assert [(row.name, row.brand, row.details) for row in rows] == [
+                ("Oats", None, "raw"),
+                ("Oats", None, None),
+            ]
+        finally:
+            transaction.rollback()
 
 
 @pytest.mark.parametrize(
@@ -63,9 +73,12 @@ def test_migration_stops_before_changing_existing_data(
     with engine.connect() as connection:
         transaction = connection.begin()
         try:
-            connection.execute(
-                text("ALTER TABLE foodstuff DROP CONSTRAINT ck_foodstuff_name_nonblank")
-            )
+            for column in ("name", "brand"):
+                connection.execute(
+                    text(
+                        f"ALTER TABLE foodstuff DROP CONSTRAINT ck_foodstuff_{column}_nonblank"
+                    )
+                )
             connection.execute(
                 text(
                     "INSERT INTO foodstuff (owner_id, name, brand, unit) VALUES (:owner, :name, :brand, 'G')"

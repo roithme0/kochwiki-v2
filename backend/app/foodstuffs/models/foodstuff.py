@@ -39,6 +39,14 @@ class Foodstuff(Base):
     __tablename__ = "foodstuff"
     __table_args__ = (
         CheckConstraint(nonblank_check("name"), name="ck_foodstuff_name_nonblank"),
+        CheckConstraint(
+            f"brand IS NULL OR {nonblank_check('brand')}",
+            name="ck_foodstuff_brand_nonblank",
+        ),
+        CheckConstraint(
+            f"details IS NULL OR {nonblank_check('details')}",
+            name="ck_foodstuff_details_nonblank",
+        ),
         UniqueConstraint(
             "owner_id",
             "name",
