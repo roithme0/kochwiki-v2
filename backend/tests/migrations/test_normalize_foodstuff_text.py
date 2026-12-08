@@ -60,23 +60,30 @@ def test_migration_stops_before_changing_existing_data(
 ) -> None:
     owner = provider_user("owner")
     migration = load_migration("20261205_27_normalize_foodstuff_text.py")
-    with engine.begin() as connection:
-        connection.execute(
-            text(
-                "INSERT INTO foodstuff (owner_id, name, brand, unit) VALUES (:owner, :name, :brand, 'G')"
-            ),
-            [
-                {"owner": owner.id, "name": "Oats", "brand": None},
-                {"owner": owner.id, "name": invalid_name, "brand": invalid_brand},
-            ],
-        )
-        monkeypatch.setattr(migration.op, "get_bind", lambda: connection)
-        with pytest.raises(RuntimeError, match=error):
-            migration.upgrade()
-        rows = connection.execute(
-            text("SELECT name, brand FROM foodstuff ORDER BY id")
-        ).all()
-        assert [(row.name, row.brand) for row in rows] == [
-            ("Oats", None),
-            (invalid_name, invalid_brand),
-        ]
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        try:
+            connection.execute(
+                text("ALTER TABLE foodstuff DROP CONSTRAINT ck_foodstuff_name_nonblank")
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO foodstuff (owner_id, name, brand, unit) VALUES (:owner, :name, :brand, 'G')"
+                ),
+                [
+                    {"owner": owner.id, "name": "Oats", "brand": None},
+                    {"owner": owner.id, "name": invalid_name, "brand": invalid_brand},
+                ],
+            )
+            monkeypatch.setattr(migration.op, "get_bind", lambda: connection)
+            with pytest.raises(RuntimeError, match=error):
+                migration.upgrade()
+            rows = connection.execute(
+                text("SELECT name, brand FROM foodstuff ORDER BY id")
+            ).all()
+            assert [(row.name, row.brand) for row in rows] == [
+                ("Oats", None),
+                (invalid_name, invalid_brand),
+            ]
+        finally:
+            transaction.rollback()

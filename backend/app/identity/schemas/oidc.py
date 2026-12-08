@@ -18,14 +18,6 @@ class TokenResponse(BaseModel):
     id_token: str
 
 
-def normalize_display_name(value: object) -> object:
-    if not isinstance(value, str):
-        return value
-    if any(unicodedata.category(char) == "Cc" for char in value):
-        raise ValueError("Invalid display name")
-    return value.strip()
-
-
 class Identity(BaseModel):
     model_config = ConfigDict(strict=True)
 
@@ -41,7 +33,11 @@ class Identity(BaseModel):
     @field_validator("display_name", mode="before")
     @classmethod
     def validate_display_name(cls, value: object) -> object:
-        return normalize_display_name(value)
+        if isinstance(value, str) and any(
+            unicodedata.category(char) == "Cc" for char in value
+        ):
+            raise ValueError("Invalid display name")
+        return value
 
 
 @dataclass(frozen=True)
