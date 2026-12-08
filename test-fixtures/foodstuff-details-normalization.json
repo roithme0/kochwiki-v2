@@ -1,0 +1,22 @@
+[
+  {
+    "name": "trims surrounding spaces and preserves interior spaces",
+    "input": "  peeled  and sliced  ",
+    "expected": "peeled  and sliced"
+  },
+  {
+    "name": "trims Python whitespace that JavaScript trim keeps",
+    "input": "\u0085raw\u001c",
+    "expected": "raw"
+  },
+  {
+    "name": "preserves the byte order mark that JavaScript trim removes",
+    "input": " \ufeffraw\ufeff ",
+    "expected": "\ufeffraw\ufeff"
+  },
+  {
+    "name": "normalizes whitespace only to null",
+    "input": " \u0085\u001c ",
+    "expected": null
+  }
+]

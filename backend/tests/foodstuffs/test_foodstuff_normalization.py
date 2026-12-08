@@ -1,3 +1,7 @@
+import json
+from pathlib import Path
+from typing import TypedDict
+
 import pytest
 from pydantic import ValidationError
 
@@ -5,6 +9,35 @@ from app.foodstuffs.models.foodstuff import Foodstuff
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.schemas.foodstuff import FoodstuffCreate, FoodstuffUpdate
 from app.recipes.schemas.proposal import TemporaryProposalFoodstuff
+
+
+class DetailsNormalizationCase(TypedDict):
+    name: str
+    input: str
+    expected: str | None
+
+
+DETAILS_NORMALIZATION_CASES: list[DetailsNormalizationCase] = json.loads(
+    (
+        Path(__file__).resolve().parents[3]
+        / "test-fixtures/foodstuff-details-normalization.json"
+    ).read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize("schema", [FoodstuffCreate, FoodstuffUpdate])
+@pytest.mark.parametrize(
+    "case",
+    [pytest.param(case, id=case["name"]) for case in DETAILS_NORMALIZATION_CASES],
+)
+def test_foodstuff_input_matches_shared_details_normalization(
+    schema: type[FoodstuffCreate] | type[FoodstuffUpdate],
+    case: DetailsNormalizationCase,
+) -> None:
+    result = schema.model_validate(
+        {"name": "Oats", "unit": "G", "details": case["input"]}
+    )
+    assert result.details == case["expected"]
 
 
 @pytest.mark.parametrize("schema", [FoodstuffCreate, FoodstuffUpdate])

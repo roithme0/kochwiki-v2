@@ -8,8 +8,10 @@ import {
   input,
   output,
 } from '@angular/core';
+import type { Signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NutritionDisplayComponent } from '../../../core/components/nutrition-display/nutrition-display.component';
+import type { NutritionSummary } from '../../../core/models/nutrition-result';
 import { toNutritionSummary } from '../../../core/models/nutrition-result';
 import { ImageEditorState } from '../../../core/services/image-editor-state.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -22,6 +24,7 @@ import type {
   FoodstuffOut,
   Unit,
 } from '../../../core/api/generated';
+import { maxCodePointLengthValidator } from '../../../core/api/api-text-validation';
 import {
   foodstuffFieldLabels,
   foodstuffUnitChoices,
@@ -30,6 +33,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { FoodstuffImageService } from '../../services/foodstuff-image.service';
 import { foodstuffImagePlaceholder } from '../../../core/constants/image-assets';
+import {
+  createDetailsMaxLength,
+  normalizeFoodstuffDetails,
+  updateDetailsMaxLength,
+} from '../../models/foodstuff-details';
 
 @Component({
   selector: 'app-foodstuff-form',
@@ -66,10 +74,20 @@ export class FoodstuffFormComponent {
   readonly unitChoices = foodstuffUnitChoices;
   readonly fieldLabels = foodstuffFieldLabels;
 
+  readonly detailsMaxLength = computed(() =>
+    this.foodstuff() ? updateDetailsMaxLength : createDetailsMaxLength,
+  );
+
   readonly form = this.fb.group({
     name: this.fb.nonNullable.control('', Validators.required.bind(Validators)),
     brand: this.fb.control<string | null>(''),
-    details: this.fb.control<string | null>(null, Validators.maxLength(250)),
+    details: this.fb.control<string | null>(
+      null,
+      maxCodePointLengthValidator(
+        this.detailsMaxLength,
+        normalizeFoodstuffDetails,
+      ),
+    ),
     unit: this.fb.control<Unit | null>(
       null,
       Validators.required.bind(Validators),
@@ -81,28 +99,13 @@ export class FoodstuffFormComponent {
     fiber: this.fb.control<number | null>(null),
   });
 
-  private readonly formValue = toSignal(this.form.valueChanges, {
-    initialValue: this.form.getRawValue(),
-  });
-  readonly nutrition = computed(() => toNutritionSummary(this.formValue()));
+  readonly nutrition: Signal<NutritionSummary>;
 
   constructor() {
-    effect(() => {
-      const foodstuff = this.foodstuff();
-      if (foodstuff) this.form.patchValue(foodstuff);
-    });
-    effect(() => {
-      if (this.busy()) this.form.disable({ emitEvent: false });
-      else this.form.enable({ emitEvent: false });
-    });
-    this.image.connect(
-      inject(FoodstuffImageService),
-      computed(() => this.foodstuff()?.imageId ?? null),
-      this.submitting,
-    );
-    this.image.preparingChanged
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((busy) => this.uploadingChanged.emit(busy));
+    this.nutrition = this.createNutritionSummary();
+    this.syncFormWithFoodstuff();
+    this.syncFormWithBusyState();
+    this.connectImageEditor();
   }
 
   async onSubmit(): Promise<void> {
@@ -118,7 +121,7 @@ export class FoodstuffFormComponent {
       this.submitted.emit({
         name,
         brand,
-        details: details?.trim() || null,
+        details: normalizeFoodstuffDetails(details),
         unit,
         kcal,
         carbs,
@@ -128,5 +131,38 @@ export class FoodstuffFormComponent {
         ...(imageIdChange === undefined ? {} : { imageId: imageIdChange }),
       });
     });
+  }
+
+  private createNutritionSummary(): Signal<NutritionSummary> {
+    const formValue = toSignal(this.form.valueChanges, {
+      initialValue: this.form.getRawValue(),
+    });
+    return computed(() => toNutritionSummary(formValue()));
+  }
+
+  private syncFormWithFoodstuff(): void {
+    effect(() => {
+      const foodstuff = this.foodstuff();
+      if (foodstuff) this.form.patchValue(foodstuff);
+      this.form.controls.details.updateValueAndValidity({ emitEvent: false });
+    });
+  }
+
+  private syncFormWithBusyState(): void {
+    effect(() => {
+      if (this.busy()) this.form.disable({ emitEvent: false });
+      else this.form.enable({ emitEvent: false });
+    });
+  }
+
+  private connectImageEditor(): void {
+    this.image.connect(
+      inject(FoodstuffImageService),
+      computed(() => this.foodstuff()?.imageId ?? null),
+      this.submitting,
+    );
+    this.image.preparingChanged
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((busy) => this.uploadingChanged.emit(busy));
   }
 }
