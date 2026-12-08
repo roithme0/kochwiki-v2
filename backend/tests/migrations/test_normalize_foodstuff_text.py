@@ -1,25 +1,11 @@
 from collections.abc import Callable
-from importlib.util import module_from_spec, spec_from_file_location
-from pathlib import Path
-from types import ModuleType
 
 import pytest
 from sqlalchemy import text
 
 from app.identity.schemas.user import UserOut
 from app.infrastructure.database.session import engine
-
-
-def load_migration() -> ModuleType:
-    path = (
-        Path(__file__).resolve().parents[2]
-        / "alembic/versions/20261205_27_normalize_foodstuff_text.py"
-    )
-    spec = spec_from_file_location("foodstuff_normalization_migration", path)
-    assert spec is not None and spec.loader is not None
-    module = module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+from tests.migrations.helpers import load_migration
 
 
 def test_migration_normalizes_existing_text_across_owners(
@@ -27,7 +13,7 @@ def test_migration_normalizes_existing_text_across_owners(
 ) -> None:
     owner = provider_user("owner")
     other_owner = provider_user("other")
-    migration = load_migration()
+    migration = load_migration("20261205_27_normalize_foodstuff_text.py")
     with engine.begin() as connection:
         connection.execute(
             text(
@@ -73,7 +59,7 @@ def test_migration_stops_before_changing_existing_data(
     error: str,
 ) -> None:
     owner = provider_user("owner")
-    migration = load_migration()
+    migration = load_migration("20261205_27_normalize_foodstuff_text.py")
     with engine.begin() as connection:
         connection.execute(
             text(

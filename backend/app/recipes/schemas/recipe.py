@@ -17,6 +17,10 @@ from app.recipes.config import (
     MAX_SERVINGS,
     MAX_STEP_DESCRIPTION_LENGTH,
     MAX_STEP_INDEX,
+    MIN_INGREDIENT_INDEX,
+    MIN_PREPTIME_MINUTES,
+    MIN_SERVINGS,
+    MIN_STEP_INDEX,
 )
 from app.recipes.models.version_state import RecipeVersionState
 from app.recipes.schemas.nutrition import NutrientResult
@@ -37,7 +41,7 @@ IngredientAmount = JsonDecimalOf[
 class IngredientWrite(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    index: int = Field(ge=1, le=MAX_INGREDIENT_INDEX)
+    index: int = Field(ge=MIN_INGREDIENT_INDEX, le=MAX_INGREDIENT_INDEX)
     amount: IngredientAmount
     foodstuffId: int = Field(gt=0)
 
@@ -45,8 +49,13 @@ class IngredientWrite(BaseModel):
 class StepWrite(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    index: int = Field(ge=1, le=MAX_STEP_INDEX)
+    index: int = Field(ge=MIN_STEP_INDEX, le=MAX_STEP_INDEX)
     description: str = Field(min_length=1, max_length=MAX_STEP_DESCRIPTION_LENGTH)
+
+    @field_validator("description", mode="before")
+    @classmethod
+    def trim_description(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
 
 class RecipePresentationIngredientResolve(IngredientWrite):
@@ -60,8 +69,8 @@ class RecipePresentationStepResolve(StepWrite):
 class RecipePresentationResolve(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    servings: int = Field(ge=1, le=MAX_SERVINGS)
-    preptime: int | None = Field(ge=1, le=MAX_PREPTIME_MINUTES)
+    servings: int = Field(ge=MIN_SERVINGS, le=MAX_SERVINGS)
+    preptime: int | None = Field(ge=MIN_PREPTIME_MINUTES, le=MAX_PREPTIME_MINUTES)
     ingredients: list[RecipePresentationIngredientResolve]
     steps: list[RecipePresentationStepResolve]
 
@@ -89,7 +98,7 @@ class RecipePresentationResolve(BaseModel):
 class RecipePresentationIngredientOut(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    index: int = Field(ge=1)
+    index: int = Field(ge=MIN_INGREDIENT_INDEX)
     amount: PositiveJsonDecimal
     foodstuff: FoodstuffSummaryOut
 
@@ -97,15 +106,15 @@ class RecipePresentationIngredientOut(BaseModel):
 class RecipePresentationStepOut(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    index: int = Field(ge=1)
+    index: int = Field(ge=MIN_STEP_INDEX)
     description: str = Field(min_length=1, max_length=MAX_STEP_DESCRIPTION_LENGTH)
 
 
 class RecipePresentationOut(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    servings: int = Field(ge=1)
-    preptime: int | None = Field(ge=1)
+    servings: int = Field(ge=MIN_SERVINGS)
+    preptime: int | None = Field(ge=MIN_PREPTIME_MINUTES)
     kcal: NutrientResult
     carbs: NutrientResult
     protein: NutrientResult
@@ -124,8 +133,15 @@ class RecipeVersionFields(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=MAX_NAME_LENGTH)
-    servings: int = Field(ge=1, le=MAX_SERVINGS)
-    preptime: int | None = Field(default=None, ge=1, le=MAX_PREPTIME_MINUTES)
+    servings: int = Field(ge=MIN_SERVINGS, le=MAX_SERVINGS)
+    preptime: int | None = Field(
+        default=None, ge=MIN_PREPTIME_MINUTES, le=MAX_PREPTIME_MINUTES
+    )
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def trim_name(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
 
 class RecipeVersionWrite(RecipeVersionFields):

@@ -29,6 +29,7 @@ from app.foodstuffs.normalization import (
     normalize_foodstuff_optional_text,
 )
 from app.infrastructure.database.base import Base
+from app.infrastructure.database.text_constraints import nonblank_check
 
 if TYPE_CHECKING:
     from app.recipes.models.recipe import Ingredient
@@ -37,6 +38,7 @@ if TYPE_CHECKING:
 class Foodstuff(Base):
     __tablename__ = "foodstuff"
     __table_args__ = (
+        CheckConstraint(nonblank_check("name"), name="ck_foodstuff_name_nonblank"),
         UniqueConstraint(
             "owner_id",
             "name",

@@ -2,6 +2,8 @@
 
 A recipe has a stable identity across versions. Each version contains ingredients, preparation steps, a serving count, and optionally a preparation time and image.
 
+Recipe names and step descriptions are trimmed when submitted and must contain non-whitespace text.
+
 ## Glossary
 
 | Term | Meaning |

@@ -44,7 +44,7 @@ export const zImageUploadOut = z.strictObject({
  * IngredientWrite
  */
 export const zIngredientWrite = z.strictObject({
-    amount: z.number().check(z.gt(0), z.lte(9999)),
+    amount: z.number().check(z.gt(0), z.lte(99999999.9999)),
     foodstuffId: z.int().check(z.gt(0)),
     index: z.int().check(z.gte(1), z.lte(99))
 });
@@ -76,7 +76,7 @@ export const zRecipeImageDimensionsOut = z.strictObject({
  * RecipePresentationIngredientResolve
  */
 export const zRecipePresentationIngredientResolve = z.strictObject({
-    amount: z.number().check(z.gt(0), z.lte(9999)),
+    amount: z.number().check(z.gt(0), z.lte(99999999.9999)),
     foodstuffId: z.int().check(z.gt(0)),
     index: z.int().check(z.gte(1), z.lte(99))
 });

@@ -867,7 +867,7 @@
         "properties": {
           "amount": {
             "exclusiveMinimum": 0.0,
-            "maximum": 9999.0,
+            "maximum": 99999999.9999,
             "multipleOf": 0.0001,
             "title": "Amount",
             "type": "number"
@@ -977,7 +977,7 @@
         "properties": {
           "amount": {
             "exclusiveMinimum": 0.0,
-            "maximum": 9999.0,
+            "maximum": 99999999.9999,
             "multipleOf": 0.0001,
             "title": "Amount",
             "type": "number"

@@ -1,4 +1,5 @@
 import type { FoodstuffSummaryOut } from '../../core/api/generated';
+import { zIngredientWrite } from '../../core/api/generated/zod.gen';
 import type {
   NutritionResult,
   NutritionSummary,
@@ -83,9 +84,7 @@ function isValidIngredient(
     Number.isInteger(ingredient.foodstuffId) &&
     ingredient.foodstuffId > 0 &&
     ingredient.amount !== null &&
-    Number.isFinite(ingredient.amount) &&
-    ingredient.amount > 0 &&
-    ingredient.amount <= 9999
+    zIngredientWrite.shape.amount.safeParse(ingredient.amount).success
   );
 }
 
