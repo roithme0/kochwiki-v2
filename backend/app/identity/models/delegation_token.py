@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.identity.config import DELEGATION_TOKEN_HASH_LENGTH
 from app.infrastructure.database.base import Base
 
 
@@ -11,12 +12,15 @@ class DelegationToken(Base):
     __table_args__ = (
         CheckConstraint("expires_at > created_at", name="ck_delegation_token_lifetime"),
         CheckConstraint(
-            "length(secret_hash) = 64", name="ck_delegation_token_secret_hash"
+            f"length(secret_hash) = {DELEGATION_TOKEN_HASH_LENGTH}",
+            name="ck_delegation_token_secret_hash",
         ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    secret_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    secret_hash: Mapped[str] = mapped_column(
+        String(DELEGATION_TOKEN_HASH_LENGTH), nullable=False, unique=True
+    )
     session_id: Mapped[int] = mapped_column(
         ForeignKey("application_session.id", ondelete="CASCADE"),
         nullable=False,

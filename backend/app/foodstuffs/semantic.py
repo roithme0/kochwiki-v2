@@ -12,6 +12,7 @@ from app.infrastructure.embeddings.commands import (
     run_refresh_command,
     run_search_command,
 )
+from app.infrastructure.embeddings.config import DEFAULT_SEARCH_RESULTS
 
 
 def format_candidate(rank: int, candidate: FoodstuffSearchCandidate) -> str:
@@ -28,7 +29,7 @@ def main() -> int:
     search = commands.add_parser("search")
     search.add_argument("query")
     search.add_argument("--owner-id", type=int, required=True)
-    search.add_argument("--limit", type=int, default=5)
+    search.add_argument("--limit", type=int, default=DEFAULT_SEARCH_RESULTS)
     args = parser.parse_args()
     if args.command == "refresh":
         return run_refresh_command(FoodstuffEmbeddingService)

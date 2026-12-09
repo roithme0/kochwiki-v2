@@ -1,16 +1,19 @@
 from decimal import Decimal
-from typing import Annotated, Literal, Self
+from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.json_schema import SkipJsonSchema
 
+from app.core.nutrition import NutritionField
+from app.foodstuffs.config import (
+    BRAND_MAX_LENGTH,
+    DETAILS_MAX_LENGTH,
+    NAME_MAX_LENGTH,
+    NAME_MIN_LENGTH,
+)
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.schemas.foodstuff import FoodstuffOut
-
-FoodstuffNutrient = Literal["kcal", "carbs", "protein", "fat", "fiber"]
-NutrientFillValue = Annotated[
-    Decimal, Field(ge=0, max_digits=12, decimal_places=4, allow_inf_nan=False)
-]
+from app.foodstuffs.schemas.nutrition import NutrientValue
 
 
 def nutrition_fill_schema(schema: dict[str, object]) -> None:
@@ -22,12 +25,12 @@ def nutrition_fill_schema(schema: dict[str, object]) -> None:
                 field.pop("default", None)
 
 
-class FoodstuffIdentity(BaseModel):
+class FoodstuffNutritionSnapshot(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(min_length=1, max_length=50)
-    brand: str | None = Field(max_length=100)
-    details: str | None = Field(max_length=250)
+    name: str = Field(min_length=NAME_MIN_LENGTH, max_length=NAME_MAX_LENGTH)
+    brand: str | None = Field(max_length=BRAND_MAX_LENGTH)
+    details: str | None = Field(max_length=DETAILS_MAX_LENGTH)
     unit: Unit
 
 
@@ -36,11 +39,11 @@ class NutritionFill(BaseModel):
         extra="forbid", allow_inf_nan=False, json_schema_extra=nutrition_fill_schema
     )
 
-    kcal: NutrientFillValue | SkipJsonSchema[None] = None
-    carbs: NutrientFillValue | SkipJsonSchema[None] = None
-    protein: NutrientFillValue | SkipJsonSchema[None] = None
-    fat: NutrientFillValue | SkipJsonSchema[None] = None
-    fiber: NutrientFillValue | SkipJsonSchema[None] = None
+    kcal: NutrientValue | SkipJsonSchema[None] = None
+    carbs: NutrientValue | SkipJsonSchema[None] = None
+    protein: NutrientValue | SkipJsonSchema[None] = None
+    fat: NutrientValue | SkipJsonSchema[None] = None
+    fiber: NutrientValue | SkipJsonSchema[None] = None
 
     @model_validator(mode="after")
     def require_values(self) -> Self:
@@ -50,8 +53,8 @@ class NutritionFill(BaseModel):
             raise ValueError("Nutritional values cannot be null")
         return self
 
-    def supplied_values(self) -> list[tuple[FoodstuffNutrient, Decimal]]:
-        values: tuple[tuple[FoodstuffNutrient, Decimal | None], ...] = (
+    def supplied_values(self) -> list[tuple[NutritionField, Decimal]]:
+        values: tuple[tuple[NutritionField, Decimal | None], ...] = (
             ("kcal", self.kcal),
             ("carbs", self.carbs),
             ("protein", self.protein),
@@ -65,5 +68,5 @@ class NutritionFillResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     foodstuff: FoodstuffOut
-    applied: list[FoodstuffNutrient]
-    retained: list[FoodstuffNutrient]
+    applied: list[NutritionField]
+    retained: list[NutritionField]

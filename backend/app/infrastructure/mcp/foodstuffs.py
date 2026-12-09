@@ -15,12 +15,17 @@ from app.foodstuffs.schemas.foodstuff import (
     FoodstuffUpdate,
 )
 from app.foodstuffs.schemas.nutrition_enrichment import (
-    FoodstuffIdentity,
+    FoodstuffNutritionSnapshot,
     NutritionFill,
     NutritionFillResult,
 )
-from app.foodstuffs.services import foodstuffs
+from app.foodstuffs.services import foodstuffs, presentations
 from app.infrastructure.database.session import SessionLocal
+from app.infrastructure.embeddings.config import (
+    DEFAULT_SEARCH_RESULTS,
+    MAX_SEARCH_RESULTS,
+    MIN_SEARCH_RESULTS,
+)
 from app.infrastructure.embeddings.embeddings import (
     QueryEmbeddingError,
     SemanticSearchUnavailable,
@@ -46,7 +51,9 @@ def register_foodstuff_tools(server: MCPServer, services: MCPServices) -> None:
                 description="Foodstuff name, brand, details or alias to search for",
             ),
         ],
-        limit: Annotated[int, Field(strict=True, ge=1, le=20)] = 5,
+        limit: Annotated[
+            int, Field(strict=True, ge=MIN_SEARCH_RESULTS, le=MAX_SEARCH_RESULTS)
+        ] = DEFAULT_SEARCH_RESULTS,
     ) -> list[FoodstuffSummaryOut]:
         """Find a ranked shortlist in the caller's catalogue by name, brand, details or alias.
 
@@ -77,7 +84,7 @@ def register_foodstuff_tools(server: MCPServer, services: MCPServices) -> None:
         users' entries.
         """
         with tool_errors("Foodstuff", "retrieval"), SessionLocal() as session:
-            return foodstuffs.foodstuff_out(
+            return presentations.foodstuff_out(
                 foodstuffs.get_foodstuff(session, foodstuff_id)
             )
 
@@ -91,7 +98,7 @@ def register_foodstuff_tools(server: MCPServer, services: MCPServices) -> None:
     )
     def fill_foodstuff_nutrition(
         foodstuff_id: Annotated[int, Field(strict=True, ge=1)],
-        expected: FoodstuffIdentity,
+        expected: FoodstuffNutritionSnapshot,
         nutrition: NutritionFill,
     ) -> NutritionFillResult:
         """Fill only unknown nutrition in an owned catalogue foodstuff.
@@ -127,7 +134,7 @@ def register_foodstuff_tools(server: MCPServer, services: MCPServices) -> None:
             created = foodstuffs.create_foodstuff(
                 session, foodstuff, owner_id=current_caller().user_id
             )
-            result = foodstuffs.foodstuff_out(created)
+            result = presentations.foodstuff_out(created)
         return result
 
     @server.tool(
@@ -157,5 +164,5 @@ def register_foodstuff_tools(server: MCPServer, services: MCPServices) -> None:
             updated = foodstuffs.update_foodstuff(
                 session, foodstuff_id, changes, owner_id=current_caller().user_id
             )
-            result = foodstuffs.foodstuff_out(updated)
+            result = presentations.foodstuff_out(updated)
         return result

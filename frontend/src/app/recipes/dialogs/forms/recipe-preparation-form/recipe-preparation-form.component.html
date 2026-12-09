@@ -7,8 +7,8 @@
       incrementLabel="Zubereitungszeit erhöhen"
       unit="min"
       [value]="preparationFormGroup().controls.preptime.value"
-      [min]="1"
-      [max]="999"
+      [min]="preptimeMin"
+      [max]="preptimeMax"
       [stepSize]="10"
       [allowEmpty]="true"
       (valueChange)="setPrepTime($event)"
@@ -55,8 +55,8 @@
             >
             </textarea>
             @if (
-              step.get('description')?.hasError('required') &&
-              step.get('description')?.touched
+              step.controls.description.invalid &&
+              step.controls.description.touched
             ) {
               <mat-error>Bitte den Schritt beschreiben.</mat-error>
             }
@@ -82,14 +82,16 @@
     class="add-button"
     color="accent"
     aria-label="Schritt hinzufügen"
-    [disabled]="steps.length >= 99"
-    [attr.aria-describedby]="steps.length >= 99 ? 'step-limit' : null"
+    [disabled]="steps.length >= stepLimit"
+    [attr.aria-describedby]="steps.length >= stepLimit ? 'step-limit' : null"
     (click)="addStep()"
   >
     <mat-icon aria-hidden="true" fontIcon="add" />
     Schritt hinzufügen
   </button>
-  @if (steps.length >= 99) {
-    <p id="step-limit" class="step-limit">Maximal 99 Schritte möglich.</p>
+  @if (steps.length >= stepLimit) {
+    <p id="step-limit" class="step-limit">
+      Maximal {{ stepLimit }} Schritte möglich.
+    </p>
   }
 </div>

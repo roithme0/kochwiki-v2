@@ -1,3 +1,7 @@
+import {
+  imageUploadHint,
+  imageUploadPolicy,
+} from '../../constants/image-upload-policy';
 import { Component, computed, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,6 +22,9 @@ interface ImageAction {
   styleUrl: './image-editor.component.scss',
 })
 export class ImageEditorComponent {
+  readonly imageAccept = `${imageUploadPolicy.contentType},${imageUploadPolicy.extension}`;
+  readonly imageHint = imageUploadHint;
+
   readonly state = input.required<ImageEditorState>();
   readonly placeholder = input.required<string>();
   readonly square = input(false);

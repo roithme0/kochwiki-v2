@@ -13,15 +13,30 @@ The gateway defaults to host port `8000`. Set `GATEWAY_PORT` in each environment
 
 The [publishing workflow](../.github/workflows/publish-app.yml) publishes versioned images and updates the channel on release tags: `vX.Y.Z` → `latest`, `vX.Y.Z-alpha.N` → `alpha`. It does not deploy them to a host.
 
+## Shared configuration
+
+Use these settings in `deployment/.env` for both local and deployed stacks. Start with [the example file](../deployment/.env.example).
+
+- Set `APP_DB_PASSWORD` and `POSTGRES_PASSWORD`.
+- Set `GARAGE_RPC_SECRET`, `GARAGE_ADMIN_TOKEN`, and `GARAGE_SECRET_ACCESS_KEY` to 64 hexadecimal characters each. Use `GK` followed by 32 hexadecimal characters for `GARAGE_ACCESS_KEY_ID`.
+
+### Login
+
+- Set `OIDC_ISSUER`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET` to match the external identity provider. The client secret requires at least 32 characters without whitespace. If the backend container needs a different address for the same provider, set `OIDC_BACKCHANNEL_URL`.
+- Set `OIDC_CALLBACK_URL` to the application origin plus `/api/auth/callback` and register that URL with the provider. In the identity-provider deployment, include the same origin plus `/signed-out` in `KOCHWIKI_LOGOUT_REDIRECT_URIS` and apply its client configuration. Logout ends the browser's Keycloak SSO session before redirecting, which can affect other applications sharing the session.
+- The callback origin is trusted for authenticated changes. If you also make changes from another frontend origin, add it to `CSRF_TRUSTED_ORIGINS` as an exact HTTP(S) origin. Separate multiple origins with commas. Login and logout still return to the callback origin.
+
+### Optional AI integration
+
+Set `AI_GATEWAY_URL` to the HTTP(S) origin of the external AI service, reachable from both the gateway and backend containers. The gateway forwards AI conversations and transcription requests. The backend requests embeddings for semantic search and embedding refresh. Clearing the setting disables these features in the stack. Configure AI provider credentials in the AI service.
+
+If the AI service calls Kochwiki's MCP server, configure `MCP_ALLOWED_HOSTS` for the hosts it uses to reach Kochwiki.
+
 ## Configure the host
 
 - Install Docker with Compose v2 and retain the `deployment/` directory structure, including gateway, Garage, and PostgreSQL configuration.
-- Create `deployment/.env` from [.env.example](../deployment/.env.example). Replace placeholders; the [development setup](development/general.md#run-locally) describes credential formats and integration settings.
-- Set `STORAGE_PUBLIC_ORIGIN` to the public application origin and `OIDC_CALLBACK_URL` to that origin plus `/api/auth/callback`. Configure the identity provider and any container-specific backchannel address.
-- In the identity-provider deployment, set `KOCHWIKI_LOGOUT_REDIRECT_URIS` to include the callback origin plus `/signed-out` and apply its client configuration. Logout returns there after ending the browser's Keycloak SSO session, which can affect other applications sharing that session. Use this setup for local environments too.
-- The callback origin is trusted for authenticated mutations. Add other frontend origins with `CSRF_TRUSTED_ORIGINS` (comma-separated exact HTTP(S) origins), for example `http://localhost:4202` for the Angular dev server. Login still returns to the configured callback origin.
-- Put HTTPS termination in front of the HTTP gateway. Staging currently defaults `OIDC_ALLOW_INSECURE_HTTP` to `true`; set it to `false` when HTTPS is configured.
-- Set `AI_GATEWAY_URL` to the AI service gateway origin reachable from both the gateway and backend containers. It serves browser conversations and backend embeddings; blank disables conversations, semantic search, and embedding refresh. Set `MCP_ALLOWED_HOSTS` for the hostnames used to access MCP.
+- Put HTTPS termination in front of the HTTP gateway and set `STORAGE_PUBLIC_ORIGIN` to the public HTTPS application origin. Use that origin in the [login configuration](#login).
+- Staging defaults `OIDC_ALLOW_INSECURE_HTTP` to `true`. Set it to `false` when HTTPS is configured.
 
 ## Deploy or update
 

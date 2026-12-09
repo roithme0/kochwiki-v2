@@ -55,6 +55,48 @@ def create_recipe(
     return response.json()
 
 
+@pytest.mark.parametrize(
+    "amount,status",
+    [
+        (10000, HTTPStatus.CREATED),
+        (99999999.9999, HTTPStatus.CREATED),
+        (100000000, HTTPStatus.UNPROCESSABLE_CONTENT),
+        (0.00001, HTTPStatus.UNPROCESSABLE_CONTENT),
+    ],
+)
+@pytest.mark.usefixtures("signed_in_user")
+def test_recipe_amount_storage_boundaries(
+    client: TestClient, amount: float, status: HTTPStatus
+) -> None:
+    foodstuff = create_foodstuff(client)
+    response = client.post(
+        "/recipes",
+        json=recipe_version_payload(
+            "Amount boundary",
+            ingredients=[
+                {"index": 99, "amount": amount, "foodstuffId": foodstuff["id"]}
+            ],
+            steps=[{"index": 99, "description": "Cook"}],
+        ),
+    )
+    assert response.status_code == status
+
+
+@pytest.mark.parametrize("field", ["ingredients", "steps"])
+@pytest.mark.usefixtures("signed_in_user")
+def test_recipe_rejects_index_above_limit(client: TestClient, field: str) -> None:
+    foodstuff = create_foodstuff(client)
+    item = (
+        {"index": 100, "amount": 1, "foodstuffId": foodstuff["id"]}
+        if field == "ingredients"
+        else {"index": 100, "description": "Cook"}
+    )
+    response = client.post(
+        "/recipes", json=recipe_version_payload("Invalid index", **{field: [item]})
+    )
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+
+
 @pytest.mark.usefixtures("signed_in_user")
 def test_saved_recipe_and_resolved_presentation_preserve_minimum_values(
     client: TestClient,

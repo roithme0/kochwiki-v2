@@ -4,10 +4,8 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.foodstuffs.models.foodstuff import Foodstuff
-from app.foodstuffs.services.foodstuffs import (
-    foodstuff_summary_out,
-    owned_foodstuffs_by_id,
-)
+from app.foodstuffs.services.foodstuffs import owned_foodstuffs_by_id
+from app.foodstuffs.services.presentations import foodstuff_summary_out
 from app.recipes.schemas.proposal import (
     ExistingProposalFoodstuff,
     ProposalFoodstuff,

@@ -4,15 +4,13 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.core.schemas.common import JsonDecimal, NonnegativeJsonDecimal
+from app.core.schemas.nutrition import NutrientJsonValue
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.schemas.foodstuff import FoodstuffFields
-from app.recipes.config import (
-    MAX_INGREDIENT_AMOUNT,
-    MAX_INGREDIENT_INDEX,
-)
+from app.recipes.config import MAX_INGREDIENT_INDEX, MIN_INGREDIENT_INDEX
 from app.recipes.schemas.nutrition import NutrientResult
 from app.recipes.schemas.recipe import (
+    IngredientAmount,
     RecipePresentationStepOut,
     RecipeVersionFields,
     StepWrite,
@@ -42,8 +40,8 @@ ProposalFoodstuff = Annotated[
 class ProposalIngredient(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    index: int = Field(ge=1, le=MAX_INGREDIENT_INDEX)
-    amount: JsonDecimal = Field(gt=0, le=MAX_INGREDIENT_AMOUNT)
+    index: int = Field(ge=MIN_INGREDIENT_INDEX, le=MAX_INGREDIENT_INDEX)
+    amount: IngredientAmount
     foodstuff: ProposalFoodstuff
 
 
@@ -108,11 +106,11 @@ class ResolvedProposalFoodstuffFields(BaseModel):
     details: str | None
     unit: Unit = Field(strict=False)
     unitVerbose: str
-    kcal: NonnegativeJsonDecimal | None
-    carbs: NonnegativeJsonDecimal | None
-    protein: NonnegativeJsonDecimal | None
-    fat: NonnegativeJsonDecimal | None
-    fiber: NonnegativeJsonDecimal | None
+    kcal: NutrientJsonValue | None
+    carbs: NutrientJsonValue | None
+    protein: NutrientJsonValue | None
+    fat: NutrientJsonValue | None
+    fiber: NutrientJsonValue | None
 
 
 class ResolvedExistingProposalFoodstuff(ResolvedProposalFoodstuffFields):
@@ -127,8 +125,8 @@ class ResolvedTemporaryProposalFoodstuff(ResolvedProposalFoodstuffFields):
 class ProposalPresentationIngredientOut(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    index: int = Field(ge=1, le=MAX_INGREDIENT_INDEX)
-    amount: JsonDecimal = Field(gt=0, le=MAX_INGREDIENT_AMOUNT)
+    index: int = Field(ge=MIN_INGREDIENT_INDEX, le=MAX_INGREDIENT_INDEX)
+    amount: IngredientAmount
     foodstuff: Annotated[
         ResolvedExistingProposalFoodstuff | ResolvedTemporaryProposalFoodstuff,
         Field(discriminator="kind"),

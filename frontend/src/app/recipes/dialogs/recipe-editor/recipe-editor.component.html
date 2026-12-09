@@ -34,6 +34,7 @@
             <mat-card-content>
               <app-recipe-meta-form
                 [attr.inert]="busy() ? '' : null"
+                [metaFormGroup]="recipeForm.controls.metaFormGroup"
                 [recipeVersion]="recipeVersion() ?? undefined"
               />
               <app-image-editor

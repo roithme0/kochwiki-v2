@@ -3,6 +3,8 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.identity.config import DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH
+
 
 class Discovery(BaseModel):
     issuer: str
@@ -16,14 +18,6 @@ class TokenResponse(BaseModel):
     id_token: str
 
 
-def normalize_display_name(value: object) -> object:
-    if not isinstance(value, str):
-        return value
-    if any(unicodedata.category(char) == "Cc" for char in value):
-        raise ValueError("Invalid display name")
-    return value.strip()
-
-
 class Identity(BaseModel):
     model_config = ConfigDict(strict=True)
 
@@ -31,13 +25,21 @@ class Identity(BaseModel):
     sub: str = Field(min_length=1)
     email: str = Field(min_length=1)
     email_verified: bool
-    display_name: str = Field(alias="displayName", min_length=1, max_length=50)
+    display_name: str = Field(
+        alias="displayName",
+        min_length=DISPLAY_NAME_MIN_LENGTH,
+        max_length=DISPLAY_NAME_MAX_LENGTH,
+    )
     nonce: str
 
     @field_validator("display_name", mode="before")
     @classmethod
     def validate_display_name(cls, value: object) -> object:
-        return normalize_display_name(value)
+        if isinstance(value, str) and any(
+            unicodedata.category(char) == "Cc" for char in value
+        ):
+            raise ValueError("Invalid display name")
+        return value
 
 
 @dataclass(frozen=True)

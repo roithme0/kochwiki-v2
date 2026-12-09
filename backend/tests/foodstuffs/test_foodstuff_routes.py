@@ -247,3 +247,15 @@ def test_delete_foodstuff_returns_service_errors(
 
     assert response.status_code == status
     assert response.json() == {"detail": "Service error"}
+
+
+def test_patch_foodstuff_rejects_null_unit_before_service(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    route_dependencies: tuple[User, Session],
+) -> None:
+    update_foodstuff = Mock()
+    monkeypatch.setattr(routes.foodstuffs, "update_foodstuff", update_foodstuff)
+    response = client.patch("/foodstuffs/7", json={"unit": None})
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+    update_foodstuff.assert_not_called()

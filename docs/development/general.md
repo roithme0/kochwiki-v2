@@ -14,21 +14,17 @@ Commands below run from the stated directory. On Windows, use `npm.cmd` if Power
 
 ## Run locally
 
-1. Copy [deployment/.env.example](../../deployment/.env.example) to `deployment/.env`. Set `GATEWAY_PORT=8002` to match the frontend development proxy. Configure the database passwords and Garage credentials: RPC secret, admin token, and secret access key are 64 hex characters; the access key ID is `GK` followed by 32 hex characters.
-2. Configure the integrations you need:
+1. Copy [deployment/.env.example](../../deployment/.env.example) to `deployment/.env` and set `GATEWAY_PORT=8002` to match the frontend development proxy. Follow the [shared configuration](../operation.md#shared-configuration) to set database and Garage credentials.
+2. The UI requires login through an external identity provider. Use `http://localhost:8002` as the application origin for the container UI, or `http://localhost:4202` for frontend live reload. See the [login configuration](../operation.md#login).
+3. If you have an AI service, set `AI_GATEWAY_URL` to an origin reachable from Docker, such as `http://host.docker.internal:8000`. Otherwise, clear the example value. See the [AI integration settings](../operation.md#optional-ai-integration).
 
-   | Integration | Configuration |
-   | --- | --- |
-   | Login | Set `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, and `OIDC_CALLBACK_URL`. Register the callback with the provider: `http://localhost:8002/api/auth/callback` for the container UI, or port `4202` for the frontend dev server. The secret must have at least 32 characters. Use `OIDC_BACKCHANNEL_URL` if the container needs a different address to reach the provider. |
-   | AI conversations and semantic search | Set `AI_GATEWAY_URL` to the AI service gateway origin reachable from both Docker gateway and backend containers, for example `http://host.docker.internal:8000`. Blank disables conversations, semantic search, and embedding refresh. Provider credentials belong in the AI service. |
-
-3. From the **repository root**:
+4. From the **repository root**:
 
    ```sh
    docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml up --build -d
    ```
 
-Open `http://localhost:8002`. Database migrations run when the backend starts. The UI requires login; the identity provider and AI service are not started by this stack.
+Open `http://localhost:8002` for the container UI. Database migrations run when the backend starts.
 
 ### Frontend live reload
 
@@ -39,7 +35,7 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:4202`. API and storage requests proxy to port 8002. For AI conversations, copy [frontend/.env.example](../../frontend/.env.example) to `frontend/.env` and set `AI_GATEWAY_URL` to the service origin reachable from the host.
+Open `http://localhost:4202`. API and storage requests proxy to port 8002. Configure login for port 4202 as described above so it returns to the dev server. For AI conversations, copy [frontend/.env.example](../../frontend/.env.example) to `frontend/.env` and set `AI_GATEWAY_URL` to the service origin reachable from the host. Backend embeddings still use `deployment/.env`.
 
 ### Backend changes and debugging
 

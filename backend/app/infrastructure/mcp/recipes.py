@@ -7,6 +7,11 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from app.infrastructure.database.session import SessionLocal
+from app.infrastructure.embeddings.config import (
+    DEFAULT_SEARCH_RESULTS,
+    MAX_SEARCH_RESULTS,
+    MIN_SEARCH_RESULTS,
+)
 from app.infrastructure.embeddings.embeddings import (
     QueryEmbeddingError,
     SemanticSearchUnavailable,
@@ -33,7 +38,9 @@ def register_recipe_tools(server: MCPServer, services: MCPServices) -> None:
         query: Annotated[
             str, Field(min_length=1, description="Recipe name to search for")
         ],
-        limit: Annotated[int, Field(strict=True, ge=1, le=20)] = 5,
+        limit: Annotated[
+            int, Field(strict=True, ge=MIN_SEARCH_RESULTS, le=MAX_SEARCH_RESULTS)
+        ] = DEFAULT_SEARCH_RESULTS,
     ) -> list[RecipeVersionOut]:
         """Find a bounded, ranked shortlist of existing recipes by name.
 

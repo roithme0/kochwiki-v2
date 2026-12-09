@@ -1,3 +1,4 @@
+import { NativeNumberValidationDirective } from '../../api/native-number-validation.directive';
 import { Component, computed, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import type { FormControl } from '@angular/forms';
@@ -27,6 +28,7 @@ interface NutrientControls {
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
+    NativeNumberValidationDirective,
   ],
   templateUrl: './nutrition-display.component.html',
   styleUrl: './nutrition-display.component.scss',

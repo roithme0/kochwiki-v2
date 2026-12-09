@@ -15,7 +15,7 @@ from app.foodstuffs.schemas.foodstuff import (
     FoodstuffOut,
     FoodstuffUpdate,
 )
-from app.foodstuffs.services import foodstuffs
+from app.foodstuffs.services import foodstuffs, presentations
 from app.identity.dependencies import require_current_user
 from app.identity.models.user import User
 from app.infrastructure.database.session import get_db, get_write_db
@@ -32,7 +32,7 @@ def get_foodstuffs(
     user: Annotated[User, Depends(require_current_user)],
 ) -> list[FoodstuffOut]:
     return [
-        foodstuffs.foodstuff_out(foodstuff)
+        presentations.foodstuff_out(foodstuff)
         for foodstuff in foodstuffs.list_foodstuffs(session, owner_id=user.id)
     ]
 
@@ -47,7 +47,7 @@ def get_foodstuff(
     user: Annotated[User, Depends(require_current_user)],
 ) -> FoodstuffDetailOut:
     foodstuff = foodstuffs.get_foodstuff(session, foodstuff_id)
-    return foodstuffs.foodstuff_detail_out(foodstuff, user_id=user.id)
+    return presentations.foodstuff_detail_out(foodstuff, user_id=user.id)
 
 
 @router.post(
@@ -61,7 +61,7 @@ def post_foodstuff(
     user: Annotated[User, Depends(require_current_user)],
 ) -> FoodstuffOut:
     foodstuff = foodstuffs.create_foodstuff(session, payload, owner_id=user.id)
-    return foodstuffs.foodstuff_out(foodstuff)
+    return presentations.foodstuff_out(foodstuff)
 
 
 @router.patch(
@@ -77,7 +77,7 @@ def patch_foodstuff(
     foodstuff = foodstuffs.update_foodstuff(
         session, foodstuff_id, payload, owner_id=user.id
     )
-    return foodstuffs.foodstuff_out(foodstuff)
+    return presentations.foodstuff_out(foodstuff)
 
 
 @router.delete(

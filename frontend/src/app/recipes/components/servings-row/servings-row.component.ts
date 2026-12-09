@@ -1,3 +1,4 @@
+import { servingsMin, servingsMax } from '../../../core/api/recipe-write-rules';
 import { Component, input, output } from '@angular/core';
 import { IntegerStepperComponent } from '../../../core/components/integer-stepper/integer-stepper.component';
 
@@ -9,6 +10,9 @@ import { IntegerStepperComponent } from '../../../core/components/integer-steppe
   host: { class: 'servings-row' },
 })
 export class ServingsRowComponent {
+  readonly servingsMin = servingsMin;
+  readonly servingsMax = servingsMax;
+
   readonly servings = input.required<number>();
   readonly resetKey = input(0);
 
