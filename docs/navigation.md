@@ -15,10 +15,10 @@ flowchart LR
     Backend --> Database[PostgreSQL + pgvector]
     Backend --> Storage
     Backend --> Identity[External OIDC identity provider]
-    Backend --> Embeddings[OpenAI API]
+    Backend -->|embeddings| AI
 ```
 
-The gateway routes are defined in [nginx.conf](../deployment/gateway/nginx.conf). The AI service and identity provider live outside this repository; their connections are configured per environment. The backend exposes Model Context Protocol (MCP) tools for recipe and foodstuff operations and static workflow resources for AI guidance.
+Start with the [gateway configuration](../deployment/gateway/nginx.conf) for browser routes and the [embedding client](../backend/app/infrastructure/embeddings/embeddings.py) for backend AI requests. To connect the AI service and identity provider, see [shared configuration](operation.md#shared-configuration).
 
 ## Code map
 
@@ -36,8 +36,8 @@ Database changes live in [Alembic migrations](../backend/alembic/versions/). Bac
 ## Follow a flow
 
 - **Read or edit a recipe:** [recipe page](../frontend/src/app/recipes/pages/recipe-page/recipe-page.component.ts) → [frontend API service](../frontend/src/app/recipes/services/recipe-backend.service.ts) → [HTTP routes](../backend/app/recipes/routes/recipes.py) → [recipe service](../backend/app/recipes/services/recipes.py) → [database models](../backend/app/recipes/models/recipe.py).
-- **Improve a recipe:** [conversation page](../frontend/src/app/recipes/pages/recipe-conversation-page/recipe-conversation-page.component.ts) uses ChatUI through `/ai/`, supplying full recipe context and encoded issuer/subject. The AI service owns and stores conversations. [MCP tools](../backend/app/infrastructure/mcp/recipes.py) create private proposals; [saving](../backend/app/recipes/services/proposal_saves.py) persists a draft. MCP is temporarily unauthenticated: proposal ownership and personal foodstuff search/mutations use an unverified `X-Application-User` assertion. Discovery and recipe reads remain public. Browser operations use authenticated sessions.
-  The AI service handles nutrition research through web search; [foodstuff MCP tools](../backend/app/infrastructure/mcp/foodstuffs.py) persist missing catalogue values.
+- **Improve a recipe:** The [conversation page](../frontend/src/app/recipes/pages/recipe-conversation-page/recipe-conversation-page.component.ts) uses ChatUI through `/ai/`. The AI service stores conversations and calls Kochwiki's MCP tools for [recipe proposals](../backend/app/infrastructure/mcp/recipes.py) and [foodstuff catalogue operations](../backend/app/infrastructure/mcp/foodstuffs.py). See the [recipe lifecycle](domains/recipes.md#version-lifecycle) for when a proposal becomes a saved draft.
+- **MCP identity:** Browser operations use authenticated sessions. MCP discovery and recipe reads are public. MCP tools for proposals and personal catalogue actions identify the user through the unverified [`X-Application-User` assertion](../backend/app/infrastructure/mcp/asserted_identity.py).
 - **Upload an image:** [frontend transfer service](../frontend/src/app/core/services/image-transfer.service.ts) requests upload instructions, sends the file through `/storage/`, then asks the backend to complete the upload. [Image transfers](../backend/app/images/transfers.py) validate the file and persist image metadata.
 - **Display an image:** Recipe and foodstuff images use stable `/api/recipe-images/{id}/content` and `/api/foodstuff-images/{id}/content` URLs. On a cache miss the backend authenticates and signs access; the gateway retrieves bytes from private storage. Successful responses permit private immutable browser caching for one year, so cached images can remain available after logout or deletion. Replacing an image creates a new ID and URL.
 

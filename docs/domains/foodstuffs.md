@@ -16,14 +16,10 @@ Foodstuffs are user-owned catalogue entries used by [recipes](recipes.md) as ing
 ## Important distinctions
 
 - A foodstuff describes the catalogue item; an [ingredient](recipes.md#glossary) records how much of it a recipe version uses.
-- Names identify foods or packaged products; descriptive details capture their state or variety.
-- Names, brands, and details are trimmed. Names must not be blank; blank brands and details are stored as unknown (`null`). A name and brand combination, including an unknown brand, is unique within each owner's catalogue.
-- Details describe the shared catalogue item, while recipe-specific preparation actions belong in recipe instructions. Details matter for food selection and nutrition research.
+- A name and brand combination is unique within each owner's catalogue. A blank brand is treated as unknown for this check.
+- Details describe the catalogue item for selection and nutrition research. Put recipe-specific preparation actions in recipe instructions.
 - Unknown nutrition is stored as `null`. Zero means a known zero value.
-- The foodstuff editor updates the chart and gram-based percentages as carbohydrate, protein, and fat amounts change. Percentages appear when all three amounts are known and their sum is positive.
-- Each user manages a personal catalogue. Lists, selection, and AI search include only that user's entries; only the owner can modify, delete, or submit them for recipe use.
-- Foodstuff records remain readable under existing authentication, including inside another user's recipe. The detail response identifies whether the caller owns the entry; reading does not permit selecting or changing it.
-- Catalogue entries open at shareable detail URLs. The catalogue retains its search and scroll position when returning from a detail; recipe ingredients open a read-only presentation.
-- Recipe versions reference their owner's foodstuffs. Changes to nutrition values or units affect the owner's recipe calculations, including historical versions.
+- Lists, selection, and personal AI search are scoped to the user's catalogue. Only the owner can modify, delete, or use an entry in a recipe they author.
+- Signed-in users can read another user's foodstuff by its detail URL or through a recipe that uses it. These entries are read-only.
+- Recipe versions reference the owner's live catalogue entries. See [nutrition per serving](recipes.md#nutrition-per-serving) for how versions use current values.
 - A foodstuff cannot be deleted while any recipe version references it.
-- New image attachments must come from the owner's uploads. Changing a foodstuff's image leaves other foodstuffs unchanged.
