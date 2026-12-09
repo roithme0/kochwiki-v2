@@ -51,6 +51,22 @@ export default defineConfig(
           blankLine: 'always',
           prev: {
             selector:
+              "ExportNamedDeclaration[declaration.type='FunctionDeclaration'], ExportDefaultDeclaration[declaration.type='FunctionDeclaration']",
+          },
+          next: '*',
+        },
+        {
+          blankLine: 'always',
+          prev: '*',
+          next: {
+            selector:
+              "ExportNamedDeclaration[declaration.type='FunctionDeclaration'], ExportDefaultDeclaration[declaration.type='FunctionDeclaration']",
+          },
+        },
+        {
+          blankLine: 'always',
+          prev: {
+            selector:
               "ExpressionStatement[expression.callee.name='it'], ExpressionStatement[expression.callee.callee.object.name='it']",
           },
           next: {

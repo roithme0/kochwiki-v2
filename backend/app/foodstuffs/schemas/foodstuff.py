@@ -1,11 +1,22 @@
-from decimal import Decimal
 from typing import Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.core.schemas.common import NonnegativeJsonDecimal
+from app.core.schemas.common import reject_nul_characters
+from app.core.schemas.nutrition import NutrientJsonValue
+from app.foodstuffs.config import (
+    BRAND_MAX_LENGTH,
+    DETAILS_MAX_LENGTH,
+    NAME_MAX_LENGTH,
+    NAME_MIN_LENGTH,
+)
 from app.foodstuffs.models.unit import Unit
+from app.foodstuffs.normalization import (
+    normalize_foodstuff_name,
+    normalize_foodstuff_optional_text,
+)
+from app.foodstuffs.schemas.nutrition import NutrientValue
 
 
 class FoodstuffSummaryOut(BaseModel):
@@ -18,11 +29,11 @@ class FoodstuffSummaryOut(BaseModel):
     details: str | None
     unit: Unit = Field(strict=False)
     unitVerbose: str
-    kcal: NonnegativeJsonDecimal | None
-    carbs: NonnegativeJsonDecimal | None
-    protein: NonnegativeJsonDecimal | None
-    fat: NonnegativeJsonDecimal | None
-    fiber: NonnegativeJsonDecimal | None
+    kcal: NutrientJsonValue | None
+    carbs: NutrientJsonValue | None
+    protein: NutrientJsonValue | None
+    fat: NutrientJsonValue | None
+    fiber: NutrientJsonValue | None
 
     @field_validator("unit", mode="before")
     @classmethod
@@ -35,25 +46,31 @@ class FoodstuffSummaryOut(BaseModel):
 class FoodstuffFields(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(min_length=1, max_length=50)
-    brand: str | None = Field(default=None, max_length=100)
-    details: str | None = Field(default=None, max_length=250)
+    name: str = Field(min_length=NAME_MIN_LENGTH, max_length=NAME_MAX_LENGTH)
+    brand: str | None = Field(default=None, max_length=BRAND_MAX_LENGTH)
+    details: str | None = Field(default=None, max_length=DETAILS_MAX_LENGTH)
     unit: Unit
-    kcal: Decimal | None = Field(default=None, ge=0)
-    carbs: Decimal | None = Field(default=None, ge=0)
-    protein: Decimal | None = Field(default=None, ge=0)
-    fat: Decimal | None = Field(default=None, ge=0)
-    fiber: Decimal | None = Field(default=None, ge=0)
+    kcal: NutrientValue | None = None
+    carbs: NutrientValue | None = None
+    protein: NutrientValue | None = None
+    fat: NutrientValue | None = None
+    fiber: NutrientValue | None = None
 
-    @field_validator("details", mode="before")
+    @field_validator("name", mode="before")
     @classmethod
-    def normalize_details(cls, value: object) -> object:
-        return value.strip() or None if isinstance(value, str) else value
+    def normalize_name(cls, value: object) -> object:
+        value = reject_nul_characters(value)
+        return normalize_foodstuff_name(value) if isinstance(value, str) else value
 
-    @field_validator("brand", mode="before")
+    @field_validator("brand", "details", mode="before")
     @classmethod
-    def empty_brand_is_none(cls, value: object) -> object:
-        return None if value == "" else value
+    def normalize_optional_text(cls, value: object) -> object:
+        value = reject_nul_characters(value)
+        return (
+            normalize_foodstuff_optional_text(value)
+            if isinstance(value, str)
+            else value
+        )
 
 
 class FoodstuffCreate(FoodstuffFields):
@@ -62,14 +79,11 @@ class FoodstuffCreate(FoodstuffFields):
 
 class FoodstuffUpdate(FoodstuffFields):
     imageId: UUID | None = None
-    name: str | None = Field(default=None, min_length=1, max_length=50)
-    brand: str | None = Field(default=None, max_length=100)
+    name: str | None = Field(
+        default=None, min_length=NAME_MIN_LENGTH, max_length=NAME_MAX_LENGTH
+    )
+    brand: str | None = Field(default=None, max_length=BRAND_MAX_LENGTH)
     unit: Unit | None = None
-    kcal: Decimal | None = Field(default=None, ge=0)
-    carbs: Decimal | None = Field(default=None, ge=0)
-    protein: Decimal | None = Field(default=None, ge=0)
-    fat: Decimal | None = Field(default=None, ge=0)
-    fiber: Decimal | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def validate_required_fields(self) -> Self:

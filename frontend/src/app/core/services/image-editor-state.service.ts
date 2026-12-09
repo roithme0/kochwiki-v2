@@ -1,4 +1,8 @@
 import {
+  imageUploadHint,
+  imageUploadPolicy,
+} from '../constants/image-upload-policy';
+import {
   DestroyRef,
   Injectable,
   computed,
@@ -148,12 +152,15 @@ export class ImageEditorState {
     if (!file || this.busy() || this.destroyRef.destroyed || this.closing)
       return;
     if (
-      file.size === 0 ||
-      file.size > 10 * 1024 * 1024 ||
-      (file.type !== 'image/png' &&
-        !(file.type === '' && file.name.toLowerCase().endsWith('.png')))
+      file.size < imageUploadPolicy.minBytes ||
+      file.size > imageUploadPolicy.maxBytes ||
+      (file.type !== imageUploadPolicy.contentType &&
+        !(
+          file.type === '' &&
+          file.name.toLowerCase().endsWith(imageUploadPolicy.extension)
+        ))
     ) {
-      this.imageError.set('Bitte ein PNG mit höchstens 10 MiB auswählen.');
+      this.imageError.set(imageUploadHint);
       this.invalidImageSelection.set(true);
       return;
     }

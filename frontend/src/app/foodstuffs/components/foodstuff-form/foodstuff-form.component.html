@@ -12,6 +12,9 @@
         >
           <mat-label>{{ fieldLabels.name }}</mat-label>
           <input matInput formControlName="name" />
+          @if (form.controls.name.invalid && form.controls.name.touched) {
+            <mat-error>Bitte einen gültigen Namen eingeben.</mat-error>
+          }
         </mat-form-field>
         <mat-form-field
           appearance="outline"
@@ -31,13 +34,20 @@
         <input
           matInput
           formControlName="details"
-          maxlength="250"
           placeholder="Zum Beispiel: geschält, roh"
         />
+        @if (form.controls.details.invalid && form.controls.details.touched) {
+          <mat-error>
+            Bitte höchstens {{ detailsMaxLength() }} Zeichen eingeben.
+          </mat-error>
+        }
       </mat-form-field>
       <mat-form-field appearance="outline" floatLabel="always">
         <mat-label>{{ fieldLabels.brand }}</mat-label>
         <input matInput formControlName="brand" />
+        @if (form.controls.brand.invalid && form.controls.brand.touched) {
+          <mat-error>Bitte eine gültige Marke eingeben.</mat-error>
+        }
       </mat-form-field>
       <app-image-editor
         [state]="image"

@@ -9,7 +9,7 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
-from app.infrastructure.storage.config import StorageSettings
+from app.infrastructure.storage.config import MAX_OBJECT_KEY_UTF8_BYTES, StorageSettings
 
 if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
@@ -193,7 +193,7 @@ class Storage:
     def _validate_key(key: str) -> None:
         if (
             not key
-            or len(key.encode("utf-8")) > 1024
+            or len(key.encode("utf-8")) > MAX_OBJECT_KEY_UTF8_BYTES
             or any(ord(character) < 32 or ord(character) == 127 for character in key)
             or any(part in {"", ".", ".."} for part in key.split("/"))
             or "\\" in key

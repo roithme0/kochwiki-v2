@@ -7,12 +7,15 @@ import {
   inject,
   input,
   output,
+  untracked,
 } from '@angular/core';
+import type { Signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NutritionDisplayComponent } from '../../../core/components/nutrition-display/nutrition-display.component';
+import type { NutritionSummary } from '../../../core/models/nutrition-result';
 import { toNutritionSummary } from '../../../core/models/nutrition-result';
 import { ImageEditorState } from '../../../core/services/image-editor-state.service';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -23,13 +26,51 @@ import type {
   Unit,
 } from '../../../core/api/generated';
 import {
+  getTextLimits,
+  trimApiWhitespace,
+} from '../../../core/api/api-text-validation';
+import {
   foodstuffFieldLabels,
   foodstuffUnitChoices,
 } from '../../constants/foodstuff-labels';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
+import { decimalValidator } from '../../../core/api/decimal-validation';
+import { nutritionRules } from '../../../core/api/foodstuff-write-rules';
+import { textValidator } from '../../../core/api/api-text-validation';
+import {
+  zFoodstuffCreate,
+  zFoodstuffUpdate,
+} from '../../../core/api/generated/zod.gen';
 import { FoodstuffImageService } from '../../services/foodstuff-image.service';
 import { foodstuffImagePlaceholder } from '../../../core/constants/image-assets';
+import { normalizeFoodstuffDetails } from '../../models/foodstuff-details';
+
+const textRules = {
+  create: {
+    name: zFoodstuffCreate.shape.name,
+    brand: zFoodstuffCreate.shape.brand,
+    details: zFoodstuffCreate.shape.details,
+  },
+  update: {
+    name: zFoodstuffUpdate.shape.name,
+    brand: zFoodstuffUpdate.shape.brand,
+    details: zFoodstuffUpdate.shape.details,
+  },
+};
+
+const textConstraints = {
+  create: {
+    name: getTextLimits(textRules.create.name, true),
+    brand: getTextLimits(textRules.create.brand, false),
+    details: getTextLimits(textRules.create.details, false),
+  },
+  update: {
+    name: getTextLimits(textRules.update.name, true),
+    brand: getTextLimits(textRules.update.brand, false),
+    details: getTextLimits(textRules.update.details, false),
+  },
+};
 
 @Component({
   selector: 'app-foodstuff-form',
@@ -66,43 +107,56 @@ export class FoodstuffFormComponent {
   readonly unitChoices = foodstuffUnitChoices;
   readonly fieldLabels = foodstuffFieldLabels;
 
+  private readonly mode = computed(() =>
+    this.foodstuff() ? 'update' : 'create',
+  );
+  readonly detailsMaxLength = computed(
+    () => textConstraints[this.mode()].details.max,
+  );
+
   readonly form = this.fb.group({
-    name: this.fb.nonNullable.control('', Validators.required.bind(Validators)),
-    brand: this.fb.control<string | null>(''),
-    details: this.fb.control<string | null>(null, Validators.maxLength(250)),
-    unit: this.fb.control<Unit | null>(
-      null,
-      Validators.required.bind(Validators),
+    name: this.fb.nonNullable.control('', (control) => {
+      const limits = textConstraints[this.mode()].name;
+      return textValidator(limits.min, limits.max, true)(control);
+    }),
+    brand: this.fb.control<string | null>('', (control) => {
+      const limits = textConstraints[this.mode()].brand;
+      return textValidator(limits.min, limits.max, false)(control);
+    }),
+    details: this.fb.control<string | null>(null, (control) => {
+      const limits = textConstraints[this.mode()].details;
+      return textValidator(limits.min, limits.max, false)(control);
+    }),
+    unit: this.fb.control<Unit | null>(null, (control) =>
+      zFoodstuffCreate.shape.unit.safeParse(control.value).success
+        ? null
+        : { invalidUnit: true },
     ),
-    kcal: this.fb.control<number | null>(null),
-    carbs: this.fb.control<number | null>(null),
-    protein: this.fb.control<number | null>(null),
-    fat: this.fb.control<number | null>(null),
-    fiber: this.fb.control<number | null>(null),
+    kcal: this.fb.control<number | null>(null, (control) =>
+      decimalValidator(nutritionRules.kcal[this.mode()])(control),
+    ),
+    carbs: this.fb.control<number | null>(null, (control) =>
+      decimalValidator(nutritionRules.carbs[this.mode()])(control),
+    ),
+    protein: this.fb.control<number | null>(null, (control) =>
+      decimalValidator(nutritionRules.protein[this.mode()])(control),
+    ),
+    fat: this.fb.control<number | null>(null, (control) =>
+      decimalValidator(nutritionRules.fat[this.mode()])(control),
+    ),
+    fiber: this.fb.control<number | null>(null, (control) =>
+      decimalValidator(nutritionRules.fiber[this.mode()])(control),
+    ),
   });
 
-  private readonly formValue = toSignal(this.form.valueChanges, {
-    initialValue: this.form.getRawValue(),
-  });
-  readonly nutrition = computed(() => toNutritionSummary(this.formValue()));
+  readonly nutrition: Signal<NutritionSummary>;
 
   constructor() {
-    effect(() => {
-      const foodstuff = this.foodstuff();
-      if (foodstuff) this.form.patchValue(foodstuff);
-    });
-    effect(() => {
-      if (this.busy()) this.form.disable({ emitEvent: false });
-      else this.form.enable({ emitEvent: false });
-    });
-    this.image.connect(
-      inject(FoodstuffImageService),
-      computed(() => this.foodstuff()?.imageId ?? null),
-      this.submitting,
-    );
-    this.image.preparingChanged
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((busy) => this.uploadingChanged.emit(busy));
+    this.nutrition = this.createNutritionSummary();
+    this.syncFormWithFoodstuff();
+    this.revalidateFormOnModeChange();
+    this.syncFormWithBusyState();
+    this.connectImageEditor();
   }
 
   async onSubmit(): Promise<void> {
@@ -116,9 +170,9 @@ export class FoodstuffFormComponent {
     if (unit === null) return;
     await this.image.submit((imageIdChange) => {
       this.submitted.emit({
-        name,
-        brand,
-        details: details?.trim() || null,
+        name: trimApiWhitespace(name),
+        brand: normalizeFoodstuffDetails(brand),
+        details: normalizeFoodstuffDetails(details),
         unit,
         kcal,
         carbs,
@@ -128,5 +182,46 @@ export class FoodstuffFormComponent {
         ...(imageIdChange === undefined ? {} : { imageId: imageIdChange }),
       });
     });
+  }
+
+  private createNutritionSummary(): Signal<NutritionSummary> {
+    const formValue = toSignal(this.form.valueChanges, {
+      initialValue: this.form.getRawValue(),
+    });
+    return computed(() => toNutritionSummary(formValue()));
+  }
+
+  private syncFormWithFoodstuff(): void {
+    effect(() => {
+      const foodstuff = this.foodstuff();
+      if (foodstuff) untracked(() => this.form.patchValue(foodstuff));
+    });
+  }
+
+  private revalidateFormOnModeChange(): void {
+    effect(() => {
+      this.mode();
+      Object.values(this.form.controls).forEach((control) =>
+        control.updateValueAndValidity({ emitEvent: false }),
+      );
+    });
+  }
+
+  private syncFormWithBusyState(): void {
+    effect(() => {
+      if (this.busy()) this.form.disable({ emitEvent: false });
+      else this.form.enable({ emitEvent: false });
+    });
+  }
+
+  private connectImageEditor(): void {
+    this.image.connect(
+      inject(FoodstuffImageService),
+      computed(() => this.foodstuff()?.imageId ?? null),
+      this.submitting,
+    );
+    this.image.preparingChanged
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((busy) => this.uploadingChanged.emit(busy));
   }
 }

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "preserves interior spaces",
+    "input": "  peeled  and sliced  ",
+    "required": "peeled  and sliced",
+    "optional": "peeled  and sliced"
+  },
+  {
+    "name": "python boundary whitespace",
+    "input": "\u0085 text \u001c",
+    "required": "text",
+    "optional": "text"
+  },
+  {
+    "name": "blank whitespace",
+    "input": " \t\u0085\u001f",
+    "required": null,
+    "optional": null
+  },
+  {
+    "name": "preserved byte order mark",
+    "input": " \ufefftext\ufeff ",
+    "required": "\ufefftext\ufeff",
+    "optional": "\ufefftext\ufeff"
+  },
+  {
+    "name": "embedded NUL",
+    "input": "a\u0000b",
+    "required": null,
+    "optional": null
+  },
+  {
+    "name": "edge NUL",
+    "input": "\u0000text",
+    "required": null,
+    "optional": null
+  }
+]

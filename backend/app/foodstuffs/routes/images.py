@@ -13,7 +13,7 @@ from app.core.schemas.errors import (
 from app.foodstuffs.services.image_uploads import FoodstuffImageUploads
 from app.identity.dependencies import require_current_user
 from app.identity.models.user import User
-from app.images.config import IMAGE_CONTENT_TYPE
+from app.images.config import IMAGE_CONTENT_TYPE, IMAGE_UPLOAD_POLICY
 from app.images.dependencies import image_storage
 from app.images.models import ImageKind
 from app.images.responses import (
@@ -79,6 +79,7 @@ def image_content(
 @router.post(
     "/foodstuff-image-uploads",
     responses=FORBIDDEN_RESPONSE,
+    openapi_extra={"x-image-upload-policy": IMAGE_UPLOAD_POLICY},
 )
 def begin_upload(
     user: Annotated[User, Depends(require_current_user)],

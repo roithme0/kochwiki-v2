@@ -5,6 +5,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.urls import validate_http_origin
 
+MIN_SEARCH_RESULTS = 1
+MAX_SEARCH_RESULTS = 20
+DEFAULT_SEARCH_RESULTS = 5
+
 STORAGE_DIMENSIONS = 3072
 PROFILE = "semantic-text-v1"
 

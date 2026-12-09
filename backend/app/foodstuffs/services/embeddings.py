@@ -1,3 +1,5 @@
+from typing import Literal
+
 from sqlalchemy import case, literal, select
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
@@ -9,37 +11,36 @@ from app.infrastructure.embeddings.service import EmbeddingService
 
 foodstuff_refresh = RefreshCoordinator[int]("foodstuff_embedding_refresh", "Foodstuff")
 
+EmbeddingField = Literal["name", "brand", "details"]
+EMBEDDING_FIELDS: tuple[tuple[EmbeddingField, str], ...] = (
+    ("name", ""),
+    ("brand", "\nBrand: "),
+    ("details", "\nDetails: "),
+)
+
 
 def mark_foodstuff_refresh(session: Session, foodstuff_id: int) -> None:
     foodstuff_refresh.mark(session, foodstuff_id)
 
 
-def source_text(name: str, brand: str | None, details: str | None = None) -> str:
-    return (
-        name
-        + ("\nBrand: " + brand if brand else "")
-        + ("\nDetails: " + details if details else "")
-    )
+def source_text(foodstuff: Foodstuff) -> str:
+    parts: list[str] = []
+    for field, prefix in EMBEDDING_FIELDS:
+        value = getattr(foodstuff, field)
+        if value:
+            parts.append(prefix + value)
+    return "".join(parts)
 
 
-def current_source_text() -> ColumnElement[str]:
-    return (
-        Foodstuff.name
-        + case(
-            (
-                (Foodstuff.brand.is_not(None)) & (Foodstuff.brand != ""),
-                literal("\nBrand: ") + Foodstuff.brand,
-            ),
+def source_text_sql_expression() -> ColumnElement[str]:
+    text = literal("")
+    for field, prefix in EMBEDDING_FIELDS:
+        column = getattr(Foodstuff, field)
+        text = text + case(
+            (column.is_not(None) & (column != ""), literal(prefix) + column),
             else_=literal(""),
         )
-        + case(
-            (
-                Foodstuff.details.is_not(None),
-                literal("\nDetails: ") + Foodstuff.details,
-            ),
-            else_=literal(""),
-        )
-    )
+    return text
 
 
 class FoodstuffEmbeddingService(EmbeddingService[int, FoodstuffEmbedding]):
@@ -56,11 +57,7 @@ class FoodstuffEmbeddingService(EmbeddingService[int, FoodstuffEmbedding]):
         foodstuff = session.scalar(
             statement, execution_options={"kochwiki_query_name": query_name}
         )
-        return (
-            source_text(foodstuff.name, foodstuff.brand, foodstuff.details)
-            if foodstuff is not None
-            else None
-        )
+        return source_text(foodstuff) if foodstuff is not None else None
 
     def _load_embedding(
         self, session: Session, record_id: int

@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.images.config import IMAGE_CONTENT_TYPE
+from app.images.config import IMAGE_CONTENT_TYPE, ImageContentType
 from app.infrastructure.storage.storage import PresignedTransfer
 
 
@@ -23,7 +23,7 @@ class ImageOut(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: UUID
-    contentType: Literal["image/png"]
+    contentType: ImageContentType
     size: int
     width: int
     height: int

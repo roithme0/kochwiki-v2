@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { TestBed } from '@angular/core/testing';
+import { servingsMin, servingsMax } from '../../../core/api/recipe-write-rules';
 import { page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it } from 'vitest';
 import { foodstuffSummary } from '../../../testing/foodstuff.fixtures';
@@ -31,7 +32,7 @@ function mount(servings = 2) {
     'button[aria-label="Portionen verringern"]',
   )!;
   const plus = host.querySelector<HTMLButtonElement>(
-    'button[aria-label="Portionen erhöhen"]',
+    'button[aria-label="Portionen erh\u00f6hen"]',
   )!;
   const amount = () =>
     host.querySelector('.amount')!.textContent.trim().replace(/\s+/g, ' ');
@@ -160,5 +161,19 @@ describe('accessible serving controls', () => {
         .getByRole('button', { name: 'Portionen erh\u00f6hen', exact: true })
         .element(),
     ).toBe(v.plus);
+  });
+});
+
+describe('generated servings limits', () => {
+  it('scales at both endpoints and disables the outward buttons', async () => {
+    const v = mount(1);
+    await replace(v.field, String(servingsMax));
+    v.detect();
+    expect(v.amount()).toBe(`${(150 * servingsMax).toLocaleString('de-DE')} g`);
+    expect(v.plus.disabled).toBe(true);
+    await replace(v.field, String(servingsMin));
+    v.detect();
+    expect(v.amount()).toBe('150 g');
+    expect(v.minus.disabled).toBe(true);
   });
 });

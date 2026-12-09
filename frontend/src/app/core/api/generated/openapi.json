@@ -54,11 +54,13 @@
           "carbs": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,13}0*$)\\d{0,8}\\.\\d{0,4}0*$)",
                 "type": "string"
               },
               {
@@ -82,11 +84,13 @@
           "fat": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,13}0*$)\\d{0,8}\\.\\d{0,4}0*$)",
                 "type": "string"
               },
               {
@@ -98,11 +102,13 @@
           "fiber": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,13}0*$)\\d{0,8}\\.\\d{0,4}0*$)",
                 "type": "string"
               },
               {
@@ -126,11 +132,13 @@
           "kcal": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,13}0*$)\\d{0,8}\\.\\d{0,4}0*$)",
                 "type": "string"
               },
               {
@@ -148,11 +156,13 @@
           "protein": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,13}0*$)\\d{0,8}\\.\\d{0,4}0*$)",
                 "type": "string"
               },
               {
@@ -606,11 +616,13 @@
           "carbs": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,13}0*$)\\d{0,8}\\.\\d{0,4}0*$)",
                 "type": "string"
               },
               {
@@ -634,11 +646,13 @@
           "fat": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,13}0*$)\\d{0,8}\\.\\d{0,4}0*$)",
                 "type": "string"
               },
               {
@@ -650,11 +664,13 @@
           "fiber": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,13}0*$)\\d{0,8}\\.\\d{0,4}0*$)",
                 "type": "string"
               },
               {
@@ -678,11 +694,13 @@
           "kcal": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,13}0*$)\\d{0,8}\\.\\d{0,4}0*$)",
                 "type": "string"
               },
               {
@@ -707,11 +725,13 @@
           "protein": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,13}0*$)\\d{0,8}\\.\\d{0,4}0*$)",
                 "type": "string"
               },
               {
@@ -867,7 +887,8 @@
         "properties": {
           "amount": {
             "exclusiveMinimum": 0.0,
-            "maximum": 9999.0,
+            "maximum": 99999999.9999,
+            "multipleOf": 0.0001,
             "title": "Amount",
             "type": "number"
           },
@@ -976,7 +997,8 @@
         "properties": {
           "amount": {
             "exclusiveMinimum": 0.0,
-            "maximum": 9999.0,
+            "maximum": 99999999.9999,
+            "multipleOf": 0.0001,
             "title": "Amount",
             "type": "number"
           },
@@ -1499,6 +1521,7 @@
             "items": {
               "$ref": "#/components/schemas/IngredientWrite"
             },
+            "maxItems": 99,
             "title": "Ingredients",
             "type": "array"
           },
@@ -1531,6 +1554,7 @@
             "items": {
               "$ref": "#/components/schemas/StepWrite"
             },
+            "maxItems": 99,
             "title": "Steps",
             "type": "array"
           }
@@ -1844,7 +1868,13 @@
             "APIKeyCookie": []
           }
         ],
-        "summary": "Begin Upload"
+        "summary": "Begin Upload",
+        "x-image-upload-policy": {
+          "contentType": "image/png",
+          "extension": ".png",
+          "maxBytes": 10485760,
+          "minBytes": 1
+        }
       }
     },
     "/foodstuff-image-uploads/{upload_id}/complete": {
@@ -2532,7 +2562,13 @@
             "APIKeyCookie": []
           }
         ],
-        "summary": "Begin Upload"
+        "summary": "Begin Upload",
+        "x-image-upload-policy": {
+          "contentType": "image/png",
+          "extension": ".png",
+          "maxBytes": 10485760,
+          "minBytes": 1
+        }
       }
     },
     "/recipe-image-uploads/{upload_id}/complete": {

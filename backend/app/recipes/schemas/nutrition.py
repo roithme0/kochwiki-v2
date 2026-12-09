@@ -2,21 +2,21 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.core.schemas.common import NonnegativeJsonDecimal
+from app.core.schemas.nutrition import NutrientJsonValue
 
 
 class ExactNutrition(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     status: Literal["exact"]
-    value: NonnegativeJsonDecimal
+    value: NutrientJsonValue
 
 
 class MinimumNutrition(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     status: Literal["minimum"]
-    value: NonnegativeJsonDecimal
+    value: NutrientJsonValue
 
 
 class UnknownNutrition(BaseModel):

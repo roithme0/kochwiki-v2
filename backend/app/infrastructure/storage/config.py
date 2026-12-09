@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Final
 
 from pydantic import (
     Field,
@@ -10,6 +11,8 @@ from pydantic import (
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.urls import validate_http_origin
+
+MAX_OBJECT_KEY_UTF8_BYTES: Final = 1024
 
 
 class StorageSettings(BaseSettings):
