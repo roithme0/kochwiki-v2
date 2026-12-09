@@ -1,14 +1,18 @@
 import type { OnInit } from '@angular/core';
 import type { RecipeVersionOut } from '../../../../core/api/generated';
-import { Component, inject, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 import {
-  FormGroup,
-  FormGroupDirective,
+  type FormControl,
+  type FormGroup,
   ReactiveFormsModule,
 } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+
+export interface RecipeMetaFormControls {
+  name: FormControl<string | null>;
+}
 
 @Component({
   selector: 'app-recipe-meta-form',
@@ -19,18 +23,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 export class RecipeMetaFormComponent implements OnInit {
   recipeVersion = input<RecipeVersionOut>();
 
-  recipeForm!: FormGroup;
-  metaFormGroup!: FormGroup;
-
-  readonly recipeFormDirective = inject(FormGroupDirective);
+  readonly metaFormGroup = input.required<FormGroup<RecipeMetaFormControls>>();
 
   ngOnInit() {
-    this.recipeForm = this.recipeFormDirective.control;
-    this.metaFormGroup = this.recipeForm.get('metaFormGroup') as FormGroup;
-
     const recipeVersion: RecipeVersionOut | undefined = this.recipeVersion();
     if (recipeVersion !== undefined) {
-      this.recipeForm.get('metaFormGroup')?.setValue({
+      this.metaFormGroup().setValue({
         name: recipeVersion.name,
       });
     }

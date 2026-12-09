@@ -2,6 +2,7 @@ import { ImageEditorComponent } from '../../../core/components/image-editor/imag
 import { recipeImagePlaceholder } from '../../../core/constants/image-assets';
 import type { OnInit, AfterViewInit } from '@angular/core';
 import type { RecipeVersionOut } from '../../../core/api/generated';
+import type { ValidatorFn } from '@angular/forms';
 
 import {
   Component,
@@ -21,11 +22,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { startWith } from 'rxjs';
 import {
   FormBuilder,
-  FormControl,
   FormGroup,
   FormsModule,
   ReactiveFormsModule,
-  Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -33,6 +32,21 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import type { RecipeVersionWrite } from '../../../core/api/generated';
+import { textValidator } from '../../../core/api/api-text-validation';
+import {
+  ingredientLimit,
+  ingredientMinIndex,
+  stepLimit,
+  stepMinIndex,
+  validFoodstuffId,
+  validPreptime,
+  validServings,
+} from '../../../core/api/recipe-write-rules';
+import {
+  getTextLimits,
+  trimApiWhitespace,
+} from '../../../core/api/api-text-validation';
+import { zRecipeVersionWrite } from '../../../core/api/generated/zod.gen';
 import { RecipeBackendService } from '../../services/recipe-backend.service';
 import { ImageEditorState } from '../../../core/services/image-editor-state.service';
 import { RecipeImageService } from '../../services/recipe-image.service';
@@ -46,12 +60,27 @@ import {
   type IngredientFormControls,
   type RecipeIngredientsFormControls,
 } from '../forms/recipe-ingredients-form/recipe-ingredients-form.component';
-import { RecipeMetaFormComponent } from '../forms/recipe-meta-form/recipe-meta-form.component';
+import {
+  RecipeMetaFormComponent,
+  type RecipeMetaFormControls,
+} from '../forms/recipe-meta-form/recipe-meta-form.component';
 import {
   RecipePreparationFormComponent,
   type RecipePreparationFormControls,
   type StepFormControls,
 } from '../forms/recipe-preparation-form/recipe-preparation-form.component';
+
+const recipeNameLimits = getTextLimits(zRecipeVersionWrite.shape.name, true);
+
+function ingredientsValidator(limit: number): ValidatorFn {
+  return (control) => {
+    const rows = control.getRawValue() as { foodstuffId: number | null }[];
+    return rows.length > limit ||
+      new Set(rows.map((row) => row.foodstuffId)).size !== rows.length
+      ? { invalidIngredients: true }
+      : null;
+  };
+}
 
 type RecipeEditorState =
   | { status: 'loading' }
@@ -59,12 +88,12 @@ type RecipeEditorState =
   | { status: 'error'; source: 'recipeVersion' };
 
 interface RecipeFormControls {
-  metaFormGroup: FormGroup<{
-    name: FormControl<string | null>;
-  }>;
+  metaFormGroup: FormGroup<RecipeMetaFormControls>;
   ingredientsFormGroup: FormGroup<RecipeIngredientsFormControls>;
   preparationFormGroup: FormGroup<RecipePreparationFormControls>;
 }
+
+type RecipeFormValue = ReturnType<FormGroup<RecipeFormControls>['getRawValue']>;
 
 export type RecipeEditorMode = 'create' | 'active' | 'draft';
 
@@ -137,15 +166,29 @@ export class RecipeEditorComponent implements OnInit, AfterViewInit {
 
   readonly recipeForm = this.fb.group<RecipeFormControls>({
     metaFormGroup: this.fb.group({
-      name: this.fb.control('', Validators.required.bind(Validators)),
+      name: this.fb.control(
+        '',
+        textValidator(recipeNameLimits.min, recipeNameLimits.max, true),
+      ),
     }),
     ingredientsFormGroup: this.fb.group<RecipeIngredientsFormControls>({
-      servings: this.fb.nonNullable.control(2),
-      ingredients: this.fb.array<FormGroup<IngredientFormControls>>([]),
+      servings: this.fb.nonNullable.control(2, (control) =>
+        validServings(control.value) ? null : { invalidNumber: true },
+      ),
+      ingredients: this.fb.array<FormGroup<IngredientFormControls>>(
+        [],
+        ingredientsValidator(ingredientLimit),
+      ),
     }),
     preparationFormGroup: this.fb.group({
-      preptime: this.fb.control<number | null>(null),
-      steps: this.fb.array<FormGroup<StepFormControls>>([]),
+      preptime: this.fb.control<number | null>(null, (control) =>
+        validPreptime(control.value) ? null : { invalidNumber: true },
+      ),
+      steps: this.fb.array<FormGroup<StepFormControls>>([], (control) =>
+        (control.getRawValue() as unknown[]).length > stepLimit
+          ? { tooManySteps: true }
+          : null,
+      ),
     }),
   });
 
@@ -271,48 +314,44 @@ export class RecipeEditorComponent implements OnInit, AfterViewInit {
       return;
     }
     if (this.recipeForm.invalid) {
-      this.recipeForm.markAllAsTouched();
-      const firstInvalidSection = this.sectionNavItems.find(
-        (item, index) =>
-          [
-            this.recipeForm.controls.metaFormGroup,
-            this.recipeForm.controls.ingredientsFormGroup,
-            this.recipeForm.controls.preparationFormGroup,
-          ][index].invalid,
-      );
-      if (firstInvalidSection) {
-        const section = this.editorSections?.find(
-          (item) => item.nativeElement.id === firstInvalidSection.id,
-        )?.nativeElement;
-        if (section) {
-          const invalidField = section.querySelector<HTMLElement>(
-            'input.ng-invalid, textarea.ng-invalid, mat-select.ng-invalid',
-          );
-          this.scrollToEditorTarget(
-            invalidField?.closest<HTMLElement>('mat-form-field') ?? section,
-            firstInvalidSection.id,
-          );
-        }
-      }
+      this.showFirstInvalidSection();
       return;
     }
+    await this.submitValidForm(action);
+  }
+
+  private showFirstInvalidSection(): void {
+    this.recipeForm.markAllAsTouched();
+    const firstInvalidSection = this.sectionNavItems.find(
+      (item, index) =>
+        [
+          this.recipeForm.controls.metaFormGroup,
+          this.recipeForm.controls.ingredientsFormGroup,
+          this.recipeForm.controls.preparationFormGroup,
+        ][index].invalid,
+    );
+    if (firstInvalidSection) {
+      const section = this.editorSections?.find(
+        (item) => item.nativeElement.id === firstInvalidSection.id,
+      )?.nativeElement;
+      if (section) {
+        const invalidField = section.querySelector<HTMLElement>(
+          'input.ng-invalid, textarea.ng-invalid, mat-select.ng-invalid',
+        );
+        this.scrollToEditorTarget(
+          invalidField?.closest<HTMLElement>('mat-form-field') ?? section,
+          firstInvalidSection.id,
+        );
+      }
+    }
+  }
+
+  private async submitValidForm(action: 'publish' | 'draft'): Promise<void> {
     const value = this.recipeForm.getRawValue();
     const { metaFormGroup, ingredientsFormGroup, preparationFormGroup } = value;
 
-    if (
-      metaFormGroup.name === null ||
-      ingredientsFormGroup.ingredients.some(
-        (ingredient) =>
-          ingredient.index === null ||
-          ingredient.amount === null ||
-          ingredient.foodstuffId === null,
-      ) ||
-      preparationFormGroup.steps.some((step) => step.description === null)
-    ) {
-      return;
-    }
-
-    const name = metaFormGroup.name;
+    if (!this.isSubmittable(value) || metaFormGroup.name === null) return;
+    const name = trimApiWhitespace(metaFormGroup.name);
     const servings = ingredientsFormGroup.servings;
     await this.image.submit((imageIdChange) => {
       if (this.destroyRef.destroyed) return;
@@ -325,19 +364,50 @@ export class RecipeEditorComponent implements OnInit, AfterViewInit {
             : { imageId }),
           name,
           servings,
-          ingredients: ingredientsFormGroup.ingredients.map((ingredient) => ({
-            index: ingredient.index!,
-            amount: ingredient.amount!,
-            foodstuffId: ingredient.foodstuffId!,
-          })),
+          ingredients: ingredientsFormGroup.ingredients.map(
+            (ingredient, index) => ({
+              index: index + ingredientMinIndex,
+              amount: ingredient.amount!,
+              foodstuffId: ingredient.foodstuffId!,
+            }),
+          ),
           preptime: preparationFormGroup.preptime,
           steps: preparationFormGroup.steps.map((step, index) => ({
-            index: index + 1,
-            description: step.description!,
+            index: index + stepMinIndex,
+            description: trimApiWhitespace(step.description!),
           })),
         },
       });
     });
+  }
+
+  private isSubmittable(value: RecipeFormValue): boolean {
+    const { metaFormGroup, ingredientsFormGroup, preparationFormGroup } = value;
+
+    if (
+      metaFormGroup.name === null ||
+      ingredientsFormGroup.ingredients.some(
+        (ingredient) =>
+          ingredient.index === null ||
+          ingredient.amount === null ||
+          ingredient.foodstuffId === null,
+      ) ||
+      preparationFormGroup.steps.some((step) => step.description === null)
+    ) {
+      return false;
+    }
+
+    const ids = ingredientsFormGroup.ingredients.map(
+      (item) => item.foodstuffId,
+    );
+    if (
+      ingredientsFormGroup.ingredients.length > ingredientLimit ||
+      preparationFormGroup.steps.length > stepLimit ||
+      new Set(ids).size !== ids.length ||
+      ids.some((id) => !validFoodstuffId(id))
+    )
+      return false;
+    return true;
   }
 
   errorMessage(): string {

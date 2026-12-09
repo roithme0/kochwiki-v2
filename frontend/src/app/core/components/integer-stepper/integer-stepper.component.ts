@@ -77,6 +77,10 @@ export class IntegerStepperComponent implements AfterViewInit, OnChanges {
     }
   }
 
+  onBlur(): void {
+    this.restoreDisplayedValue();
+  }
+
   restoreDisplayedValue(): void {
     this.field().nativeElement.value = String(this.value() ?? '');
   }

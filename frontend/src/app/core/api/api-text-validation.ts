@@ -12,27 +12,35 @@ export function trimApiWhitespace(value: string): string {
   return value.replace(apiBoundaryWhitespace, '');
 }
 
-export function getStringMaxLength(field: ZodMiniType): number | undefined {
+export function getTextLimits(
+  field: ZodMiniType,
+  required: boolean,
+): { min: number; max: number } {
   const schema = toJSONSchema(field);
   const stringSchema =
     schema.type === 'string'
       ? schema
       : schema.anyOf?.find((option) => option.type === 'string');
-  return stringSchema?.maxLength;
+  if (
+    stringSchema?.maxLength === undefined ||
+    (required && stringSchema.minLength === undefined)
+  )
+    throw new Error('Missing write text constraints');
+  return { min: stringSchema.minLength ?? 0, max: stringSchema.maxLength };
 }
 
-export function maxCodePointLengthValidator(
-  getMaxLength: () => number | undefined,
-  normalize: (value: string) => string | null = (value) => value,
+export function textValidator(
+  min: number,
+  max: number,
+  required: boolean,
 ): ValidatorFn {
   return (control) => {
     const value: unknown = control.value;
-    const maxLength = getMaxLength();
-    if (typeof value !== 'string' || maxLength === undefined) return null;
-
-    const normalized = normalize(value);
-    return normalized !== null && Array.from(normalized).length > maxLength
-      ? { maxlength: true }
-      : null;
+    if (value === null || value === '')
+      return required ? { required: true } : null;
+    if (typeof value !== 'string' || value.includes('\0'))
+      return { invalidText: true };
+    const length = Array.from(trimApiWhitespace(value)).length;
+    return length < min || length > max ? { invalidText: true } : null;
   };
 }

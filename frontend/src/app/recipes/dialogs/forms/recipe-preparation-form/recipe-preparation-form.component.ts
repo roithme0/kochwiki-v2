@@ -1,5 +1,12 @@
+import { textValidator } from '../../../../core/api/api-text-validation';
+import {
+  preptimeMin,
+  preptimeMax,
+  stepLimit,
+  stepDescriptionLimits,
+} from '../../../../core/api/recipe-write-rules';
 import type { OnInit } from '@angular/core';
-import type { StepOut, RecipeVersionOut } from '../../../../core/api/generated';
+import type { RecipeVersionOut } from '../../../../core/api/generated';
 import { Component, NgZone, ViewChild, inject, input } from '@angular/core';
 
 import {
@@ -7,7 +14,6 @@ import {
   FormBuilder,
   FormControl,
   FormGroup,
-  Validators,
   ReactiveFormsModule,
 } from '@angular/forms';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
@@ -43,6 +49,10 @@ export interface RecipePreparationFormControls {
   styleUrl: './recipe-preparation-form.component.scss',
 })
 export class RecipePreparationFormComponent implements OnInit {
+  readonly preptimeMin = preptimeMin;
+  readonly preptimeMax = preptimeMax;
+  readonly stepLimit = stepLimit;
+
   readonly recipeVersion = input<RecipeVersionOut>();
   readonly preparationFormGroup =
     input.required<FormGroup<RecipePreparationFormControls>>();
@@ -65,7 +75,7 @@ export class RecipePreparationFormComponent implements OnInit {
     );
     [...recipeVersion.steps]
       .sort((a, b) => a.index - b.index)
-      .forEach((step) => this.addStep(step));
+      .forEach((step) => this.insertStep(step.description));
   }
 
   get steps(): FormArray<FormGroup<StepFormControls>> {
@@ -78,14 +88,21 @@ export class RecipePreparationFormComponent implements OnInit {
     control.setValue(value);
   }
 
-  addStep(step?: StepOut): void {
-    if (this.steps.length >= 99) return;
+  addStep(): void {
+    if (this.steps.length >= stepLimit) return;
+    this.insertStep('');
+  }
 
+  private insertStep(description: string): void {
     this.steps.push(
       this.fb.group({
         description: [
-          step?.description ?? '',
-          Validators.required.bind(Validators),
+          description,
+          textValidator(
+            stepDescriptionLimits.min,
+            stepDescriptionLimits.max,
+            true,
+          ),
         ],
       }),
     );

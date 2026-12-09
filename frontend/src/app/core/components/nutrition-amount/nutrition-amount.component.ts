@@ -1,3 +1,4 @@
+import { NativeNumberValidationDirective } from '../../api/native-number-validation.directive';
 import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
 import { type FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,7 +10,12 @@ import {
 
 @Component({
   selector: 'app-nutrition-amount',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule],
+  imports: [
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    NativeNumberValidationDirective,
+  ],
   templateUrl: './nutrition-amount.component.html',
   styleUrl: './nutrition-amount.component.scss',
 })

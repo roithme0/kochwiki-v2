@@ -37,3 +37,16 @@ def test_valid_image_upload_is_accepted() -> None:
     assert (result.width, result.height, result.size) == (1, 1, len(image.getvalue()))
     session.add.assert_called_once()
     storage.write.assert_called_once()
+
+
+def test_non_png_upload_is_rejected_before_persistence() -> None:
+    storage = Mock(spec=Storage)
+    storage.read.return_value = b"not a PNG"
+    session = Mock(spec=Session)
+    transfers = ImageTransfers(storage, kind=ImageKind.FOODSTUFF)
+
+    with pytest.raises(InvalidImage):
+        transfers.complete(session, uuid4())
+
+    session.add.assert_not_called()
+    storage.write.assert_not_called()

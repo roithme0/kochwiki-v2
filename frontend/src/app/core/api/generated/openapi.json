@@ -54,7 +54,9 @@
           "carbs": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
@@ -82,7 +84,9 @@
           "fat": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
@@ -98,7 +102,9 @@
           "fiber": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
@@ -126,7 +132,9 @@
           "kcal": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
@@ -148,7 +156,9 @@
           "protein": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
@@ -606,7 +616,9 @@
           "carbs": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
@@ -634,7 +646,9 @@
           "fat": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
@@ -650,7 +664,9 @@
           "fiber": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
@@ -678,7 +694,9 @@
           "kcal": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
@@ -707,7 +725,9 @@
           "protein": {
             "anyOf": [
               {
+                "maximum": 99999999.9999,
                 "minimum": 0.0,
+                "multipleOf": 0.0001,
                 "type": "number"
               },
               {
@@ -1501,6 +1521,7 @@
             "items": {
               "$ref": "#/components/schemas/IngredientWrite"
             },
+            "maxItems": 99,
             "title": "Ingredients",
             "type": "array"
           },
@@ -1533,6 +1554,7 @@
             "items": {
               "$ref": "#/components/schemas/StepWrite"
             },
+            "maxItems": 99,
             "title": "Steps",
             "type": "array"
           }
@@ -1846,7 +1868,13 @@
             "APIKeyCookie": []
           }
         ],
-        "summary": "Begin Upload"
+        "summary": "Begin Upload",
+        "x-image-upload-policy": {
+          "contentType": "image/png",
+          "extension": ".png",
+          "maxBytes": 10485760,
+          "minBytes": 1
+        }
       }
     },
     "/foodstuff-image-uploads/{upload_id}/complete": {
@@ -2534,7 +2562,13 @@
             "APIKeyCookie": []
           }
         ],
-        "summary": "Begin Upload"
+        "summary": "Begin Upload",
+        "x-image-upload-policy": {
+          "contentType": "image/png",
+          "extension": ".png",
+          "maxBytes": 10485760,
+          "minBytes": 1
+        }
       }
     },
     "/recipe-image-uploads/{upload_id}/complete": {

@@ -33,12 +33,19 @@
       type="button"
       color="accent"
       class="add-ingredient-button"
+      [disabled]="ingredients.length >= ingredientLimit"
       (click)="openFoodstuffSelectionDialog()"
     >
       <mat-icon aria-hidden="true" fontIcon="add" />
       Zutat hinzufügen
     </button>
   </div>
+
+  @if (ingredients.hasError('invalidIngredients') && ingredients.touched) {
+    <p role="alert">
+      Bitte doppelte Zutaten entfernen und die maximale Anzahl einhalten.
+    </p>
+  }
 
   <div class="nutrition-section">
     @if (nutritionState(); as state) {

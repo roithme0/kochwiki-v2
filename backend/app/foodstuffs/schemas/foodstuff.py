@@ -56,19 +56,16 @@ class FoodstuffFields(BaseModel):
     fat: NutrientValue | None = None
     fiber: NutrientValue | None = None
 
-    @field_validator("name", "brand", "details", mode="before")
-    @classmethod
-    def reject_nul(cls, value: object) -> object:
-        return reject_nul_characters(value)
-
     @field_validator("name", mode="before")
     @classmethod
     def normalize_name(cls, value: object) -> object:
+        value = reject_nul_characters(value)
         return normalize_foodstuff_name(value) if isinstance(value, str) else value
 
     @field_validator("brand", "details", mode="before")
     @classmethod
     def normalize_optional_text(cls, value: object) -> object:
+        value = reject_nul_characters(value)
         return (
             normalize_foodstuff_optional_text(value)
             if isinstance(value, str)

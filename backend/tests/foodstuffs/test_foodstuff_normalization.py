@@ -14,21 +14,25 @@ from app.recipes.schemas.proposal import TemporaryProposalFoodstuff
 class DetailsNormalizationCase(TypedDict):
     name: str
     input: str
-    expected: str | None
+    optional: str | None
 
 
 DETAILS_NORMALIZATION_CASES: list[DetailsNormalizationCase] = json.loads(
     (
         Path(__file__).resolve().parents[3]
-        / "test-fixtures/foodstuff-details-normalization.json"
-    ).read_text(encoding="utf-8")
+        / "test-fixtures/form-text-normalization.json"
+    ).read_text(encoding="utf-8-sig")
 )
 
 
 @pytest.mark.parametrize("schema", [FoodstuffCreate, FoodstuffUpdate])
 @pytest.mark.parametrize(
     "case",
-    [pytest.param(case, id=case["name"]) for case in DETAILS_NORMALIZATION_CASES],
+    [
+        pytest.param(case, id=case["name"])
+        for case in DETAILS_NORMALIZATION_CASES
+        if "\0" not in case["input"]
+    ],
 )
 def test_foodstuff_input_matches_shared_details_normalization(
     schema: type[FoodstuffCreate] | type[FoodstuffUpdate],
@@ -37,7 +41,7 @@ def test_foodstuff_input_matches_shared_details_normalization(
     result = schema.model_validate(
         {"name": "Oats", "unit": "G", "details": case["input"]}
     )
-    assert result.details == case["expected"]
+    assert result.details == case["optional"]
 
 
 @pytest.mark.parametrize("schema", [FoodstuffCreate, FoodstuffUpdate])

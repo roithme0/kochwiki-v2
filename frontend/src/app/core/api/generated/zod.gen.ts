@@ -139,11 +139,11 @@ export const zStepWrite = z.strictObject({
  */
 export const zRecipeVersionWrite = z.strictObject({
     imageId: z.nullish(z.uuid()),
-    ingredients: z.optional(z.array(zIngredientWrite)),
+    ingredients: z.optional(z.array(zIngredientWrite).check(z.maxLength(99))),
     name: z.string().check(z.minLength(1), z.maxLength(200)),
     preptime: z.nullish(z.int().check(z.gte(1), z.lte(999))),
     servings: z.int().check(z.gte(1), z.lte(99)),
-    steps: z.optional(z.array(zStepWrite))
+    steps: z.optional(z.array(zStepWrite).check(z.maxLength(99)))
 });
 
 /**
@@ -161,26 +161,26 @@ export const zUnit = z.enum([
 export const zFoodstuffCreate = z.strictObject({
     brand: z.nullish(z.string().check(z.maxLength(100))),
     carbs: z.nullish(z.union([
-        z.number().check(z.gte(0)),
+        z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     details: z.nullish(z.string().check(z.maxLength(250))),
     fat: z.nullish(z.union([
-        z.number().check(z.gte(0)),
+        z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     fiber: z.nullish(z.union([
-        z.number().check(z.gte(0)),
+        z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     imageId: z.nullish(z.uuid()),
     kcal: z.nullish(z.union([
-        z.number().check(z.gte(0)),
+        z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     name: z.string().check(z.minLength(1), z.maxLength(50)),
     protein: z.nullish(z.union([
-        z.number().check(z.gte(0)),
+        z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     unit: zUnit
@@ -249,26 +249,26 @@ export const zFoodstuffSummaryOut = z.strictObject({
 export const zFoodstuffUpdate = z.strictObject({
     brand: z.nullish(z.string().check(z.maxLength(100))),
     carbs: z.nullish(z.union([
-        z.number().check(z.gte(0)),
+        z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     details: z.nullish(z.string().check(z.maxLength(250))),
     fat: z.nullish(z.union([
-        z.number().check(z.gte(0)),
+        z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     fiber: z.nullish(z.union([
-        z.number().check(z.gte(0)),
+        z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     imageId: z.nullish(z.uuid()),
     kcal: z.nullish(z.union([
-        z.number().check(z.gte(0)),
+        z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     name: z.nullish(z.string().check(z.minLength(1), z.maxLength(50))),
     protein: z.nullish(z.union([
-        z.number().check(z.gte(0)),
+        z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
     unit: z.nullish(zUnit)

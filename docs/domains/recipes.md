@@ -31,9 +31,9 @@ Recipe names and step descriptions are trimmed when submitted and must contain n
 
 ## Serving display
 
-In the recipe editor, the servings control in **Zutaten** sets the saved number of portions. New recipes start at 2, and existing recipes start at their saved count. The control accepts whole numbers from 1 through 99 and restores the last valid value when an invalid entry loses focus. Changing the count updates the editor's nutrition preview per serving while keeping the entered ingredient amounts.
+In the recipe editor, the servings control in **Zutaten** sets the saved number of portions. New recipes start at 2, and existing recipes start at their saved count. The control accepts whole numbers from 1 through 99. Invalid entries stay in the field when it loses focus and block saving until resolved. A valid count updates the editor's nutrition preview per serving while keeping the entered ingredient amounts.
 
-Readers can adjust the displayed servings from 1 through 99 on saved recipes and conversation previews. Ingredient amounts scale from the authored quantities and serving count, using German number formatting with at most one decimal place. Positive amounts that round to zero appear as `< 0,1` with their unit.
+Readers can adjust the displayed servings from 1 through 99 on saved recipes and conversation previews. The display control restores the last valid value when an invalid entry loses focus. Ingredient amounts scale from the authored quantities and serving count, using German number formatting with at most one decimal place. Positive amounts that round to zero appear as `< 0,1` with their unit.
 
 Each card starts at the authored count and keeps its selection local. Reopening the card, replacing the saved recipe data, switching to a different conversation artifact, or changing the authored serving count resets the selection and clears any uncommitted input. When a conversation preview receives an updated snapshot of the same artifact with the same authored serving count, the card preserves the selection and any uncommitted input and scales the latest authored ingredients.
 
@@ -41,7 +41,7 @@ Serving adjustments only affect the display and require no server request. Recip
 
 ## Preparation time
 
-The **Zubereitungszeit** control in the recipe editor starts empty for new recipes and shows the saved duration when editing. Authors can enter whole minutes from 1 through 999 or clear the field to remove the duration. Invalid entries restore the last accepted value when the field loses focus.
+The **Zubereitungszeit** control in the recipe editor starts empty for new recipes and shows the saved duration when editing. Authors can enter whole minutes from 1 through 999 or clear the field to remove the duration. Invalid entries stay in the field when it loses focus and block saving until resolved.
 
 The plus and minus buttons move to the next multiple of ten in their direction and stop at the nearest bound. From an empty field, plus sets the duration to 10 minutes.
 

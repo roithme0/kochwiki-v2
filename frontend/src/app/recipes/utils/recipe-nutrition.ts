@@ -1,5 +1,10 @@
 import type { FoodstuffSummaryOut } from '../../core/api/generated';
-import { zIngredientWrite } from '../../core/api/generated/zod.gen';
+import { validDecimal } from '../../core/api/decimal-validation';
+import {
+  amountRule,
+  validFoodstuffId,
+  validServings,
+} from '../../core/api/recipe-write-rules';
 import type {
   NutritionResult,
   NutritionSummary,
@@ -20,7 +25,7 @@ export function calculateDraftNutrition(
   servings: number | null,
   foodstuffs: FoodstuffSummaryOut[],
 ): DraftNutritionState {
-  if (!isValidServings(servings)) return { status: 'invalid' };
+  if (!validServings(servings)) return { status: 'invalid' };
   const selectedIngredients = ingredients.filter(hasFoodstuffId);
 
   const calculate = (field: NutritionField): NutritionResult => {
@@ -67,24 +72,12 @@ function hasFoodstuffId(
   return ingredient.foodstuffId !== null;
 }
 
-function isValidServings(servings: number | null): servings is number {
-  return (
-    servings !== null &&
-    Number.isInteger(servings) &&
-    servings >= 1 &&
-    servings <= 99
-  );
-}
-
 function isValidIngredient(
   ingredient: DraftIngredientNutrition,
 ): ingredient is { foodstuffId: number; amount: number } {
   return (
-    ingredient.foodstuffId !== null &&
-    Number.isInteger(ingredient.foodstuffId) &&
-    ingredient.foodstuffId > 0 &&
-    ingredient.amount !== null &&
-    zIngredientWrite.shape.amount.safeParse(ingredient.amount).success
+    validFoodstuffId(ingredient.foodstuffId) &&
+    validDecimal(ingredient.amount, amountRule)
   );
 }
 

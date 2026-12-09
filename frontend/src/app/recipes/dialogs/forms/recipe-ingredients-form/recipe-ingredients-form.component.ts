@@ -1,3 +1,10 @@
+import { decimalValidator } from '../../../../core/api/decimal-validation';
+import {
+  amountRule,
+  ingredientLimit,
+  ingredientMinIndex,
+  validFoodstuffId,
+} from '../../../../core/api/recipe-write-rules';
 import type { OnInit } from '@angular/core';
 import type {
   IngredientOut,
@@ -71,6 +78,8 @@ export class RecipeIngredientsFormComponent implements OnInit {
   readonly ingredientsFormGroup =
     input.required<FormGroup<RecipeIngredientsFormControls>>();
 
+  readonly ingredientLimit = ingredientLimit;
+
   readonly selectedFoodstuffs = signal<FoodstuffSummaryOut[]>([]);
   readonly ingredientDrafts = signal<DraftIngredientNutrition[]>([]);
   private readonly servings = signal<number | null>(null);
@@ -101,18 +110,28 @@ export class RecipeIngredientsFormComponent implements OnInit {
     foodstuff: FoodstuffSummaryOut,
     amount: number | null = null,
   ): void {
+    if (this.ingredients.length >= ingredientLimit) return;
+    this.insertIngredient(foodstuff, amount);
+  }
+
+  private insertIngredient(
+    foodstuff: FoodstuffSummaryOut,
+    amount: number | null,
+  ): void {
     this.selectedFoodstuffs.update((foodstuffs) => [
       ...foodstuffs.filter((item) => item.id !== foodstuff.id),
       foodstuff,
     ]);
     this.ingredients.push(
-      this.fb.group({
-        index: [
-          this.ingredients.length + 1,
+      this.fb.group<IngredientFormControls>({
+        index: this.fb.control(
+          this.ingredients.length + ingredientMinIndex,
           Validators.required.bind(Validators),
-        ],
-        foodstuffId: [foodstuff.id, Validators.required.bind(Validators)],
-        amount: [amount, Validators.required.bind(Validators)],
+        ),
+        foodstuffId: this.fb.control(foodstuff.id, (control) =>
+          validFoodstuffId(control.value) ? null : { invalidNumber: true },
+        ),
+        amount: this.fb.control(amount, decimalValidator(amountRule, true)),
       }),
     );
     this.updateNutritionDraft();
@@ -135,6 +154,7 @@ export class RecipeIngredientsFormComponent implements OnInit {
   }
 
   openFoodstuffSelectionDialog(): void {
+    if (this.ingredients.length >= ingredientLimit) return;
     const dialogRef = this.dialog.open<
       FoodstuffSelectionDialogComponent,
       FoodstuffSelectionDialogData,
@@ -163,6 +183,7 @@ export class RecipeIngredientsFormComponent implements OnInit {
         );
         for (const foodstuff of foodstuffs) {
           if (existingIds.has(foodstuff.id)) continue;
+          if (this.ingredients.length >= ingredientLimit) break;
           this.addIngredient(foodstuff);
           existingIds.add(foodstuff.id);
         }
@@ -177,7 +198,7 @@ export class RecipeIngredientsFormComponent implements OnInit {
       recipeVersion.servings,
     );
     recipeVersion.ingredients.forEach((ingredient: IngredientOut) =>
-      this.addIngredient(ingredient.foodstuff, ingredient.amount),
+      this.insertIngredient(ingredient.foodstuff, ingredient.amount),
     );
   }
 
@@ -195,7 +216,9 @@ export class RecipeIngredientsFormComponent implements OnInit {
 
   private reindexIngredients(): void {
     this.ingredients.controls.forEach((ingredient, index) => {
-      ingredient.get('index')?.setValue(index + 1, { emitEvent: false });
+      ingredient
+        .get('index')
+        ?.setValue(index + ingredientMinIndex, { emitEvent: false });
     });
   }
 }

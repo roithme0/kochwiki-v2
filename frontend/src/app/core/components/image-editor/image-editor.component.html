@@ -42,8 +42,9 @@
   <input
     #imageInput
     type="file"
-    accept="image/png,.png"
     hidden
+    [accept]="imageAccept"
+    [attr.title]="imageHint"
     [disabled]="state().busy()"
     (change)="state().selectImage(imageInput)"
   />

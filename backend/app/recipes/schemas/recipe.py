@@ -161,8 +161,12 @@ class RecipeVersionWrite(RecipeVersionFields):
         default=None,
         description="Omit to keep or inherit the source image; null removes it; an ID selects a validated image.",
     )
-    ingredients: list[IngredientWrite] = Field(default_factory=list)
-    steps: list[StepWrite] = Field(default_factory=list)
+    ingredients: list[IngredientWrite] = Field(
+        default_factory=list, max_length=MAX_INGREDIENT_INDEX - MIN_INGREDIENT_INDEX + 1
+    )
+    steps: list[StepWrite] = Field(
+        default_factory=list, max_length=MAX_STEP_INDEX - MIN_STEP_INDEX + 1
+    )
 
     @field_validator("ingredients")
     @classmethod
