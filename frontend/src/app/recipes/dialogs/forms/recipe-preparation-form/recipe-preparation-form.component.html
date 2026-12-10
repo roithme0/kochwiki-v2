@@ -43,15 +43,14 @@
         <div class="description-wrapper">
           <mat-form-field
             appearance="outline"
-            floatLabel="always"
-            class="description-field"
+            class="description-field inset-form-field"
           >
-            <mat-label>Beschreibung</mat-label>
             <textarea
               #autosize="cdkTextareaAutosize"
               matInput
               formControlName="description"
               cdkTextareaAutosize
+              [attr.aria-label]="'Beschreibung für Schritt ' + ($index + 1)"
             >
             </textarea>
             @if (
