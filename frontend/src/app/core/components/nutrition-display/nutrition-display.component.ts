@@ -9,7 +9,6 @@ import { NutritionSummary } from '../../models/nutrition-result';
 import { buildNutritionLegend, macroKeys } from '../../utils/nutrition-legend';
 import { ChartLegendElementComponent } from '../chart-legend-element/chart-legend-element.component';
 import { MacroChartComponent } from '../macro-chart/macro-chart.component';
-import { NutritionValueComponent } from '../nutrition-value/nutrition-value.component';
 
 interface NutrientControls {
   readonly kcal: FormControl<number | null>;
@@ -24,7 +23,6 @@ interface NutrientControls {
   imports: [
     MacroChartComponent,
     ChartLegendElementComponent,
-    NutritionValueComponent,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,

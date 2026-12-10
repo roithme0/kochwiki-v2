@@ -171,7 +171,7 @@ test.describe('Foodstuffs', () => {
     await expect(presentation).toContainText('123');
     await expect(
       presentation
-        .locator('app-nutrition-value')
+        .locator('app-chart-legend-element')
         .filter({ hasText: 'Ballaststoffe' })
         .locator('.value-absolute'),
     ).toHaveText('8.5 g');

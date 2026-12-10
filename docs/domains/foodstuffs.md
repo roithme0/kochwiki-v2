@@ -19,6 +19,7 @@ Foodstuffs are user-owned catalogue entries used by [recipes](recipes.md) as ing
 - A name and brand combination is unique within each owner's catalogue. A blank brand is treated as unknown for this check.
 - Details describe the catalogue item for selection and nutrition research. Put recipe-specific preparation actions in recipe instructions.
 - Unknown nutrition is stored as `null`. Zero means a known zero value.
+- The nutrition chart uses the foodstuff's nutrition basis to estimate [energy shares](recipes.md#energy-shares).
 - Lists, selection, and personal AI search are scoped to the user's catalogue. Only the owner can modify, delete, or use an entry in a recipe they author.
 - Signed-in users can read another user's foodstuff by its detail URL or through a recipe that uses it. These entries are read-only.
 - Recipe versions reference the owner's live catalogue entries. See [nutrition per serving](recipes.md#nutrition-per-serving) for how versions use current values.
