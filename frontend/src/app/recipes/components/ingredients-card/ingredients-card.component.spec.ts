@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { foodstuffSummary } from '../../../testing/foodstuff.fixtures';
 import type { RecipePresentation } from '../../models/recipe-presentation';
 import { IngredientsCardComponent } from './ingredients-card.component';
@@ -162,6 +162,93 @@ describe('ingredients card servings', () => {
         name.textContent.trim(),
       ),
     ).toEqual(['Ingredient 0', 'Ingredient 1']);
+  });
+
+  it('sorts category groups and keeps amounts and activation attached to original indices', () => {
+    const source = recipe(1, [1, 2, 3, 4, 5]);
+    const foodstuffs = [
+      foodstuffSummary({ name: 'Zucchini', category: 'VEGETABLES' }),
+      foodstuffSummary({ name: 'Banana', category: 'FRUIT' }),
+      foodstuffSummary({ name: 'apple', category: 'FRUIT' }),
+      foodstuffSummary({ name: 'Apple', category: 'FRUIT' }),
+      foodstuffSummary({ name: 'Anchovy', category: null }),
+    ];
+    const expectedNames = ['apple', 'Apple', 'Banana', 'Zucchini', 'Anchovy'];
+    const expectedScaledAmounts = ['6 g', '8 g', '4 g', '2 g', '10 g'];
+    const expectedSourceIndices = [4, 3, 2, 1, 0];
+    const data = {
+      ...source,
+      ingredients: source.ingredients
+        .map((item, index) => ({ ...item, foodstuff: foodstuffs[index] }))
+        .reverse(),
+    };
+    const v = mount(data);
+    v.fixture.componentRef.setInput('interactive', true);
+    const activated = vi.fn();
+    v.fixture.componentInstance.activated.subscribe(activated);
+    v.fixture.detectChanges();
+    const names = () =>
+      Array.from(v.host.querySelectorAll('.foodstuff-name'), (name) =>
+        name.textContent.trim(),
+      );
+    expect(names()).toEqual(expectedNames);
+    expect(v.host.querySelectorAll('mat-action-list')).toHaveLength(1);
+    const list = v.host.querySelector('mat-action-list')!;
+    expect(list.children).toHaveLength(5);
+    expect(
+      Array.from(list.children).every((child) =>
+        child.matches('button.foodstuff'),
+      ),
+    ).toBe(true);
+    v.select('2');
+    expect(v.amounts()).toEqual(expectedScaledAmounts);
+    v.host.querySelector<HTMLButtonElement>('mat-action-list button')!.click();
+    expect(activated).toHaveBeenCalledWith(data.ingredients[2]);
+    expect(data.ingredients.map((item) => item.index)).toEqual(
+      expectedSourceIndices,
+    );
+  });
+
+  it('displays all category groups in shopping order with uncategorized last', () => {
+    const source = recipe(1, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+    const foodstuffs = [
+      foodstuffSummary({ name: 'Unknown', category: null }),
+      foodstuffSummary({ name: 'Drink', category: 'BEVERAGES' }),
+      foodstuffSummary({ name: 'Spice', category: 'SPICES' }),
+      foodstuffSummary({ name: 'Frozen', category: 'FROZEN' }),
+      foodstuffSummary({ name: 'Pantry', category: 'PANTRY_AND_SPECIALTIES' }),
+      foodstuffSummary({
+        name: 'Bread',
+        category: 'BREAD_SPREADS_AND_CEREALS',
+      }),
+      foodstuffSummary({ name: 'Cheese', category: 'COLD_CUTS_AND_CHEESE' }),
+      foodstuffSummary({ name: 'Milk', category: 'EGGS_AND_DAIRY' }),
+      foodstuffSummary({ name: 'Vegetable', category: 'VEGETABLES' }),
+      foodstuffSummary({ name: 'Fruit', category: 'FRUIT' }),
+    ];
+    const v = mount({
+      ...source,
+      ingredients: source.ingredients.map((item, index) => ({
+        ...item,
+        foodstuff: foodstuffs[index],
+      })),
+    });
+    expect(
+      Array.from(v.host.querySelectorAll('.foodstuff-name'), (name) =>
+        name.textContent.trim(),
+      ),
+    ).toEqual([
+      'Fruit',
+      'Vegetable',
+      'Milk',
+      'Cheese',
+      'Bread',
+      'Pantry',
+      'Frozen',
+      'Spice',
+      'Drink',
+      'Unknown',
+    ]);
   });
 
   it('retains authored units after scaling', () => {

@@ -56,6 +56,51 @@ beforeEach(() => {
 });
 
 describe('foodstuff input synchronization', () => {
+  it('submits a category selection when creating a foodstuff', async () => {
+    const created = mount(false);
+    created.fixture.componentInstance.form.controls.category.setValue('FRUIT');
+    await created.fixture.componentInstance.onSubmit();
+    expect(created.submitted).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ category: 'FRUIT' }),
+    );
+  });
+
+  it('submits a changed category when editing a foodstuff', async () => {
+    const edited = mount(true);
+    edited.fixture.componentRef.setInput('foodstuff', {
+      name: 'Oats',
+      unit: 'G',
+      category: 'FRUIT',
+    });
+    edited.fixture.detectChanges();
+    expect(edited.fixture.componentInstance.form.controls.category.value).toBe(
+      'FRUIT',
+    );
+    edited.fixture.componentInstance.form.controls.category.setValue('FROZEN');
+    await edited.fixture.componentInstance.onSubmit();
+    expect(edited.submitted).toHaveBeenLastCalledWith(
+      expect.objectContaining({ category: 'FROZEN' }),
+    );
+  });
+
+  it('submits a cleared category when editing a foodstuff', async () => {
+    const edited = mount(true);
+    edited.fixture.componentRef.setInput('foodstuff', {
+      name: 'Oats',
+      unit: 'G',
+      category: 'FROZEN',
+    });
+    edited.fixture.detectChanges();
+    expect(edited.fixture.componentInstance.form.controls.category.value).toBe(
+      'FROZEN',
+    );
+    edited.fixture.componentInstance.form.controls.category.setValue(null);
+    await edited.fixture.componentInstance.onSubmit();
+    expect(edited.submitted).toHaveBeenLastCalledWith(
+      expect.objectContaining({ category: null }),
+    );
+  });
+
   it('updates the form when the foodstuff changes within update mode', async () => {
     const { fixture } = mount(true);
     expect(fixture.componentInstance.form.controls.name.value).toBe('Oats');

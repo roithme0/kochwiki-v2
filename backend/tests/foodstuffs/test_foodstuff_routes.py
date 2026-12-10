@@ -26,6 +26,7 @@ def expected_foodstuff_json(item: Foodstuff) -> dict[str, object]:
         "brand": item.brand,
         "details": item.details,
         "unit": item.unit.value,
+        "category": item.category.value if item.category else None,
         "unitVerbose": item.unit.verbose_name,
         "kcal": item.kcal,
         "carbs": item.carbs,

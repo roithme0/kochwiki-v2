@@ -4,6 +4,7 @@ import type { FoodstuffSummaryOut } from '../../core/api/generated';
 export type RecipePresentationFoodstuff = Pick<
   FoodstuffSummaryOut,
   | 'name'
+  | 'category'
   | 'details'
   | 'brand'
   | 'unitVerbose'

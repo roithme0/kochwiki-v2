@@ -9,6 +9,7 @@ export function foodstuffSummary(
     brand: null,
     details: null,
     unit: 'G',
+    category: null,
     unitVerbose: 'g',
     imageId: null,
     kcal: null,

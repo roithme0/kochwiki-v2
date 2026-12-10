@@ -55,6 +55,12 @@ def register_workflow_resources(server: MCPServer) -> None:
         FOODSTUFF_NAMING,
     )
     register(
+        "kochwiki://reference/foodstuff-categories",
+        "Foodstuff categories",
+        "Choose a shopping category for new foodstuffs.",
+        FOODSTUFF_CATEGORIES,
+    )
+    register(
         "kochwiki://workflows/recipe-updates",
         "Recipe updates",
         "Propose, refine and explicitly save updates to an owned recipe.",
@@ -85,7 +91,9 @@ kochwiki://workflows/nutrition-research for evidence, including the BLS fiber fa
 PRESENTATION = """Use supplied/returned IDs only in tool arguments, artifact metadata and supported
 imageId fields; never invent IDs or expose internal IDs in user-facing text,
 titles, subtitles or display payloads. Refer to items by meaningful details.
-Relay foodstuff imageId unchanged in foodstuff artifacts and recipe ingredients,
+Relay each recipe ingredient foodstuff category unchanged from the supplied recipe or
+resolved proposal, using null when absent. Relay foodstuff imageId unchanged in
+foodstuff artifacts and recipe ingredients,
 or null if unavailable, including temporary foodstuffs; never substitute image URLs.
 
 Present retrieved recipes/foodstuffs relied on for facts, explanations or comparisons
@@ -123,7 +131,8 @@ retrieval or presentation, never a successful write merely to repair display.
 
 FOODSTUFF_CREATION = """Create a catalogue entry only on an explicit creation request.
 Identify it using kochwiki://reference/foodstuff-naming and choose its storage unit
-using kochwiki://reference/foodstuff-units.
+using kochwiki://reference/foodstuff-units. Choose a category using
+kochwiki://reference/foodstuff-categories.
 
 Check search_foodstuffs for duplicates. Consult the user about reuse versus creation
 for every plausible duplicate, even a clear match. If search is unavailable, explain
@@ -248,7 +257,9 @@ update task.
 Reuse suitable caller-owned catalogue entries. For missing ingredients, use
 search_foodstuffs before introducing inline temporary definitions; consult about
 plausible duplicates or unavailable search. Apply kochwiki://reference/foodstuff-naming
-and kochwiki://reference/foodstuff-units. No recipe-duplicate search is needed.
+and kochwiki://reference/foodstuff-units. Classify temporary foodstuffs using
+kochwiki://reference/foodstuff-categories and preserve reused entries' categories.
+No recipe-duplicate search is needed.
 Do not modify or clone another user's catalogue entries or create catalogue entries
 merely to propose ingredients;
 temporary definitions become catalogue entries on proposal save.
@@ -266,4 +277,26 @@ get_recipe_lineage and proposals through get_recipe_proposal before comparison. 
 kochwiki://reference/nutrition for statuses, comparisons and estimates. Present under
 kochwiki://reference/presentation, then briefly explain changes, benefits and
 uncertainties without repeating artifact details.
+"""
+
+
+FOODSTUFF_CATEGORIES = """Choose the category for the actual product and its storage or preparation state.
+Use one of these codes, or null when no category fits naturally:
+
+FRUIT: fresh fruit.
+VEGETABLES: fresh vegetables.
+EGGS_AND_DAIRY: eggs, milk, yogurt and other dairy products.
+COLD_CUTS_AND_CHEESE: cold cuts and cheese.
+BREAD_SPREADS_AND_CEREALS: bread, spreads, breakfast cereals and oats.
+PANTRY_AND_SPECIALTIES: shelf-stable pantry goods and specialty products.
+FROZEN: frozen products, including frozen fruit.
+SPICES: herbs, spices and seasonings.
+BEVERAGES: drinks.
+
+Examples:
+- Shelf-stable potato gnocchi belongs in PANTRY_AND_SPECIALTIES.
+- Fresh fish has no natural fit and stays null.
+
+Assign categories to newly created catalogue entries and temporary foodstuffs in
+recipe proposals. Preserve existing catalogue entries' assignments when reusing them.
 """

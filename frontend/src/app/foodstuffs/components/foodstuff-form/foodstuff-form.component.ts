@@ -21,6 +21,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import type {
+  FoodstuffCategory,
   FoodstuffCreate,
   FoodstuffOut,
   Unit,
@@ -30,6 +31,7 @@ import {
   trimApiWhitespace,
 } from '../../../core/api/api-text-validation';
 import {
+  foodstuffCategoryChoices,
   foodstuffFieldLabels,
   foodstuffUnitChoices,
 } from '../../constants/foodstuff-labels';
@@ -105,6 +107,7 @@ export class FoodstuffFormComponent {
 
   readonly imagePlaceholder = foodstuffImagePlaceholder;
   readonly unitChoices = foodstuffUnitChoices;
+  readonly categoryChoices = foodstuffCategoryChoices;
   readonly fieldLabels = foodstuffFieldLabels;
 
   private readonly mode = computed(() =>
@@ -132,6 +135,7 @@ export class FoodstuffFormComponent {
         ? null
         : { invalidUnit: true },
     ),
+    category: this.fb.control<FoodstuffCategory | null>(null),
     kcal: this.fb.control<number | null>(null, (control) =>
       decimalValidator(nutritionRules.kcal[this.mode()])(control),
     ),
@@ -165,8 +169,18 @@ export class FoodstuffFormComponent {
       this.form.markAllAsTouched();
       return;
     }
-    const { name, brand, details, unit, kcal, carbs, protein, fat, fiber } =
-      this.form.getRawValue();
+    const {
+      name,
+      brand,
+      details,
+      unit,
+      category,
+      kcal,
+      carbs,
+      protein,
+      fat,
+      fiber,
+    } = this.form.getRawValue();
     if (unit === null) return;
     await this.image.submit((imageIdChange) => {
       this.submitted.emit({
@@ -174,6 +188,7 @@ export class FoodstuffFormComponent {
         brand: normalizeFoodstuffDetails(brand),
         details: normalizeFoodstuffDetails(details),
         unit,
+        category,
         kcal,
         carbs,
         protein,

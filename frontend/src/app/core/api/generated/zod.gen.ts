@@ -18,6 +18,21 @@ export const zExactNutrition = z.strictObject({
 });
 
 /**
+ * FoodstuffCategory
+ */
+export const zFoodstuffCategory = z.enum([
+    'FRUIT',
+    'VEGETABLES',
+    'EGGS_AND_DAIRY',
+    'COLD_CUTS_AND_CHEESE',
+    'BREAD_SPREADS_AND_CEREALS',
+    'PANTRY_AND_SPECIALTIES',
+    'FROZEN',
+    'SPICES',
+    'BEVERAGES'
+]);
+
+/**
  * ImageOut
  */
 export const zImageOut = z.strictObject({
@@ -164,6 +179,7 @@ export const zFoodstuffCreate = z.strictObject({
         z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
+    category: z.nullish(zFoodstuffCategory),
     details: z.nullish(z.string().check(z.maxLength(250))),
     fat: z.nullish(z.union([
         z.number().check(z.gte(0), z.lte(99999999.9999)),
@@ -192,6 +208,7 @@ export const zFoodstuffCreate = z.strictObject({
 export const zFoodstuffDetailOut = z.strictObject({
     brand: z.nullable(z.string()),
     carbs: z.nullable(z.number().check(z.gte(0))),
+    category: z.nullable(zFoodstuffCategory),
     details: z.nullable(z.string()),
     fat: z.nullable(z.number().check(z.gte(0))),
     fiber: z.nullable(z.number().check(z.gte(0))),
@@ -212,6 +229,7 @@ export const zFoodstuffDetailOut = z.strictObject({
 export const zFoodstuffOut = z.strictObject({
     brand: z.nullable(z.string()),
     carbs: z.nullable(z.number().check(z.gte(0))),
+    category: z.nullable(zFoodstuffCategory),
     details: z.nullable(z.string()),
     fat: z.nullable(z.number().check(z.gte(0))),
     fiber: z.nullable(z.number().check(z.gte(0))),
@@ -231,6 +249,7 @@ export const zFoodstuffOut = z.strictObject({
 export const zFoodstuffSummaryOut = z.strictObject({
     brand: z.nullable(z.string()),
     carbs: z.nullable(z.number().check(z.gte(0))),
+    category: z.nullable(zFoodstuffCategory),
     details: z.nullable(z.string()),
     fat: z.nullable(z.number().check(z.gte(0))),
     fiber: z.nullable(z.number().check(z.gte(0))),
@@ -252,6 +271,7 @@ export const zFoodstuffUpdate = z.strictObject({
         z.number().check(z.gte(0), z.lte(99999999.9999)),
         z.string().check(z.regex(/^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,13}0*$)\d{0,8}\.\d{0,4}0*$)/))
     ])),
+    category: z.nullish(zFoodstuffCategory),
     details: z.nullish(z.string().check(z.maxLength(250))),
     fat: z.nullish(z.union([
         z.number().check(z.gte(0), z.lte(99999999.9999)),

@@ -26,6 +26,7 @@ from app.foodstuffs.config import (
     NUTRITION_PRECISION,
     NUTRITION_SCALE,
 )
+from app.foodstuffs.models.category import FoodstuffCategory
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.normalization import (
     normalize_foodstuff_name,
@@ -95,6 +96,9 @@ class Foodstuff(Base):
         String(DETAILS_MAX_LENGTH), nullable=True
     )
     unit: Mapped[Unit] = mapped_column(Enum(Unit, name="unit_enum"), nullable=False)
+    category: Mapped[FoodstuffCategory | None] = mapped_column(
+        Enum(FoodstuffCategory, name="foodstuff_category_enum"), nullable=True
+    )
     kcal: Mapped[Decimal | None] = mapped_column(
         Numeric(NUTRITION_PRECISION, NUTRITION_SCALE), nullable=True
     )
