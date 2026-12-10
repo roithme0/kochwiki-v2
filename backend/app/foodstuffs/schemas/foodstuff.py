@@ -11,6 +11,7 @@ from app.foodstuffs.config import (
     NAME_MAX_LENGTH,
     NAME_MIN_LENGTH,
 )
+from app.foodstuffs.models.category import FoodstuffCategory
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.normalization import (
     normalize_foodstuff_name,
@@ -29,6 +30,7 @@ class FoodstuffSummaryOut(BaseModel):
     details: str | None
     unit: Unit = Field(strict=False)
     unitVerbose: str
+    category: FoodstuffCategory | None = Field(strict=False)
     kcal: NutrientJsonValue | None
     carbs: NutrientJsonValue | None
     protein: NutrientJsonValue | None
@@ -50,6 +52,7 @@ class FoodstuffFields(BaseModel):
     brand: str | None = Field(default=None, max_length=BRAND_MAX_LENGTH)
     details: str | None = Field(default=None, max_length=DETAILS_MAX_LENGTH)
     unit: Unit
+    category: FoodstuffCategory | None = None
     kcal: NutrientValue | None = None
     carbs: NutrientValue | None = None
     protein: NutrientValue | None = None

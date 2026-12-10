@@ -19,3 +19,7 @@ app-foodstuff-display {
 .amount-field {
   flex: 0 0 6rem;
 }
+
+.amount-field input {
+  text-align: right;
+}

@@ -223,6 +223,43 @@ function updated(
 }
 
 describe('conversation recipe snapshots', () => {
+  it('orders a received artifact using its snapshot categories including null values', async () => {
+    const artifact = conversationProposal();
+    const payload = structuredClone(artifact.content.payload) as {
+      ingredients: {
+        index: number;
+        amount: number;
+        foodstuff: { name: string; category: string | null };
+      }[];
+    };
+    const base = payload.ingredients[0];
+    const ingredient = (
+      index: number,
+      name: string,
+      category: string | null,
+    ): typeof base => ({
+      ...base,
+      index,
+      foodstuff: { ...base.foodstuff, name, category },
+    });
+    payload.ingredients = [
+      ingredient(1, 'Anchovy', null),
+      ingredient(2, 'Zucchini', 'VEGETABLES'),
+      ingredient(3, 'Banana', 'FRUIT'),
+      ingredient(4, 'Fish', null),
+    ];
+    const v = await setup({
+      ...artifact,
+      content: { ...artifact.content, payload },
+    });
+    const proposal = cards(v.host)[1];
+    expect(
+      Array.from(proposal.querySelectorAll('.foodstuff-name'), (name) =>
+        name.textContent.trim(),
+      ),
+    ).toEqual(['Banana', 'Zucchini', 'Anchovy', 'Fish']);
+  });
+
   it('initializes original and proposal cards from their own authored counts', async () => {
     const v = await setup(updated('proposal-1', 4, 100));
     const [original, proposal] = cards(v.host);

@@ -17,9 +17,9 @@ from app.recipes.schemas.proposal import (
 from app.recipes.schemas.recipe import RecipePresentationStepOut
 from app.recipes.services.nutrition import (
     ResolvedNutritionIngredient,
-    per_serving,
-    total_nutrition,
+    nutrition_per_serving,
 )
+from app.recipes.services.nutrition_presentations import nutrition_fields
 from app.recipes.services.proposal_store import RecipeProposalStore
 
 
@@ -48,23 +48,12 @@ def resolve_recipe_proposal_presentation(
                 ResolvedNutritionIngredient(ingredient.amount, resolved)
             )
 
+    nutrition = nutrition_per_serving(nutrition_ingredients, recipe.servings)
     return RecipeProposalPresentationOut(
         name=recipe.name,
         servings=recipe.servings,
         preptime=recipe.preptime,
-        kcal=per_serving(
-            total_nutrition(nutrition_ingredients, "kcal"), recipe.servings
-        ),
-        carbs=per_serving(
-            total_nutrition(nutrition_ingredients, "carbs"), recipe.servings
-        ),
-        protein=per_serving(
-            total_nutrition(nutrition_ingredients, "protein"), recipe.servings
-        ),
-        fat=per_serving(total_nutrition(nutrition_ingredients, "fat"), recipe.servings),
-        fiber=per_serving(
-            total_nutrition(nutrition_ingredients, "fiber"), recipe.servings
-        ),
+        **nutrition_fields(nutrition),
         ingredients=ingredients,
         steps=[
             RecipePresentationStepOut(index=step.index, description=step.description)

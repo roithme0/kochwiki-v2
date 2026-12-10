@@ -22,7 +22,13 @@
 - Publishing an edit to the active version creates a new active version; the previous one becomes historical.
 - Publishing a draft makes that same version active; the previous active version becomes historical. Other drafts remain drafts.
 - Proposals are private to their creator. Creating, refining, and saving a proposal requires ownership of the source lineage.
-- Saving a proposal creates a draft in the source lineage and adds any temporary foodstuffs to the owner's [catalogue](foodstuffs.md). Unsaved proposals are lost on backend restart.
+- Saving a proposal creates a draft in the source lineage and adds any temporary foodstuffs to the owner's [catalogue](foodstuffs.md) with their proposed categories. Unsaved proposals are lost on backend restart.
+
+## Ingredient order
+
+Read-only ingredient lists follow a fixed shopping order, with foodstuff names sorted alphabetically within each category. Uncategorized ingredients come last. The list has no category headings, and the recipe editor keeps the saved ingredient order.
+
+Saved recipe versions, including historical versions, use the foodstuffs’ current categories. Recipe chat previews use the categories captured in the presentation.
 
 ## Serving display
 
@@ -39,3 +45,11 @@ Ingredient contributions use the [foodstuff nutrition basis](foodstuffs.md#gloss
 | `unknown` | No ingredient has a known value, or there are no ingredients. |
 
 `exact` describes how complete the recorded values are. Calculations use the recipe owner's current foodstuffs, including for historical versions.
+
+## Energy shares
+
+The nutrition display estimates energy from carbohydrates, protein, fat, and fiber at 4, 4, 9, and 2 kcal per gram, respectively. Each legend percentage uses recorded kcal on the same basis as the nutrient amount. Recipes use values per serving. Foodstuffs use values per 100 g, per 100 ml, or per piece.
+
+Energy shares require positive recorded kcal and `exact` values for all five fields. A known zero gram value shows 0%. When the requirements are unmet, the display shows a gray placeholder ring and hides percentages. The kcal and gram fields continue to show known amounts or indicate missing values.
+
+When recorded kcal exceeds the sum of the estimates, the ring includes a gray slice for the difference. When the estimates meet or exceed recorded kcal, the nutrient slices fill the ring in proportion to their estimated energy. The legend still uses recorded kcal, so its percentages can add up to more than 100%.

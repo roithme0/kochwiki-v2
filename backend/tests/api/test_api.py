@@ -205,6 +205,7 @@ def test_recipe_presentation_resolver_returns_live_ordered_non_persisted_present
         "brand": "Farm",
         "details": None,
         "unit": "PIECE",
+        "category": None,
         "unitVerbose": "Stk.",
         "kcal": 78,
         "carbs": 1,

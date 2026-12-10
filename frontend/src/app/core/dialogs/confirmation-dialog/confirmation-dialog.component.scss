@@ -1,4 +1,4 @@
-@use '../../../../styles/dialog';
+@use '../../../../styles/shared/dialog';
 
 @include dialog.layout($fill: false);
 

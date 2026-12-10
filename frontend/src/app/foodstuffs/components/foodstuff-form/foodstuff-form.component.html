@@ -8,7 +8,7 @@
         <mat-form-field
           appearance="outline"
           floatLabel="always"
-          class="name-field"
+          class="name-field inset-form-field"
         >
           <mat-label>{{ fieldLabels.name }}</mat-label>
           <input matInput formControlName="name" />
@@ -19,7 +19,7 @@
         <mat-form-field
           appearance="outline"
           floatLabel="always"
-          class="unit-select"
+          class="unit-select inset-form-field"
         >
           <mat-label>{{ fieldLabels.unit }}</mat-label>
           <mat-select formControlName="unit">
@@ -29,7 +29,27 @@
           </mat-select>
         </mat-form-field>
       </div>
-      <mat-form-field appearance="outline" floatLabel="always">
+      <mat-form-field
+        class="inset-form-field"
+        appearance="outline"
+        floatLabel="always"
+      >
+        <mat-label>{{ fieldLabels.category }}</mat-label>
+        <mat-select
+          formControlName="category"
+          [canSelectNullableOptions]="true"
+        >
+          <mat-option [value]="null">Ohne Kategorie</mat-option>
+          @for (choice of categoryChoices; track choice.value) {
+            <mat-option [value]="choice.value">{{ choice.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field
+        class="inset-form-field"
+        appearance="outline"
+        floatLabel="always"
+      >
         <mat-label>{{ fieldLabels.details }}</mat-label>
         <input
           matInput
@@ -42,7 +62,11 @@
           </mat-error>
         }
       </mat-form-field>
-      <mat-form-field appearance="outline" floatLabel="always">
+      <mat-form-field
+        class="inset-form-field"
+        appearance="outline"
+        floatLabel="always"
+      >
         <mat-label>{{ fieldLabels.brand }}</mat-label>
         <input matInput formControlName="brand" />
         @if (form.controls.brand.invalid && form.controls.brand.touched) {

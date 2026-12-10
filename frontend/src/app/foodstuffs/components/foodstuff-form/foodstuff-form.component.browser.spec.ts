@@ -5,6 +5,44 @@ import { userEvent } from 'vitest/browser';
 import type { FoodstuffCreate } from '../../../core/api/generated';
 import { FoodstuffFormComponent } from './foodstuff-form.component';
 
+function mountFoodstuffForm() {
+  TestBed.configureTestingModule({ providers: [provideHttpClient()] });
+  const fixture = TestBed.createComponent(FoodstuffFormComponent);
+  fixture.componentRef.setInput('submitLabel', 'Save');
+  return fixture;
+}
+
+it('offers the default category and ordered choices', async () => {
+  const fixture = mountFoodstuffForm();
+  fixture.componentInstance.form.patchValue({ name: 'Oats', unit: 'G' });
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  const host = fixture.nativeElement as HTMLElement;
+  const category = host.querySelector<HTMLElement>(
+    'mat-select[formControlName="category"]',
+  )!;
+  expect(category.textContent).toContain('Ohne Kategorie');
+  await userEvent.click(category);
+  fixture.detectChanges();
+  expect(
+    Array.from(document.querySelectorAll('mat-option'), (option) =>
+      option.textContent.trim(),
+    ),
+  ).toEqual([
+    'Ohne Kategorie',
+    'Obst',
+    'Gem\u00fcse',
+    'Eier & Milch',
+    'Aufschnitt & K\u00e4se',
+    'Brot, Aufstrich & Cerealien',
+    'Vorratskammer & Spezialit\u00e4ten',
+    'Tiefk\u00fchl',
+    'Gew\u00fcrze',
+    'Getr\u00e4nke',
+  ]);
+});
+
 describe('native optional nutrition drafts', () => {
   it.each([
     { field: 'kcal', selector: '.calories-field input', recovery: 'clear' },
@@ -22,9 +60,7 @@ describe('native optional nutrition drafts', () => {
   ] as const)(
     'blocks malformed $field and recovers by $recovery',
     async ({ field, selector, recovery }) => {
-      TestBed.configureTestingModule({ providers: [provideHttpClient()] });
-      const fixture = TestBed.createComponent(FoodstuffFormComponent);
-      fixture.componentRef.setInput('submitLabel', 'Save');
+      const fixture = mountFoodstuffForm();
       fixture.componentInstance.form.patchValue({ name: 'Oats', unit: 'G' });
       const submitted = vi.fn<(payload: FoodstuffCreate) => void>();
       fixture.componentInstance.submitted.subscribe(submitted);
@@ -56,9 +92,7 @@ describe('native optional nutrition drafts', () => {
 
 describe.each(['create', 'edit'] as const)('%s nutrition binding', (mode) => {
   it('submits zero, a populated number, and an explicitly cleared value', async () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
-    const fixture = TestBed.createComponent(FoodstuffFormComponent);
-    fixture.componentRef.setInput('submitLabel', 'Save');
+    const fixture = mountFoodstuffForm();
     if (mode === 'edit')
       fixture.componentRef.setInput('foodstuff', {
         name: 'Oats',

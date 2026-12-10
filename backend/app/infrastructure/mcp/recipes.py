@@ -90,6 +90,8 @@ def register_recipe_tools(server: MCPServer, services: MCPServices) -> None:
         """Register a private candidate for a recipe owned by the caller.
 
         Accepts a complete candidate with catalogue or temporary ingredients.
+        Classify temporary foodstuffs with kochwiki://reference/foodstuff-categories
+        and preserve categories on reused catalogue entries.
         Refinements require baseProposalId and its matching sourceRecipeVersionId.
         Returns stored input with a new proposal ID and creation time, without
         resolved nutrition. Stored in memory until restart; no database writes.
@@ -112,6 +114,7 @@ def register_recipe_tools(server: MCPServer, services: MCPServices) -> None:
 
         Returns original input plus ingredients resolved from the live catalogue
         or temporary definitions and backend-calculated per-serving nutrition.
+        Relay each resolved foodstuff category unchanged in recipe artifacts.
         Missing catalogue references error.
         """
         with tool_errors("Recipe proposal", "retrieval"), SessionLocal() as session:

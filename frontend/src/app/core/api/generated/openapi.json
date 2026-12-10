@@ -36,6 +36,21 @@
         "title": "ExactNutrition",
         "type": "object"
       },
+      "FoodstuffCategory": {
+        "enum": [
+          "FRUIT",
+          "VEGETABLES",
+          "EGGS_AND_DAIRY",
+          "COLD_CUTS_AND_CHEESE",
+          "BREAD_SPREADS_AND_CEREALS",
+          "PANTRY_AND_SPECIALTIES",
+          "FROZEN",
+          "SPICES",
+          "BEVERAGES"
+        ],
+        "title": "FoodstuffCategory",
+        "type": "string"
+      },
       "FoodstuffCreate": {
         "additionalProperties": false,
         "properties": {
@@ -68,6 +83,16 @@
               }
             ],
             "title": "Carbs"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoodstuffCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "details": {
             "anyOf": [
@@ -208,6 +233,16 @@
             ],
             "title": "Carbs"
           },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoodstuffCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "details": {
             "anyOf": [
               {
@@ -316,6 +351,7 @@
           "details",
           "unit",
           "unitVerbose",
+          "category",
           "kcal",
           "carbs",
           "protein",
@@ -352,6 +388,16 @@
               }
             ],
             "title": "Carbs"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoodstuffCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "details": {
             "anyOf": [
@@ -457,6 +503,7 @@
           "details",
           "unit",
           "unitVerbose",
+          "category",
           "kcal",
           "carbs",
           "protein",
@@ -492,6 +539,16 @@
               }
             ],
             "title": "Carbs"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoodstuffCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "details": {
             "anyOf": [
@@ -589,6 +646,7 @@
           "details",
           "unit",
           "unitVerbose",
+          "category",
           "kcal",
           "carbs",
           "protein",
@@ -630,6 +688,16 @@
               }
             ],
             "title": "Carbs"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoodstuffCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "details": {
             "anyOf": [

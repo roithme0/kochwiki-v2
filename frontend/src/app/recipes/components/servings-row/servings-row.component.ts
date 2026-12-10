@@ -15,6 +15,7 @@ export class ServingsRowComponent {
 
   readonly servings = input.required<number>();
   readonly resetKey = input(0);
+  readonly editing = input(false);
 
   readonly servingsChange = output<number>();
 

@@ -3,15 +3,14 @@ import fs from 'node:fs';
 export const DEFAULT_EN_PATH = 'src/locales/static-content/messages.xlf';
 export const DEFAULT_DE_PATH = 'src/locales/static-content/messages.de.xlf';
 
-const BODY_PATTERN = /(<body>\s*)([\s\S]*?)(\s*<\/body>)/;
+const BODY_PATTERN = /(<body>)([\s\S]*?)(<\/body>)/;
 const TRANS_UNIT_PATTERN = /<trans-unit\b[\s\S]*?<\/trans-unit>/g;
-const ID_PATTERN = /<trans-unit\b[^>]*\bid="([^"]+)"/;
+const ID_PATTERN = /<trans-unit\b[^>]*\s+id="([^"]+)"/;
 const SOURCE_PATTERN = /<source>([\s\S]*?)<\/source>/;
 const SOURCE_BLOCK_PATTERN = /<source>([\s\S]*?)<\/source>/g;
-const CONTEXT_GROUP_PATTERN = /<context-group\b[\s\S]*?<\/context-group>/g;
 const SOURCEFILE_PATTERN = /<context context-type="sourcefile">([\s\S]*?)<\/context>/g;
 const LINENUMBER_PATTERN = /<context context-type="linenumber">([\d,\s]+)<\/context>/g;
-const ICU_HEADER_PATTERN = /\{([A-Z0-9_]+)\s*,\s*(select|plural)\s*,/g;
+const ICU_HEADER_PATTERN = /\{\s*([A-Za-z0-9_]+)\s*,\s*(select|plural|selectordinal)\s*,/g;
 const ALLOWED_UNTRANSLATED_SOURCES = new Set([
   'Name',
   'Labels',
@@ -71,7 +70,7 @@ export function parseArgs(argv) {
 function requireValue(argv, index, flag) {
   const nextValue = argv[index + 1];
 
-  if (!nextValue) {
+  if (!nextValue || nextValue.startsWith('--')) {
     throw new Error(`Missing value for ${flag}`);
   }
 
@@ -82,34 +81,35 @@ export function readXlf(filePath) {
   const content = fs.readFileSync(filePath, 'utf8');
   const bodyMatch = content.match(BODY_PATTERN);
 
-  if (!bodyMatch || bodyMatch.index === undefined) {
-    throw new Error(`Could not locate <body> in ${filePath}`);
+  if (!bodyMatch || (content.match(/<body\b/g) ?? []).length !== 1) {
+    throw new Error(`Expected one <body> in ${filePath}`);
   }
 
   const [fullMatch, bodyPrefix, bodyContent, bodySuffix] = bodyMatch;
+  if (bodyContent.replace(TRANS_UNIT_PATTERN, '').trim()) {
+    throw new Error(`Expected only trans-unit elements in <body> of ${filePath}`);
+  }
+
   const prefix = content.slice(0, bodyMatch.index) + bodyPrefix;
   const suffix = bodySuffix + content.slice(bodyMatch.index + fullMatch.length);
   const blocks = bodyContent.match(TRANS_UNIT_PATTERN) ?? [];
   const units = blocks.map(parseUnit);
 
   return {
-    filePath,
+    bodyContent,
     prefix,
     suffix,
     units,
   };
 }
 
-export function parseUnit(block) {
+function parseUnit(block) {
   const id = matchRequired(block, ID_PATTERN, 'trans-unit id');
-  const sourceMatches = [...block.matchAll(SOURCE_BLOCK_PATTERN)];
-
-  if (sourceMatches.length === 0) {
-    throw new Error(`Could not extract source content for trans-unit ${id}`);
+  if (/<target\b/.test(block)) {
+    throw new Error(`Unexpected <target> in trans-unit ${id}`);
   }
-
-  const sourceInner = sourceMatches[0][1];
-  const contextGroups = [...block.matchAll(CONTEXT_GROUP_PATTERN)].map((match) => match[0]);
+  const sourceMatches = [...block.matchAll(SOURCE_BLOCK_PATTERN)];
+  const sourceInner = sourceMatches[0]?.[1] ?? '';
   const sourceFiles = [...block.matchAll(SOURCEFILE_PATTERN)].map((match) => match[1].trim());
   const lineNumbers = [...block.matchAll(LINENUMBER_PATTERN)].flatMap((match) =>
     match[1]
@@ -123,7 +123,6 @@ export function parseUnit(block) {
     id,
     sourceInner,
     sourceMatchCount: sourceMatches.length,
-    contextGroups,
     sourceFiles,
     lineNumbers,
   };
@@ -162,14 +161,13 @@ export function replaceSource(block, nextSourceInner) {
     throw new Error('Could not replace <source> contents');
   }
 
-  return block.replace(SOURCE_PATTERN, `<source>${nextSourceInner}</source>`);
+  return block.replace(SOURCE_PATTERN, () => `<source>${nextSourceInner}</source>`);
 }
 
 export function rebuildXlf(template, nextBlocks) {
-  const transUnitIndentMatch = template.prefix.match(/\n([ \t]*)$/);
-  const transUnitIndent = transUnitIndentMatch?.[1] ?? '';
-
-  return `${template.prefix}${nextBlocks.join(`\n${transUnitIndent}`)}${template.suffix}`;
+  let index = 0;
+  const body = template.bodyContent.replace(TRANS_UNIT_PATTERN, () => nextBlocks[index++]);
+  return `${template.prefix}${body}${template.suffix}`;
 }
 
 export function normalizeBlockWithoutSource(block) {

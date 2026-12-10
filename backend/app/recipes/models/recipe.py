@@ -38,6 +38,7 @@ from app.recipes.config import (
     MIN_STEP_INDEX,
 )
 from app.recipes.models.version_state import RecipeVersionState
+from app.recipes.services.nutrition import NutritionSummary, nutrition_per_serving
 
 if TYPE_CHECKING:
     from app.foodstuffs.models.foodstuff import Foodstuff
@@ -127,6 +128,9 @@ class RecipeVersion(Base):
         order_by="Step.index",
     )
     lineage: Mapped[RecipeLineage] = relationship(back_populates="versions")
+
+    def nutrition_per_serving(self) -> NutritionSummary:
+        return nutrition_per_serving(self.ingredients, self.servings)
 
 
 class Ingredient(Base):

@@ -29,9 +29,9 @@ from app.recipes.schemas.recipe import (
 from app.recipes.services.embeddings import mark_recipe_refresh, remove_recipe_embedding
 from app.recipes.services.nutrition import (
     ResolvedNutritionIngredient,
-    per_serving,
-    total_nutrition,
+    nutrition_per_serving,
 )
+from app.recipes.services.nutrition_presentations import nutrition_fields
 
 
 def list_recipe_versions(session: Session) -> Sequence[RecipeVersion]:
@@ -265,11 +265,7 @@ def delete_recipe_lineage(session: Session, lineage_id: UUID) -> None:
 
 
 def recipe_version_out(version: RecipeVersion) -> RecipeVersionOut:
-    total_kcal = total_nutrition(version.ingredients, "kcal")
-    total_carbs = total_nutrition(version.ingredients, "carbs")
-    total_protein = total_nutrition(version.ingredients, "protein")
-    total_fat = total_nutrition(version.ingredients, "fat")
-    total_fiber = total_nutrition(version.ingredients, "fiber")
+    nutrition = version.nutrition_per_serving()
     return RecipeVersionOut(
         recipeLineageId=version.lineage_id,
         recipeVersionId=version.version_id,
@@ -288,11 +284,7 @@ def recipe_version_out(version: RecipeVersion) -> RecipeVersionOut:
         name=version.name,
         servings=version.servings,
         preptime=version.preptime,
-        kcal=per_serving(total_kcal, version.servings),
-        carbs=per_serving(total_carbs, version.servings),
-        protein=per_serving(total_protein, version.servings),
-        fat=per_serving(total_fat, version.servings),
-        fiber=per_serving(total_fiber, version.servings),
+        **nutrition_fields(nutrition),
         ingredients=[
             ingredient_out(item)
             for item in sorted(version.ingredients, key=lambda item: item.index)
@@ -324,24 +316,11 @@ def resolve_recipe_presentation(
         )
         for ingredient in payload.ingredients
     ]
+    nutrition = nutrition_per_serving(nutrition_ingredients, payload.servings)
     return RecipePresentationOut(
         servings=payload.servings,
         preptime=payload.preptime,
-        kcal=per_serving(
-            total_nutrition(nutrition_ingredients, "kcal"), payload.servings
-        ),
-        carbs=per_serving(
-            total_nutrition(nutrition_ingredients, "carbs"), payload.servings
-        ),
-        protein=per_serving(
-            total_nutrition(nutrition_ingredients, "protein"), payload.servings
-        ),
-        fat=per_serving(
-            total_nutrition(nutrition_ingredients, "fat"), payload.servings
-        ),
-        fiber=per_serving(
-            total_nutrition(nutrition_ingredients, "fiber"), payload.servings
-        ),
+        **nutrition_fields(nutrition),
         ingredients=ingredients,
         steps=[
             RecipePresentationStepOut(index=step.index, description=step.description)

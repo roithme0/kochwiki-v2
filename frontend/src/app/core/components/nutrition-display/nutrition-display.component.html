@@ -10,7 +10,7 @@
   @if (kcalControl) {
     <div class="chart-center">
       <mat-form-field
-        class="calories-field nutrition-input"
+        class="calories-field nutrition-input inset-form-field"
         appearance="outline"
         subscriptSizing="dynamic"
       >
@@ -34,9 +34,4 @@
       [control]="nutrientControls()?.[key]"
     />
   }
-  <app-nutrition-value
-    [label]="nutritionLabels.fiber"
-    [value]="nutrition().fiber"
-    [control]="nutrientControls()?.fiber"
-  />
 </div>

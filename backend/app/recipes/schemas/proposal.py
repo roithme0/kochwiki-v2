@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.schemas.nutrition import NutrientJsonValue
+from app.foodstuffs.models.category import FoodstuffCategory
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.schemas.foodstuff import FoodstuffFields
 from app.recipes.config import MAX_INGREDIENT_INDEX, MIN_INGREDIENT_INDEX
@@ -106,6 +107,7 @@ class ResolvedProposalFoodstuffFields(BaseModel):
     details: str | None
     unit: Unit = Field(strict=False)
     unitVerbose: str
+    category: FoodstuffCategory | None = Field(strict=False)
     kcal: NutrientJsonValue | None
     carbs: NutrientJsonValue | None
     protein: NutrientJsonValue | None

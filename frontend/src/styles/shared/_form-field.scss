@@ -1,0 +1,24 @@
+@use '@angular/material' as mat;
+@use '../style-tokens' as tokens;
+
+.inset-form-field {
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: tokens.$inset-surface-radius,
+      outlined-outline-color: tokens.$editable-surface-border-color,
+      outlined-hover-outline-color: tokens.$high-emphasis-font-color,
+      outlined-disabled-outline-color: transparent,
+    )
+  );
+}
+
+// Material does not expose background or horizontal padding tokens for outlined fields.
+.inset-form-field .mat-mdc-text-field-wrapper {
+  background: tokens.$inset-surface-background;
+  border-radius: tokens.$inset-surface-radius;
+  padding-inline: 0.5rem;
+}
+
+.inset-form-field [matTextSuffix] {
+  margin-inline-start: 0.25em;
+}
