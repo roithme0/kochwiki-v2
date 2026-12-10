@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import {
   averageLine,
+  findDuplicateIds,
   findUnitsWithUnexpectedSourceCount,
   groupUnitsById,
   parseArgs,
@@ -20,55 +21,21 @@ function summarizeSourceCountIssue(unit) {
   return `${unit.id} (${unit.sourceMatchCount} <source> nodes) | ${summarizeContext(unit)}`;
 }
 
-function chooseBestDuplicateCandidate(englishUnit, germanCandidates) {
+function rankByContext(englishUnit, candidates) {
   const englishSourceFiles = new Set(englishUnit.sourceFiles);
   const englishAverageLine = averageLine(englishUnit);
-  let bestCandidate = germanCandidates[0];
-  let bestScore = Number.NEGATIVE_INFINITY;
-
-  for (const candidate of germanCandidates) {
-    const sharedFiles = candidate.sourceFiles.filter((sourceFile) => englishSourceFiles.has(sourceFile))
-      .length;
-    const candidateAverageLine = averageLine(candidate);
-    const lineDistance =
-      englishAverageLine === null || candidateAverageLine === null
-        ? 9999
-        : Math.abs(englishAverageLine - candidateAverageLine);
-    const score = sharedFiles * 100 - Math.min(lineDistance, 99);
-
-    if (score > bestScore) {
-      bestCandidate = candidate;
-      bestScore = score;
-    }
-  }
-
-  return bestCandidate;
-}
-
-function findReuseCandidates(englishUnit, staleGermanUnits) {
-  const englishSourceFiles = new Set(englishUnit.sourceFiles);
-  const englishAverageLine = averageLine(englishUnit);
-
-  return staleGermanUnits
-    .map((candidate) => {
-      const sharedFiles = candidate.sourceFiles.filter((sourceFile) => englishSourceFiles.has(sourceFile))
-        .length;
-      const candidateAverageLine = averageLine(candidate);
+  return candidates
+    .map((unit) => {
+      const sharedFiles = unit.sourceFiles.filter((file) => englishSourceFiles.has(file)).length;
+      const candidateAverageLine = averageLine(unit);
       const lineDistance =
         englishAverageLine === null || candidateAverageLine === null
-          ? 9999
-          : Math.abs(englishAverageLine - candidateAverageLine);
+          ? 99
+          : Math.min(Math.abs(englishAverageLine - candidateAverageLine), 99);
 
-      return {
-        id: candidate.id,
-        sourceInner: candidate.sourceInner,
-        context: summarizeContext(candidate),
-        score: sharedFiles * 100 - Math.min(lineDistance, 99),
-      };
+      return { unit, score: sharedFiles * 100 - lineDistance };
     })
-    .filter((candidate) => candidate.score > 0)
-    .sort((left, right) => right.score - left.score)
-    .slice(0, 3);
+    .sort((left, right) => right.score - left.score);
 }
 
 function main() {
@@ -79,10 +46,31 @@ function main() {
     return;
   }
 
+  if (options.write) {
+    const englishFile = fs.statSync(options.en, { bigint: true });
+    const germanFile = fs.statSync(options.de, { bigint: true });
+    if (englishFile.dev === germanFile.dev && englishFile.ino === germanFile.ino) {
+      throw new Error('English and German paths refer to the same file');
+    }
+  }
+
   const english = readXlf(options.en);
   const german = readXlf(options.de);
-  const malformedEnglishUnits = findUnitsWithUnexpectedSourceCount(english.units);
-  const malformedGermanUnits = findUnitsWithUnexpectedSourceCount(german.units);
+  const inputIssues = [
+    ...findUnitsWithUnexpectedSourceCount(english.units).map((unit) => `English: ${summarizeSourceCountIssue(unit)}`),
+    ...findUnitsWithUnexpectedSourceCount(german.units).map((unit) => `German: ${summarizeSourceCountIssue(unit)}`),
+    ...findDuplicateIds(english.units).map(({ id }) => `English: duplicate ID ${id}`),
+  ];
+
+  if (inputIssues.length > 0) {
+    console.log('Fix these catalog issues before syncing:');
+    for (const issue of inputIssues) {
+      console.log(`- ${issue}`);
+    }
+    process.exitCode = 1;
+    return;
+  }
+
   const germanById = groupUnitsById(german.units);
   const englishIdSet = new Set(english.units.map((unit) => unit.id));
   const staleGermanUnits = german.units.filter((unit) => !englishIdSet.has(unit.id));
@@ -92,18 +80,6 @@ function main() {
   const duplicateReview = [];
   const translationQueue = [];
 
-  if (malformedEnglishUnits.length > 0) {
-    console.log('English source catalog is malformed.');
-    console.log('Review these units before syncing:');
-
-    for (const unit of malformedEnglishUnits) {
-      console.log(`- ${summarizeSourceCountIssue(unit)}`);
-    }
-
-    process.exitCode = 1;
-    return;
-  }
-
   const rebuiltBlocks = english.units.map((englishUnit) => {
     const germanMatches = germanById.get(englishUnit.id) ?? [];
 
@@ -112,7 +88,7 @@ function main() {
     }
 
     if (germanMatches.length > 1) {
-      const chosenCandidate = chooseBestDuplicateCandidate(englishUnit, germanMatches);
+      const [{ unit: chosenCandidate }] = rankByContext(englishUnit, germanMatches);
 
       duplicateReview.push({
         id: englishUnit.id,
@@ -128,10 +104,13 @@ function main() {
       id: englishUnit.id,
       englishSource: englishUnit.sourceInner,
       context: summarizeContext(englishUnit),
-      reuseCandidates: findReuseCandidates(englishUnit, staleGermanUnits),
+      reuseCandidates: rankByContext(englishUnit, staleGermanUnits)
+        .filter(({ score }) => score > 0)
+        .slice(0, 3)
+        .map(({ unit }) => unit),
     });
 
-    return replaceSource(englishUnit.block, englishUnit.sourceInner);
+    return englishUnit.block;
   });
 
   if (options.write) {
@@ -141,16 +120,14 @@ function main() {
 
   console.log(`English units: ${english.units.length}`);
   console.log(`German units before sync: ${german.units.length}`);
-  console.log(`German units with malformed <source> nodes before sync: ${malformedGermanUnits.length}`);
-  console.log(`Stale German units removed by sync: ${staleGermanUnits.length}`);
+  console.log(`Stale German units: ${staleGermanUnits.length}`);
   console.log(`Duplicate German IDs detected: ${duplicateGermanIds.length}`);
   console.log(`Units needing translation after sync: ${translationQueue.length}`);
 
-  if (malformedGermanUnits.length > 0) {
-    console.log('\nMalformed German units detected before sync:');
-
-    for (const unit of malformedGermanUnits) {
-      console.log(`- ${summarizeSourceCountIssue(unit)}`);
+  if (staleGermanUnits.length > 0 && !options.write) {
+    console.log('\nStale German IDs to remove:');
+    for (const unit of staleGermanUnits) {
+      console.log(`- ${unit.id}`);
     }
   }
 
@@ -180,7 +157,7 @@ function main() {
       console.log('  Reuse candidates:');
 
       for (const candidate of item.reuseCandidates) {
-        console.log(`    - ${candidate.id} | ${candidate.context} | ${candidate.sourceInner}`);
+        console.log(`    - ${candidate.id} | ${summarizeContext(candidate)} | ${candidate.sourceInner}`);
       }
     }
   }
