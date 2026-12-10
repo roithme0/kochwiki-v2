@@ -1,4 +1,4 @@
-@use '../../../../styles/foodstuff-list' as list;
+@use '../../../../styles/shared/foodstuff-list' as list;
 @use '../../../../styles/style-tokens' as tokens;
 
 @include list.rows;

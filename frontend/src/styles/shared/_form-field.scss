@@ -1,5 +1,5 @@
 @use '@angular/material' as mat;
-@use './style-tokens' as tokens;
+@use '../style-tokens' as tokens;
 
 .inset-form-field {
   @include mat.form-field-overrides(

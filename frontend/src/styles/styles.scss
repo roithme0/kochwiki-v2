@@ -1,6 +1,6 @@
 @use './style-tokens' as tokens;
 @use './chat-ui-integration';
-@use './form-field';
+@use './shared/form-field';
 
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {

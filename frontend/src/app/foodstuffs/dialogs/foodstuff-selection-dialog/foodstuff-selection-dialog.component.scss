@@ -1,7 +1,7 @@
 @use '../../../../styles/style-tokens' as tokens;
-@use '../../../../styles/dialog';
-@use '../../../../styles/page-background';
-@use '../../../../styles/search-bar';
+@use '../../../../styles/shared/dialog';
+@use '../../../../styles/shared/page-background';
+@use '../../../../styles/shared/search-bar';
 @use '@angular/material' as mat;
 
 @include dialog.layout();
