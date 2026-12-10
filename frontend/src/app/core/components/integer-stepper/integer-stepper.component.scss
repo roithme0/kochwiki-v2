@@ -6,6 +6,7 @@
   min-height: 2.25rem;
   color: tokens.$high-emphasis-font-color;
   background: tokens.$inset-surface-background;
+  border: 1px solid tokens.$editable-surface-border-color;
   border-radius: tokens.$inset-surface-radius;
   overflow: hidden;
 }

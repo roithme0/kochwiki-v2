@@ -5,8 +5,8 @@
   @include mat.form-field-overrides(
     (
       outlined-container-shape: tokens.$inset-surface-radius,
-      outlined-outline-color: transparent,
-      outlined-hover-outline-color: transparent,
+      outlined-outline-color: tokens.$editable-surface-border-color,
+      outlined-hover-outline-color: tokens.$high-emphasis-font-color,
       outlined-disabled-outline-color: transparent,
     )
   );
@@ -17,4 +17,8 @@
   background: tokens.$inset-surface-background;
   border-radius: tokens.$inset-surface-radius;
   padding-inline: 0.5rem;
+}
+
+.inset-form-field [matTextSuffix] {
+  margin-inline-start: 0.25em;
 }
