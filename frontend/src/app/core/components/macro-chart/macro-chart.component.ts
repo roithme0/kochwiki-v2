@@ -15,11 +15,7 @@ import {
   NutritionSummary,
   formatNutritionResult,
 } from '../../models/nutrition-result';
-import {
-  buildNutritionLegend,
-  hasMacroDistribution,
-} from '../../utils/nutrition-legend';
-import { ChartLegendElement } from '../../models/chart-legend-element';
+import { energyDistribution } from '../../utils/nutrition-legend';
 
 const PLACEHOLDER_VALUE: number = 1;
 const PLACEHOLDER_COLOR = 'rgb(157, 145, 129)';
@@ -39,13 +35,15 @@ export class MacroChartComponent implements OnDestroy, AfterViewInit {
     () =>
       `${formatNutritionResult(this.nutrition().kcal, 0, this.locale)} kcal`,
   );
-  dataIncompleteOrInvalid = computed(
-    () => !hasMacroDistribution(this.nutrition()),
-  );
-
-  legend = computed((): Record<string, ChartLegendElement> =>
-    buildNutritionLegend(this.nutrition()),
-  );
+  readonly chartData = computed(() => {
+    const slices = energyDistribution(this.nutrition()) ?? [
+      { weight: PLACEHOLDER_VALUE, color: PLACEHOLDER_COLOR },
+    ];
+    return {
+      data: slices.map((slice) => slice.weight),
+      backgroundColor: slices.map((slice) => slice.color),
+    };
+  });
 
   @ViewChild('canvas')
   readonly canvas: ElementRef<HTMLCanvasElement> | undefined;
@@ -53,12 +51,18 @@ export class MacroChartComponent implements OnDestroy, AfterViewInit {
   chart: Chart | null = null;
 
   constructor() {
-    effect(() => {
-      const nutrition = this.nutrition();
-      const legend = this.legend();
-      const dataIncompleteOrInvalid = this.dataIncompleteOrInvalid();
+    this.createChartUpdateEffect();
+  }
 
-      this.updateChart(nutrition, legend, dataIncompleteOrInvalid);
+  private createChartUpdateEffect(): void {
+    effect(() => {
+      const projection = this.chartData();
+      const chart = this.chart;
+      const dataSet = chart?.data.datasets[0];
+      if (chart == null || dataSet == null) return;
+      dataSet.data = projection.data;
+      dataSet.backgroundColor = projection.backgroundColor;
+      chart.update();
     });
   }
 
@@ -66,82 +70,16 @@ export class MacroChartComponent implements OnDestroy, AfterViewInit {
     Chart.register(DoughnutController, ArcElement);
     const canvasElement = this.canvas?.nativeElement;
     if (canvasElement != undefined) {
-      this.createChart(
-        canvasElement,
-        this.nutrition(),
-        this.legend(),
-        this.dataIncompleteOrInvalid(),
-      );
+      this.chart = new Chart(canvasElement, {
+        type: 'doughnut',
+        options: { cutout: '70%' },
+        data: { datasets: [{ ...this.chartData(), borderWidth: 0 }] },
+      });
     }
   }
 
   ngOnDestroy(): void {
     this.chart?.destroy();
     this.chart = null;
-  }
-
-  private updateChart(
-    nutrition: NutritionSummary,
-    legend: Record<string, ChartLegendElement>,
-    dataIncompleteOrInvalid: boolean,
-  ): void {
-    const chart = this.chart;
-    const dataSet = chart?.data.datasets[0];
-    if (chart == null || dataSet == null) return;
-
-    dataSet.data = this.getChartData(nutrition, dataIncompleteOrInvalid);
-    dataSet.backgroundColor = this.getChartColors(
-      legend,
-      dataIncompleteOrInvalid,
-    );
-    chart.update();
-  }
-
-  private createChart(
-    canvas: HTMLCanvasElement,
-    nutrition: NutritionSummary,
-    legend: Record<string, ChartLegendElement>,
-    dataIncompleteOrInvalid: boolean,
-  ): void {
-    this.chart = new Chart(canvas, {
-      type: 'doughnut',
-      options: {
-        cutout: '70%',
-      },
-      data: {
-        datasets: [
-          {
-            data: this.getChartData(nutrition, dataIncompleteOrInvalid),
-            backgroundColor: this.getChartColors(
-              legend,
-              dataIncompleteOrInvalid,
-            ),
-            borderWidth: 0,
-          },
-        ],
-      },
-    });
-  }
-
-  private getChartData(
-    nutrition: NutritionSummary,
-    dataIncompleteOrInvalid: boolean,
-  ): number[] {
-    return dataIncompleteOrInvalid
-      ? [PLACEHOLDER_VALUE]
-      : [
-          nutrition.carbs.value ?? 0,
-          nutrition.protein.value ?? 0,
-          nutrition.fat.value ?? 0,
-        ];
-  }
-
-  private getChartColors(
-    legend: Record<string, ChartLegendElement>,
-    dataIncompleteOrInvalid: boolean,
-  ): string[] {
-    return dataIncompleteOrInvalid
-      ? [PLACEHOLDER_COLOR]
-      : [legend['carbs'].color, legend['protein'].color, legend['fat'].color];
   }
 }

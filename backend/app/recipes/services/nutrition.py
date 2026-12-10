@@ -1,21 +1,32 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import Literal, Protocol, assert_never
 
 from app.core.nutrition import NutritionField
-from app.foodstuffs.models.foodstuff import Foodstuff
 from app.foodstuffs.models.unit import Unit
-from app.foodstuffs.schemas.foodstuff import FoodstuffSummaryOut
-from app.recipes.models.recipe import Ingredient
-from app.recipes.schemas.nutrition import (
-    ExactNutrition,
-    MinimumNutrition,
-    NutrientResult,
-    UnknownNutrition,
-)
-from app.recipes.schemas.proposal import ResolvedProposalFoodstuffFields
 
-NutritionFoodstuff = Foodstuff | FoodstuffSummaryOut | ResolvedProposalFoodstuffFields
+
+class NutritionFoodstuff(Protocol):
+    @property
+    def unit(self) -> Unit: ...
+    @property
+    def kcal(self) -> Decimal | None: ...
+    @property
+    def carbs(self) -> Decimal | None: ...
+    @property
+    def protein(self) -> Decimal | None: ...
+    @property
+    def fat(self) -> Decimal | None: ...
+    @property
+    def fiber(self) -> Decimal | None: ...
+
+
+class NutritionIngredient(Protocol):
+    @property
+    def amount(self) -> Decimal: ...
+    @property
+    def foodstuff(self) -> NutritionFoodstuff: ...
 
 
 @dataclass(frozen=True)
@@ -24,46 +35,67 @@ class ResolvedNutritionIngredient:
     foodstuff: NutritionFoodstuff
 
 
-def total_nutrition(
-    ingredients: Sequence[Ingredient | ResolvedNutritionIngredient],
-    attribute: NutritionField,
-) -> NutrientResult:
-    total = Decimal(0)
-    known = 0
-    for ingredient in ingredients:
-        value = _nutrition_value(ingredient.foodstuff, attribute)
-        if value is None:
-            continue
-        known += 1
-        if ingredient.foodstuff.unit in (Unit.G, Unit.ML):
-            total += ingredient.amount * value / Decimal(100)
-        else:
-            total += ingredient.amount * value
-    if known == 0:
-        return UnknownNutrition(status="unknown", value=None)
-    if known < len(ingredients):
-        return MinimumNutrition(status="minimum", value=total)
-    return ExactNutrition(status="exact", value=total)
+@dataclass(frozen=True)
+class NutrientResult:
+    status: Literal["exact", "minimum", "unknown"]
+    value: Decimal | None
 
 
-def per_serving(total: NutrientResult, servings: int) -> NutrientResult:
-    if total.status == "unknown":
-        return total
-    value = total.value / Decimal(servings)
-    if total.status == "minimum":
-        return MinimumNutrition(status="minimum", value=value)
-    return ExactNutrition(status="exact", value=value)
+@dataclass(frozen=True)
+class NutritionSummary:
+    kcal: NutrientResult
+    carbs: NutrientResult
+    protein: NutrientResult
+    fat: NutrientResult
+    fiber: NutrientResult
+
+
+def nutrition_per_serving(
+    ingredients: Sequence[NutritionIngredient], servings: int
+) -> NutritionSummary:
+    def calculate(attribute: NutritionField) -> NutrientResult:
+        total = Decimal(0)
+        known = 0
+        for ingredient in ingredients:
+            value = _nutrition_value(ingredient.foodstuff, attribute)
+            if value is None:
+                continue
+            known += 1
+            factor = (
+                Decimal(100)
+                if ingredient.foodstuff.unit in (Unit.G, Unit.ML)
+                else Decimal(1)
+            )
+            total += ingredient.amount * value / factor
+        if known == 0:
+            return NutrientResult(status="unknown", value=None)
+        return NutrientResult(
+            status="exact" if known == len(ingredients) else "minimum",
+            value=total / Decimal(servings),
+        )
+
+    return NutritionSummary(
+        kcal=calculate("kcal"),
+        carbs=calculate("carbs"),
+        protein=calculate("protein"),
+        fat=calculate("fat"),
+        fiber=calculate("fiber"),
+    )
 
 
 def _nutrition_value(
     foodstuff: NutritionFoodstuff, attribute: NutritionField
 ) -> Decimal | None:
-    if attribute == "kcal":
-        return foodstuff.kcal
-    if attribute == "carbs":
-        return foodstuff.carbs
-    if attribute == "protein":
-        return foodstuff.protein
-    if attribute == "fat":
-        return foodstuff.fat
-    return foodstuff.fiber
+    match attribute:
+        case "kcal":
+            return foodstuff.kcal
+        case "carbs":
+            return foodstuff.carbs
+        case "protein":
+            return foodstuff.protein
+        case "fat":
+            return foodstuff.fat
+        case "fiber":
+            return foodstuff.fiber
+        case _:
+            assert_never(attribute)
