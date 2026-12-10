@@ -82,6 +82,7 @@ export function recipeArtifact(
       amount,
       foodstuff: {
         imageId: foodstuff.imageId,
+        category: foodstuff.category,
         name: foodstuff.name,
         details: foodstuff.details,
         brand: foodstuff.brand,

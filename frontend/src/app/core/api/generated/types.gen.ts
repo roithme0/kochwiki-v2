@@ -29,6 +29,11 @@ export type ExactNutrition = {
 };
 
 /**
+ * FoodstuffCategory
+ */
+export type FoodstuffCategory = 'FRUIT' | 'VEGETABLES' | 'EGGS_AND_DAIRY' | 'COLD_CUTS_AND_CHEESE' | 'BREAD_SPREADS_AND_CEREALS' | 'PANTRY_AND_SPECIALTIES' | 'FROZEN' | 'SPICES' | 'BEVERAGES';
+
+/**
  * FoodstuffCreate
  */
 export type FoodstuffCreate = {
@@ -40,6 +45,7 @@ export type FoodstuffCreate = {
      * Carbs
      */
     carbs?: number | string | null;
+    category?: FoodstuffCategory | null;
     /**
      * Details
      */
@@ -83,6 +89,7 @@ export type FoodstuffDetailOut = {
      * Carbs
      */
     carbs: number | null;
+    category: FoodstuffCategory | null;
     /**
      * Details
      */
@@ -142,6 +149,7 @@ export type FoodstuffOut = {
      * Carbs
      */
     carbs: number | null;
+    category: FoodstuffCategory | null;
     /**
      * Details
      */
@@ -197,6 +205,7 @@ export type FoodstuffSummaryOut = {
      * Carbs
      */
     carbs: number | null;
+    category: FoodstuffCategory | null;
     /**
      * Details
      */
@@ -248,6 +257,7 @@ export type FoodstuffUpdate = {
      * Carbs
      */
     carbs?: number | string | null;
+    category?: FoodstuffCategory | null;
     /**
      * Details
      */

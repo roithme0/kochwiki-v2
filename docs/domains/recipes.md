@@ -22,7 +22,13 @@
 - Publishing an edit to the active version creates a new active version; the previous one becomes historical.
 - Publishing a draft makes that same version active; the previous active version becomes historical. Other drafts remain drafts.
 - Proposals are private to their creator. Creating, refining, and saving a proposal requires ownership of the source lineage.
-- Saving a proposal creates a draft in the source lineage and adds any temporary foodstuffs to the owner's [catalogue](foodstuffs.md). Unsaved proposals are lost on backend restart.
+- Saving a proposal creates a draft in the source lineage and adds any temporary foodstuffs to the owner's [catalogue](foodstuffs.md) with their proposed categories. Unsaved proposals are lost on backend restart.
+
+## Ingredient order
+
+Read-only ingredient lists follow a fixed shopping order, with foodstuff names sorted alphabetically within each category. Uncategorized ingredients come last. The list has no category headings, and the recipe editor keeps the saved ingredient order.
+
+Saved recipe versions, including historical versions, use the foodstuffs’ current categories. Recipe chat previews use the categories captured in the presentation.
 
 ## Serving display
 

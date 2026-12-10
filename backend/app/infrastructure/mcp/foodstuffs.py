@@ -128,6 +128,7 @@ def register_foodstuff_tools(server: MCPServer, services: MCPServices) -> None:
     def create_foodstuff(foodstuff: FoodstuffCreate) -> FoodstuffOut:
         """Persist a new foodstuff in the caller's catalogue.
 
+        Choose the category using kochwiki://reference/foodstuff-categories.
         Returns the complete saved entry with its assigned ID and recipe references.
         """
         with foodstuff_write_transaction("creation") as session:

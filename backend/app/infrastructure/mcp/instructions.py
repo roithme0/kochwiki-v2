@@ -24,4 +24,5 @@ relevant resources, including applicable linked references and workflows.
 - Researching nutrition: kochwiki://workflows/nutrition-research
 - Choosing foodstuff names, brands or details: kochwiki://reference/foodstuff-naming
 - Choosing storage units or converting nutrition: kochwiki://reference/foodstuff-units
+- Categorizing new foodstuffs: kochwiki://reference/foodstuff-categories
 """
