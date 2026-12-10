@@ -12,12 +12,13 @@ form {
 }
 
 .fields {
-  gap: 0.75rem;
+  gap: 1rem 0.5rem;
 }
 
 .required-fields {
   display: grid;
-  gap: 0.75rem;
+  align-items: start;
+  gap: 0.5rem;
 }
 
 mat-card-content {

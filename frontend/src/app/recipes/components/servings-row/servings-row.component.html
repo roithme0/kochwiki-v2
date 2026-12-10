@@ -5,6 +5,7 @@
     decrementLabel="Portionen verringern"
     incrementLabel="Portionen erhöhen"
     [value]="servings()"
+    [editing]="editing()"
     [min]="servingsMin"
     [max]="servingsMax"
     (valueChange)="setServings($event)"

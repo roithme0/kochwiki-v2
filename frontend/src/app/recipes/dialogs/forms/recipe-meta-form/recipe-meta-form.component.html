@@ -1,5 +1,9 @@
 <div class="meta-fields-wrapper" [formGroup]="metaFormGroup()">
-  <mat-form-field appearance="outline" floatLabel="always">
+  <mat-form-field
+    class="inset-form-field"
+    appearance="outline"
+    floatLabel="always"
+  >
     <mat-label>Name</mat-label>
     <input matInput formControlName="name" />
     @if (

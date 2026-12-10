@@ -6,8 +6,13 @@
   min-height: 2.25rem;
   color: tokens.$high-emphasis-font-color;
   background: tokens.$inset-surface-background;
+  border: 1px solid transparent;
   border-radius: tokens.$inset-surface-radius;
   overflow: hidden;
+}
+
+.stepper.editing {
+  border-color: tokens.$editable-surface-border-color;
 }
 
 button,

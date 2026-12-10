@@ -21,6 +21,7 @@ export class IntegerStepperComponent implements AfterViewInit, OnChanges {
   readonly max = input.required<number>();
   readonly stepSize = input(1);
   readonly allowEmpty = input(false);
+  readonly editing = input(false);
   readonly unit = input('');
   readonly label = input.required<string>();
   readonly decrementLabel = input.required<string>();

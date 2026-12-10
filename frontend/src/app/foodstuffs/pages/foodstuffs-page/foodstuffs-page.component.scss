@@ -1,7 +1,7 @@
 @use '../../../../styles/style-tokens' as tokens;
-@use '../../../../styles/page-background';
-@use '../../../../styles/search-bar';
-@use '../../../../styles/scroll-fade';
+@use '../../../../styles/shared/page-background';
+@use '../../../../styles/shared/search-bar';
+@use '../../../../styles/shared/scroll-fade';
 
 :host {
   /* stretch hole page */

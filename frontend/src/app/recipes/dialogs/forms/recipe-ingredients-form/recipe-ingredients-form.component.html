@@ -1,5 +1,6 @@
 <div class="ingredients-mat-step" [formGroup]="ingredientsFormGroup()">
   <app-servings-row
+    [editing]="true"
     [servings]="ingredientsFormGroup().controls.servings.value"
     (servingsChange)="setServings($event)"
   />

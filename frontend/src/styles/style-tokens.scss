@@ -21,13 +21,14 @@ $container-box-shadow: var(--mdc-elevated-card-container-elevation);
 $row-surface-background: color-mix(in srgb, $base-container-color 90%, black);
 $row-surface-radius: 0.5rem;
 $row-surface-padding: 0.5rem 1rem;
-
-$inset-surface-background: color-mix(
+$inset-surface-background: #51473f;
+$inset-surface-background-dark: #403831;
+$inset-surface-radius: 0.375rem;
+$editable-surface-border-color: color-mix(
   in srgb,
-  $high-emphasis-font-color 15%,
+  $high-emphasis-font-color 30%,
   transparent
 );
-$inset-surface-radius: 0.375rem;
 
 $transform-duration: 0.5s;
 

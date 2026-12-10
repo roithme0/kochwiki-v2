@@ -1,5 +1,5 @@
 @use '@angular/material' as mat;
-@use './style-tokens' as tokens;
+@use '../style-tokens' as tokens;
 
 $height: 56px;
 $icon-size: 28px;
@@ -17,16 +17,16 @@ $icon-size: 28px;
   .search-field {
     width: 100%;
     border-radius: 0.75rem;
-    background-color: color-mix(
+    background: color-mix(
       in srgb,
-      var(--app-neutral-container-color) 90%,
+      tokens.$inset-surface-background-dark 90%,
       transparent
     );
 
     @include mat.form-field-overrides(
       (
         outlined-container-shape: 0.75rem,
-        outlined-outline-color: tokens.$medium-emphasis-font-color,
+        outlined-outline-color: tokens.$editable-surface-border-color,
         outlined-hover-outline-color: tokens.$high-emphasis-font-color,
         outlined-focus-outline-color: tokens.$high-emphasis-font-color,
         outlined-input-text-color: tokens.$high-emphasis-font-color,
