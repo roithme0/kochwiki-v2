@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     tags:
-      - 'v*'
+      - "v*"
 
 permissions:
   contents: read
@@ -17,28 +17,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
+      - name: Set up backend
+        uses: ./.github/actions/setup-backend
+
+      - name: Set up frontend
+        uses: ./.github/actions/setup-frontend
         with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-
-      - name: Install backend dependencies
-        run: |
-          python -m venv backend/.venv
-          backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
-
-      - name: Install frontend dependencies
-        working-directory: frontend
-        env:
-          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm ci
+          npm-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install Chromium for browser component tests
         working-directory: frontend
@@ -72,7 +57,7 @@ jobs:
             image: roithme0/kochwiki-v2-backend
             context: ./backend
             dockerfile: ./backend/Dockerfile
-            build_args: ''
+            build_args: ""
           - name: frontend
             image: roithme0/kochwiki-v2-frontend
             context: ./frontend
@@ -161,27 +146,13 @@ jobs:
           path: .e2e-identity-provider
           persist-credentials: false
 
-      - uses: actions/setup-node@v6
+      - name: Set up backend
+        uses: ./.github/actions/setup-backend
+
+      - name: Set up frontend
+        uses: ./.github/actions/setup-frontend
         with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-
-      - name: Install backend dependencies
-        run: |
-          python -m venv backend/.venv
-          backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
-
-      - name: Install frontend dependencies
-        run: npm ci
-        working-directory: frontend
-        env:
-          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          npm-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install Chromium and browser dependencies
         run: npx playwright install --with-deps chromium

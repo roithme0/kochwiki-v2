@@ -1,0 +1,22 @@
+name: Set up frontend
+description: Set up Node.js and install frontend dependencies
+inputs:
+  npm-token:
+    description: Token for installing frontend packages
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: "24"
+        cache: npm
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Install frontend dependencies
+      shell: bash
+      working-directory: frontend
+      env:
+        NPM_TOKEN: ${{ inputs.npm-token }}
+      run: npm ci
