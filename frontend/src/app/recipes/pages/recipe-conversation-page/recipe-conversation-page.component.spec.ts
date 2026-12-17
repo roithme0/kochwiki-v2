@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { MacroChartComponent } from '../../../core/components/macro-chart/macro-chart.component';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import {
   ActivatedRoute,
   convertToParamMap,
@@ -9,12 +10,15 @@ import {
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   HttpSessionTransport,
+  SessionHttpError,
   type SessionEvent,
 } from '@roithme0/chat-ui/conversation';
+import { ChatUiComponent } from '@roithme0/chat-ui/ui';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ActiveUserService } from '../../../core/services/active-user.service';
 import { PageHeaderService } from '../../../core/services/page-header.service';
+import { ProfileBackendService } from '../../../core/services/profile-backend.service';
 import { SnackBarService } from '../../../core/services/snack-bar.service';
 import {
   conversationProposal,
@@ -59,6 +63,7 @@ function configureTestModule(
     RecipeBackendService,
     'getRecipeVersion' | 'saveRecipeProposal' | 'notifyRecipesChanged'
   >,
+  profile: Pick<ProfileBackendService, 'getProfile' | 'updateProfile'>,
 ): void {
   TestBed.configureTestingModule({
     providers: [
@@ -86,6 +91,10 @@ function configureTestModule(
       },
       { provide: PageHeaderService, useValue: { updateHeader: vi.fn() } },
       {
+        provide: ProfileBackendService,
+        useValue: profile,
+      },
+      {
         provide: SnackBarService,
         useValue: { open: vi.fn().mockReturnValue({ dismiss: vi.fn() }) },
       },
@@ -95,7 +104,7 @@ function configureTestModule(
   TestBed.overrideComponent(MacroChartComponent, { set: { template: '' } });
 }
 
-async function setup(proposalData = conversationProposal()) {
+function mountConversation(source = conversationRecipe()) {
   let deliver: ((event: SessionEvent | undefined) => void) | undefined;
   const pending: SessionEvent[] = [];
 
@@ -139,15 +148,22 @@ async function setup(proposalData = conversationProposal()) {
     .mockImplementation(observe);
   const read = vi.spyOn(HttpSessionTransport.prototype, 'readSession');
   const submit = vi.spyOn(HttpSessionTransport.prototype, 'submitPrompt');
-  const source = conversationRecipe();
   const save = vi.fn().mockResolvedValue(source);
   const get = vi.fn().mockResolvedValue(source);
   const notify = vi.fn();
-  configureTestModule(source, {
-    getRecipeVersion: get,
-    saveRecipeProposal: save,
-    notifyRecipesChanged: notify,
-  });
+  const getProfile = vi
+    .fn<ProfileBackendService['getProfile']>()
+    .mockResolvedValue({ agent_note: null });
+  const updateProfile = vi.fn<ProfileBackendService['updateProfile']>();
+  configureTestModule(
+    source,
+    {
+      getRecipeVersion: get,
+      saveRecipeProposal: save,
+      notifyRecipesChanged: notify,
+    },
+    { getProfile, updateProfile },
+  );
   const fixture = TestBed.createComponent(RecipeConversationPageComponent);
   const host = fixture.nativeElement as HTMLElement;
 
@@ -158,13 +174,14 @@ async function setup(proposalData = conversationProposal()) {
     });
   }
 
-  await settle(() => stream.mock.calls.length === 1);
-  push(event(proposalData));
-  await settle(() => cards(host).length === 2);
+  const chat = (): ChatUiComponent =>
+    fixture.debugElement.query(By.directive(ChatUiComponent))
+      .componentInstance as ChatUiComponent;
+
   return {
     fixture,
     host,
-    proposalData,
+    chat,
     push,
     settle,
     source,
@@ -175,7 +192,17 @@ async function setup(proposalData = conversationProposal()) {
     stream,
     read,
     submit,
+    getProfile,
+    updateProfile,
   };
+}
+
+async function setup(proposalData = conversationProposal()) {
+  const mounted = mountConversation();
+  await mounted.settle(() => mounted.stream.mock.calls.length === 1);
+  mounted.push(event(proposalData));
+  await mounted.settle(() => cards(mounted.host).length === 2);
+  return { ...mounted, proposalData };
 }
 
 function cards(host: HTMLElement): HTMLElement[] {
@@ -357,5 +384,181 @@ describe('conversation recipe snapshots', () => {
     ).toBe(false);
     expect(v.create).toHaveBeenCalledTimes(1);
     expect(v.get).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('saved profile preferences in recipe conversations', () => {
+  it('reads the saved note for each new chat and keeps existing turns in their session', async () => {
+    const v = mountConversation();
+    const original = structuredClone(v.source);
+    const initialNote = 'Vegetarisch\nPilze sind okay.';
+    const updatedNote = 'Keine Pilze.';
+    v.getProfile.mockResolvedValue({ agent_note: initialNote });
+    v.submit.mockResolvedValue({ kind: 'accepted' });
+    v.create
+      .mockResolvedValueOnce({
+        session_id: 'session',
+        expires_at: '2099-01-01T00:00:00Z',
+      })
+      .mockResolvedValueOnce({
+        session_id: 'session-2',
+        expires_at: '2099-01-01T00:00:00Z',
+      })
+      .mockResolvedValueOnce({
+        session_id: 'session-3',
+        expires_at: '2099-01-01T00:00:00Z',
+      });
+
+    await v.settle(() => v.stream.mock.calls.length === 1);
+    v.push(event(conversationProposal()));
+    await v.settle(() => !v.chat().composerDisabled());
+    expect(v.getProfile).toHaveBeenCalledExactlyOnceWith(1);
+    const first = v.create.mock.calls[0][0];
+    expect(first?.initial_context).toEqual({
+      source: original,
+      profile_preference: initialNote,
+    });
+    expect(first?.artifact_capabilities?.map(({ type }) => type)).toEqual([
+      'json',
+      'kochwiki-foodstuff',
+      'kochwiki-recipe',
+      'kochwiki-nutrition',
+    ]);
+
+    v.getProfile.mockResolvedValue({ agent_note: updatedNote });
+    const acknowledge = vi.fn();
+    v.chat().messageSubmitted.emit({
+      text: 'Mach eine Variante mit Hähnchen.',
+      acknowledge,
+    });
+    await v.settle(() => acknowledge.mock.calls.length === 1);
+    expect(v.submit).toHaveBeenCalledExactlyOnceWith(
+      'session',
+      'Mach eine Variante mit Hähnchen.',
+    );
+    expect(v.create).toHaveBeenCalledTimes(1);
+    expect(v.getProfile).toHaveBeenCalledTimes(1);
+
+    v.push({ kind: 'error', reason: 'unknown' });
+    await v.settle(
+      () =>
+        v.chat().conversationStatus()?.action?.label ===
+        'Neue Unterhaltung starten',
+    );
+    const confirm = vi
+      .spyOn(window, 'confirm')
+      .mockReturnValueOnce(false)
+      .mockReturnValue(true);
+    v.chat().statusActionTriggered.emit('new-session');
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(v.create).toHaveBeenCalledTimes(1);
+    expect(v.getProfile).toHaveBeenCalledTimes(1);
+    v.chat().statusActionTriggered.emit('new-session');
+    await v.settle(() => v.stream.mock.calls.length === 2);
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(v.getProfile.mock.calls).toEqual([[1], [1]]);
+    expect(v.create.mock.calls[1][0]).toEqual({
+      artifact_capabilities: first?.artifact_capabilities,
+      initial_context: { source: original, profile_preference: updatedNote },
+    });
+
+    v.getProfile.mockResolvedValue({ agent_note: null });
+    v.push({ kind: 'error', reason: 'unknown' });
+    await v.settle(
+      () => v.chat().conversationStatus()?.action?.id === 'new-session',
+    );
+    v.chat().statusActionTriggered.emit('new-session');
+    await v.settle(() => v.stream.mock.calls.length === 3);
+    expect(v.getProfile.mock.calls).toEqual([[1], [1], [1]]);
+    expect(v.create.mock.calls[2][0]?.initial_context).toEqual({
+      source: original,
+    });
+    expect(v.updateProfile).not.toHaveBeenCalled();
+    expect(v.source).toEqual(original);
+  });
+
+  it('offers retry on a failed profile read without creating a session', async () => {
+    const v = mountConversation();
+    v.getProfile.mockRejectedValueOnce(new Error('Profile unavailable'));
+
+    await v.settle(() =>
+      v.host.textContent.includes(
+        'Die Unterhaltung konnte nicht gestartet werden.',
+      ),
+    );
+    expect(v.getProfile).toHaveBeenCalledExactlyOnceWith(1);
+    expect(v.create).not.toHaveBeenCalled();
+    expect(v.chat().conversationStatus()?.action).toEqual({
+      id: 'new-session',
+      label: 'Erneut versuchen',
+    });
+
+    v.getProfile.mockResolvedValue({ agent_note: 'Aktuelle Notiz' });
+    v.chat().statusActionTriggered.emit('new-session');
+    await v.settle(() => v.stream.mock.calls.length === 1);
+    expect(v.getProfile.mock.calls).toEqual([[1], [1]]);
+    expect(v.create.mock.calls[0][0]?.initial_context).toEqual({
+      source: v.source,
+      profile_preference: 'Aktuelle Notiz',
+    });
+  });
+
+  it('reports the existing chat-start error when the full context is rejected', async () => {
+    const source = conversationRecipe();
+    const ingredient = source.ingredients[0];
+    const step = source.steps[0];
+    source.ingredients = Array.from({ length: 99 }, (_, offset) => ({
+      ...ingredient,
+      id: offset + 1,
+      index: offset + 1,
+      foodstuff: {
+        ...ingredient.foodstuff,
+        id: offset + 1,
+        details: 'D'.repeat(250),
+        brand: 'M'.repeat(100),
+      },
+    }));
+    while (JSON.stringify({ source }).length < 63_000) {
+      const index = source.steps.length + 1;
+      source.steps.push({
+        ...step,
+        id: index,
+        index,
+        description: 'S'.repeat(200),
+      });
+    }
+    const original = structuredClone(source);
+    const note = 'V'.repeat(2_000);
+    expect(JSON.stringify({ source }).length).toBeLessThan(64_000);
+    expect(
+      JSON.stringify({ source, profile_preference: note }).length,
+    ).toBeGreaterThan(64_000);
+    const v = mountConversation(source);
+    v.getProfile.mockResolvedValue({ agent_note: note });
+    v.create.mockRejectedValue(new SessionHttpError(400, 'invalid_input'));
+
+    await v.settle(() =>
+      v.host.textContent.includes(
+        'Die Unterhaltung konnte nicht gestartet werden.',
+      ),
+    );
+    expect(v.create.mock.calls[0][0]?.initial_context).toEqual({
+      source: original,
+      profile_preference: note,
+    });
+    expect(v.chat().conversationStatus()?.action).toEqual({
+      id: 'new-session',
+      label: 'Erneut versuchen',
+    });
+    v.chat().statusActionTriggered.emit('new-session');
+    await v.settle(() => v.create.mock.calls.length === 2);
+    expect(v.create.mock.calls[1][0]?.initial_context).toEqual(
+      v.create.mock.calls[0][0]?.initial_context,
+    );
+    expect(v.stream).not.toHaveBeenCalled();
+    expect(v.updateProfile).not.toHaveBeenCalled();
+    expect(v.save).not.toHaveBeenCalled();
+    expect(v.notify).not.toHaveBeenCalled();
+    expect(source).toEqual(original);
   });
 });

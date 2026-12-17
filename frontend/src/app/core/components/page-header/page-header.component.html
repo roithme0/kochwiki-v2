@@ -53,9 +53,9 @@
     </button>
 
     <mat-menu #userOptionsMenu="matMenu">
-      <div class="user-options-display_name" aria-label="Aktiver Benutzer">
+      <button mat-menu-item type="button" routerLink="/profile">
         {{ activeUserService.activeUser()?.display_name }}
-      </div>
+      </button>
       <button mat-menu-item disabled>
         <span class="user-options-action">
           <span>Helles Design</span>

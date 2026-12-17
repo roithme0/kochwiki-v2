@@ -11,6 +11,15 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
   },
   {
+    path: 'profile',
+    loadComponent: () =>
+      import('./core/pages/profile-page/profile-page.component').then(
+        ({ ProfilePageComponent }) => ProfilePageComponent,
+      ),
+    title: 'Profil',
+    canActivate: [AuthGuard],
+  },
+  {
     path: 'foodstuffs',
     loadComponent: () =>
       import('./foodstuffs/pages/foodstuffs-page/foodstuffs-page.component').then(

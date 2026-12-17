@@ -19,6 +19,7 @@ import {
   SessionController,
   SessionViewState,
   HttpSessionTransport,
+  type SessionTransport,
 } from '@roithme0/chat-ui/conversation';
 import {
   ChatArtifact,
@@ -31,6 +32,7 @@ import {
 } from '@roithme0/chat-ui/ui';
 import { ActiveUserService } from '../../../core/services/active-user.service';
 import { PageHeaderService } from '../../../core/services/page-header.service';
+import { ProfileBackendService } from '../../../core/services/profile-backend.service';
 import { RecipeBackendService } from '../../services/recipe-backend.service';
 import { RecipePresentationComponent } from '../../components/recipe-presentation/recipe-presentation.component';
 import {
@@ -92,6 +94,7 @@ export class RecipeConversationPageComponent {
   private readonly header = inject(PageHeaderService);
   private readonly recipes = inject(RecipeBackendService);
   private readonly activeUser = inject(ActiveUserService);
+  private readonly profile = inject(ProfileBackendService);
   private readonly router = inject(Router);
   private readonly snackbar = inject(SnackBarService);
   private readonly dictationSnackbar = inject(MatSnackBar);
@@ -279,8 +282,23 @@ export class RecipeConversationPageComponent {
         'kochwiki',
         `${encodeURIComponent(user.issuer)}:${encodeURIComponent(user.subject)}`,
       );
+      const recipeTransport: SessionTransport = {
+        createSession: async () => {
+          const { agent_note } = await this.profile.getProfile(user.id);
+          if (!this.isCurrent(generation, userId)) {
+            throw new DOMException(
+              'Session creation was cancelled',
+              'AbortError',
+            );
+          }
+          return transport.createSession(mapSessionInput(source, agent_note));
+        },
+        readSession: transport.readSession.bind(transport),
+        submitPrompt: transport.submitPrompt.bind(transport),
+        observeSession: transport.observeSession.bind(transport),
+      };
       const controller = new SessionController(
-        transport,
+        recipeTransport,
         (state) => {
           if (this.isCurrent(generation, userId)) this.view.set(state);
         },
@@ -289,9 +307,7 @@ export class RecipeConversationPageComponent {
       this.controller = controller;
       this.view.set(controller.state);
       this.phase.set('ready');
-      await this.zone.runOutsideAngular(() =>
-        controller.start(mapSessionInput(source)),
-      );
+      await this.zone.runOutsideAngular(() => controller.start());
     } catch (error: unknown) {
       if (!this.isCurrent(generation, userId)) return;
       this.phase.set(

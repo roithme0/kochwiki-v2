@@ -1,0 +1,37 @@
+<main>
+  <mat-form-field
+    appearance="outline"
+    floatLabel="always"
+    class="inset-form-field"
+  >
+    <mat-label>Notiz für den Assistenten</mat-label>
+    <textarea
+      #note
+      matInput
+      rows="8"
+      [disabled]="!loaded() || saving()"
+      [value]="loaded() ? draft() : ''"
+      (input)="draft.set(note.value)"
+    ></textarea>
+  </mat-form-field>
+  @if (invalid()) {
+    <app-error-hint
+      >Die Notiz darf bis zu {{ noteLimit }} Zeichen gültigen Text
+      enthalten.</app-error-hint
+    >
+  }
+  @if (error() === 'load') {
+    <app-error-hint>Die Notiz konnte nicht geladen werden.</app-error-hint>
+    <button mat-button type="button" (click)="load()">Erneut versuchen</button>
+  } @else if (error() === 'save') {
+    <app-error-hint>Die Notiz konnte nicht gespeichert werden.</app-error-hint>
+  }
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="!canSave()"
+    (click)="save()"
+  >
+    Speichern
+  </button>
+</main>
