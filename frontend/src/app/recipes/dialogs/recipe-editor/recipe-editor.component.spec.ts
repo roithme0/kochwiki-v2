@@ -6,7 +6,7 @@ import {
   ingredientMinIndex,
   stepLimit,
   stepMinIndex,
-} from '../../../core/api/recipe-write-rules';
+} from '../../../core/api/rules/recipe-write-rules';
 import { foodstuffSummary } from '../../../testing/foodstuff.fixtures';
 import { recipeVersionOut } from '../../../testing/recipe.fixtures';
 import type { StepFormControls } from '../forms/recipe-preparation-form/recipe-preparation-form.component';

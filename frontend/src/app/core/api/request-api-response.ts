@@ -8,7 +8,7 @@ export async function requestApiResponse<T>(
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   url: string,
   schema: ZodMiniType<T>,
-  options: { body?: unknown } = {},
+  options: { body?: unknown; headers?: Record<string, string> } = {},
 ): Promise<T> {
   const body = await firstValueFrom(
     httpClient.request<unknown>(method, url, options),

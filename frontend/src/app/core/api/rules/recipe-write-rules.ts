@@ -1,11 +1,11 @@
-import contract from './generated/openapi.json';
-import { parseDecimalRule } from './decimal-validation';
+import contract from '../generated/openapi.json';
+import { parseDecimalRule } from '../validation/decimal-validation';
 import {
   zIngredientWrite,
   zRecipeVersionWrite,
   zStepWrite,
-} from './generated/zod.gen';
-import { getTextLimits } from './api-text-validation';
+} from '../generated/zod.gen';
+import { getTextLimits } from '../validation/api-text-validation';
 
 const schemas = contract.components.schemas;
 

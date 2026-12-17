@@ -1,12 +1,12 @@
-@if (phase() === 'ready') {
+@if (state.phase() === 'ready') {
   <ng-template #recipeRenderer let-payload let-artifact="artifact">
-    @if (isRecipePresentation(payload)) {
-      @if (recipeProposalId(artifact.metadata)) {
+    @if (state.isRecipePresentation(payload)) {
+      @if (state.recipeProposalId(artifact.metadata)) {
         <button
           mat-flat-button
           class="proposal-save"
-          [disabled]="savePending()"
-          (click)="saveProposal(artifact.metadata)"
+          [disabled]="state.savePending()"
+          (click)="state.saveProposal(artifact.metadata)"
         >
           Als Entwurf speichern
         </button>
@@ -18,15 +18,15 @@
     }
   </ng-template>
   <ng-template #foodstuffRenderer let-payload>
-    @if (isFoodstuffPresentation(payload)) {
+    @if (state.isFoodstuffPresentation(payload)) {
       <app-foodstuff-presentation [foodstuff]="payload" />
     }
   </ng-template>
   <ng-template #nutritionRenderer let-payload>
-    @if (isNutritionPresentation(payload)) {
+    @if (state.isNutritionPresentation(payload)) {
       <app-nutrition-card
         [nutrition]="payload"
-        [basis]="nutritionBasisLabel(payload.basis)"
+        [basis]="state.nutritionBasisLabel(payload.basis)"
       />
     }
   </ng-template>
@@ -36,25 +36,25 @@
     bannerDescription="Beschreibe, was du verbessern möchtest. Vorschläge verändern dein Rezept nicht. Du kannst sie als neue Entwürfe speichern."
     composerPlaceholder="Was möchtest du verbessern?"
     mascotAssetPath="chat-ui/images"
-    [turns]="turns()"
-    [usage]="usage()"
-    [model]="model()"
-    [dictation]="dictation"
-    [dictationContextKey]="dictationContextKey()"
+    [turns]="state.turns()"
+    [usage]="state.usage()"
+    [model]="state.model()"
+    [dictation]="state.dictation"
+    [dictationContextKey]="state.dictationContextKey()"
     [artifactRenderers]="{
-      'kochwiki-recipe': artifactRenderer(recipeRenderer),
-      'kochwiki-foodstuff': artifactRenderer(foodstuffRenderer),
-      'kochwiki-nutrition': artifactRenderer(nutritionRenderer),
+      'kochwiki-recipe': state.artifactRenderer(recipeRenderer),
+      'kochwiki-foodstuff': state.artifactRenderer(foodstuffRenderer),
+      'kochwiki-nutrition': state.artifactRenderer(nutritionRenderer),
     }"
-    [composerDisabled]="view().composerDisabled"
-    [composerEditingDisabled]="view().composerEditingDisabled"
-    [conversationStatus]="view().status"
-    (messageSubmitted)="submit($event)"
-    (statusActionTriggered)="performAction($event)"
+    [composerDisabled]="state.view().composerDisabled"
+    [composerEditingDisabled]="state.view().composerEditingDisabled"
+    [conversationStatus]="state.view().status"
+    (messageSubmitted)="state.submit($event)"
+    (statusActionTriggered)="state.performAction($event)"
   />
 } @else {
   <div class="initial-state" role="status">
-    @switch (phase()) {
+    @switch (state.phase()) {
       @case ('waiting-for-user') {
         <p>Bitte melde dich an, bevor du eine Unterhaltung startest.</p>
         <a mat-button routerLink="/signed-out">Anmelden</a>
@@ -64,12 +64,12 @@
       }
       @case ('error') {
         <p>Rezept und Lebensmittel konnten nicht geladen werden.</p>
-        <button mat-button (click)="load()">Erneut versuchen</button>
+        <button mat-button (click)="state.load()">Erneut versuchen</button>
       }
       @case ('unavailable') {
         <p>Diese Rezeptversion ist nicht zum Verbessern verfügbar.</p>
       }
     }
-    <a mat-button [routerLink]="back()">Zurück zum Rezept</a>
+    <a mat-button [routerLink]="state.back()">Zurück zum Rezept</a>
   </div>
 }

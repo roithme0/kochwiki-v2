@@ -6,7 +6,7 @@ export class PageHeader {
   readonly backButton: Locator;
   readonly homeButton: Locator;
   readonly userOptionsButton: Locator;
-  readonly activeUser: Locator;
+  readonly userOptionsMenu: Locator;
   readonly signOutMenuItem: Locator;
 
   constructor(page: Page) {
@@ -24,11 +24,8 @@ export class PageHeader {
       name: 'Benutzeroptionen öffnen',
       exact: true,
     });
-    const userOptionsMenu = page.getByRole('menu');
-    this.activeUser = userOptionsMenu.getByLabel('Aktiver Benutzer', {
-      exact: true,
-    });
-    this.signOutMenuItem = userOptionsMenu.getByRole('menuitem', {
+    this.userOptionsMenu = page.getByRole('menu');
+    this.signOutMenuItem = this.userOptionsMenu.getByRole('menuitem', {
       name: 'Abmelden',
       exact: true,
     });
@@ -36,8 +33,9 @@ export class PageHeader {
 
   async expectActiveUser(name: string): Promise<void> {
     await this.userOptionsButton.click();
-    await expect(this.activeUser).toBeVisible();
-    await expect(this.activeUser).toHaveText(name);
+    await expect(
+      this.userOptionsMenu.getByRole('menuitem', { name, exact: true }),
+    ).toBeVisible();
   }
 
   async signOut(): Promise<void> {

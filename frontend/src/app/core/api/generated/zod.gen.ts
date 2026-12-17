@@ -80,6 +80,20 @@ export const zMinimumNutrition = z.strictObject({
 });
 
 /**
+ * ProfileOut
+ */
+export const zProfileOut = z.object({
+    agent_note: z.nullable(z.string())
+});
+
+/**
+ * ProfileUpdate
+ */
+export const zProfileUpdate = z.object({
+    agent_note: z.string().check(z.maxLength(2000), z.regex(/^[^\x00]*$/))
+});
+
+/**
  * RecipeImageDimensionsOut
  */
 export const zRecipeImageDimensionsOut = z.strictObject({

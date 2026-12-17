@@ -1,4 +1,7 @@
-import { servingsMin, servingsMax } from '../../../core/api/recipe-write-rules';
+import {
+  servingsMin,
+  servingsMax,
+} from '../../../core/api/rules/recipe-write-rules';
 import { Component, input, output } from '@angular/core';
 import { IntegerStepperComponent } from '../../../core/components/integer-stepper/integer-stepper.component';
 

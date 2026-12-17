@@ -1,4 +1,4 @@
-import { NativeNumberValidationDirective } from '../../api/native-number-validation.directive';
+import { NativeNumberValidationDirective } from '../../api/validation/native-number-validation.directive';
 import { Component, computed, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import type { FormControl } from '@angular/forms';

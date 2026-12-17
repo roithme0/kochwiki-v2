@@ -1,6 +1,6 @@
-import contract from './generated/openapi.json';
-import { parseDecimalRule } from './decimal-validation';
-import type { DecimalRule } from './decimal-validation';
+import contract from '../generated/openapi.json';
+import { parseDecimalRule } from '../validation/decimal-validation';
+import type { DecimalRule } from '../validation/decimal-validation';
 
 const schemas = contract.components.schemas;
 

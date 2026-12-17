@@ -9,7 +9,7 @@ Keep your recipes and foodstuffs together, see nutrition per serving, and explor
 - **Recipes that evolve:** organize ingredients and preparation steps, explore drafts, and keep previous versions.
 - **Your foodstuff catalogue:** manage your own foods, brands, images, and nutrition values for use across your recipes.
 - **Nutrition per serving:** see energy and macronutrients, with missing values clearly distinguished from zero.
-- **AI-assisted improvements:** discuss recipe changes, review suggestions, and save them as drafts. Requires a connected AI service.
+- **AI-assisted improvements:** discuss recipe changes, review suggestions, and save them as drafts. Select your name in the account menu to save preferences for new recipe chats. Requires a connected AI service.
 
 ## Documentation
 
