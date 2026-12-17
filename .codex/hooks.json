@@ -5,7 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node C:/Code/kochwiki-v2/.codex/validate.mts --start",
+            "command": "python -B \"$(git rev-parse --show-toplevel)/scripts/validation/codex_hook.py\"",
+            "commandWindows": "python -B (Join-Path (git rev-parse --show-toplevel) 'scripts/validation/codex_hook.py')",
             "timeout": 30,
             "statusMessage": "Recording validation inputs"
           }
@@ -17,9 +18,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node C:/Code/kochwiki-v2/.codex/validate.mts --stop",
+            "command": "python -B \"$(git rev-parse --show-toplevel)/scripts/validation/codex_hook.py\" --groups format lint contract backend frontend",
+            "commandWindows": "python -B (Join-Path (git rev-parse --show-toplevel) 'scripts/validation/codex_hook.py') --groups format lint contract backend frontend",
             "timeout": 2400,
-            "statusMessage": "Formatting changed files and running app, tooling, and shared tooling checks; isolated E2E skipped"
+            "statusMessage": "Formatting changed files and running lint, API contract, tooling, and app checks"
           }
         ]
       }

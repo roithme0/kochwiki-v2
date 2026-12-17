@@ -33,7 +33,7 @@ jobs:
         run: docker compose -f deployment/tests/docker-compose-test.yml up -d --wait db
 
       - name: Validate all non-E2E groups
-        run: node .agents/validation/run.mts --no-format
+        run: python -B scripts/validation/validate.py --groups lint contract backend frontend
 
       - name: Upload browser component failure diagnostics
         if: failure()
@@ -181,7 +181,7 @@ jobs:
           done
 
       - name: Run isolated E2E
-        run: node .agents/validation/run.mts --no-format --group e2e --prebuilt-images --ci-prerequisite-contracts
+        run: python -B scripts/validation/validate.py --groups e2e:prebuilt
         env:
           IDENTITY_PROVIDER_REPOSITORY: ${{ github.workspace }}/.e2e-identity-provider
 

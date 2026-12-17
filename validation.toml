@@ -1,0 +1,65 @@
+[[phases.format]]
+name = "frontend"
+executable = "node"
+args = [".agents/validation/frontend.mts", "--format"]
+cwd = "."
+
+[[phases.format]]
+name = "backend"
+executable = "node"
+args = [".agents/validation/backend.mts", "--format"]
+cwd = "."
+
+[[phases.lint]]
+name = "eslint"
+executable = "node"
+args = ["node_modules/eslint/bin/eslint.js", ".", "../.agents/validation", "../.codex", "--max-warnings=0"]
+cwd = "frontend"
+
+[[phases.lint]]
+name = "stylelint"
+executable = "node"
+args = ["node_modules/stylelint/bin/stylelint.mjs", "src/**/*.{css,scss}", "--max-warnings=0"]
+cwd = "frontend"
+
+[[phases.lint]]
+name = "backend"
+executable = "node"
+args = [".agents/validation/backend.mts", "--lint"]
+cwd = "."
+
+[[phases.contract]]
+name = "openapi"
+executable = "node"
+args = ["scripts/kochwiki-contract.mjs", "--check"]
+cwd = "frontend"
+
+[[phases.backend]]
+name = "tooling"
+executable = "node"
+args = [".agents/validation/test.mts", "--group", "tooling"]
+cwd = "."
+
+[[phases.backend]]
+name = "pytest"
+executable = "node"
+args = [".agents/validation/test.mts", "--group", "backend"]
+cwd = "."
+
+[[phases.frontend]]
+name = "app"
+executable = "node"
+args = ["scripts/test.mts", "--watch=false"]
+cwd = "frontend"
+
+[[phases.frontend]]
+name = "browser"
+executable = "node"
+args = ["scripts/test.mts", "--configuration", "browser", "--watch=false"]
+cwd = "frontend"
+
+[[phases.e2e]]
+name = "prebuilt"
+executable = "node"
+args = [".agents/validation/e2e.mts", "--prebuilt-images"]
+cwd = "."

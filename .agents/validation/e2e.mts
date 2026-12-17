@@ -2,29 +2,8 @@ import { mkdir, mkdtemp, access, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import {
-  fingerprint,
-  git,
-  runCheck,
-  type ValidationProfile,
-} from './shared.mts';
+import { git, runCheck } from './shared.mts';
 
-export const inputs = [
-  'frontend/',
-  'backend/',
-  'deployment/tests/docker-compose-e2e.yml',
-  'deployment/tests/docker-compose-e2e.override.yml',
-  'deployment/tests/e2e-user.json',
-  'deployment/tests/identity-provider.ref',
-  'deployment/tests/prepare-e2e-identity.sh',
-  'deployment/gateway/',
-  'deployment/garage/',
-  'deployment/postgres/',
-  '.editorconfig',
-  '.gitattributes',
-  '.codex/',
-  '.agents/validation/',
-];
 const compose = [
   'compose',
   '--project-name',
@@ -132,6 +111,22 @@ export async function testE2E(
     ...process.env,
     IDENTITY_PROVIDER_REPOSITORY: repository,
   };
+  const runCompose = (
+    label: string,
+    args: string[],
+    log: string,
+    timeout: number,
+  ) =>
+    run(
+      root,
+      label,
+      [...composeCommand, ...args],
+      join(cache, log),
+      timeout,
+      'docker',
+      undefined,
+      composeEnv,
+    );
   try {
     await run(
       root,
@@ -142,11 +137,9 @@ export async function testE2E(
       'docker',
     );
     if (prebuiltImages) {
-      await run(
-        root,
+      await runCompose(
         'Infrastructure image pull',
         [
-          ...composeCommand,
           'pull',
           'db',
           'identity-provider',
@@ -154,18 +147,13 @@ export async function testE2E(
           'file-storage-init',
           'gateway',
         ],
-        join(cache, 'infrastructure-pull.log'),
+        'infrastructure-pull.log',
         180_000,
-        'docker',
-        undefined,
-        composeEnv,
       );
     }
-    await run(
-      root,
+    await runCompose(
       'Docker build and startup',
       [
-        ...composeCommand,
         'up',
         '-d',
         ...(prebuiltImages ? ['--no-build', '--pull', 'never'] : ['--build']),
@@ -174,42 +162,24 @@ export async function testE2E(
         '180',
         '--force-recreate',
       ],
-      join(cache, 'docker.log'),
+      'docker.log',
       900_000,
-      'docker',
-      undefined,
-      composeEnv,
     );
     await waitForServices([
       'http://localhost:8026/realms/master/.well-known/openid-configuration',
     ]);
-    await run(
-      root,
+    await runCompose(
       'Shared identity configuration and test account',
-      [
-        ...composeCommand,
-        'exec',
-        '-T',
-        'identity-provider',
-        'bash',
-        '/opt/e2e/prepare.sh',
-      ],
-      join(cache, 'identity-provider.log'),
+      ['exec', '-T', 'identity-provider', 'bash', '/opt/e2e/prepare.sh'],
+      'identity-provider.log',
       180_000,
-      'docker',
-      undefined,
-      composeEnv,
     );
     // Nginx must resolve upstream addresses again after container replacement.
-    await run(
-      root,
+    await runCompose(
       'Gateway restart',
-      [...composeCommand, 'restart', 'gateway'],
-      join(cache, 'gateway.log'),
+      ['restart', 'gateway'],
+      'gateway.log',
       60_000,
-      'docker',
-      undefined,
-      composeEnv,
     );
     await waitForServices([baseURL, `${baseURL}/api/meta/version`, issuerURL]);
     await run(
@@ -228,26 +198,17 @@ export async function testE2E(
       },
     );
   } catch (error: unknown) {
-    for (const [command, name] of [
-      ['ps', 'services'],
-      ['logs', 'services-logs'],
-    ]) {
+    const diagnostics = {
+      services: ['ps', '--all'],
+      'services-logs': ['logs', '--no-color', '--tail', '2000'],
+    };
+    for (const [name, args] of Object.entries(diagnostics)) {
       try {
-        await run(
-          root,
+        await runCompose(
           'E2E failure diagnostics',
-          [
-            ...composeCommand,
-            command,
-            ...(command === 'logs'
-              ? ['--no-color', '--tail', '2000']
-              : ['--all']),
-          ],
-          join(cache, `${name}.log`),
+          args,
+          `${name}.log`,
           30_000,
-          'docker',
-          undefined,
-          composeEnv,
         );
       } catch (diagnosticError: unknown) {
         await writeFile(
@@ -258,28 +219,6 @@ export async function testE2E(
     }
     throw error;
   }
-}
-
-export function e2eProfile(root: string): ValidationProfile {
-  return {
-    scope: 'e2e',
-    policy: {
-      label: 'End-to-end',
-      formatter: 'Formatter',
-      success: 'Isolated Docker preparation and Playwright passed.',
-      retry:
-        'end-to-end validation: node .agents/validation/e2e.mts from the repository root',
-    },
-    dependencies: (cache) => ({
-      reuseSuccess: false,
-      fingerprint: () =>
-        fingerprint(root, inputs, ['frontend/node_modules/.package-lock.json']),
-      hasChanges: () =>
-        git(root, ['status', '--porcelain', '-z', '--', ...inputs]).length > 0,
-      format: () => Promise.resolve({ checked: [], formatted: [] }),
-      test: () => testE2E(root, cache),
-    }),
-  };
 }
 
 if (
