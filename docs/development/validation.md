@@ -42,16 +42,19 @@ The default database URL is `postgresql+psycopg://test:test@localhost:5433/kochw
 
 ## Combined validation
 
-Run `node .agents/validation/run.mts` to format changed files, lint, check generated API contract freshness, and run all non-E2E test groups. For the default run, install the [test prerequisites](#test-prerequisites).
-
-| Option | Effect |
-| --- | --- |
-| `--scope frontend` or `--scope backend` | Limits formatting and linting. Contract freshness and test selection are independent of scope. |
-| `--no-format` | Skips formatting. Lint, contract freshness, and selected tests still run. |
-| `--group NAME` | Selects a full test group or alias. Repeat to combine groups. Use `--group all` to include [E2E](end-to-end-tests.md). |
-
-For example, this lints the frontend, checks contract freshness, and runs the full frontend app test group without formatting.
+Install the shared runner from [the pinned requirements file](../../requirements-validation.txt). Run the install again when the pin changes, even if the package version stays the same.
 
 ```sh
-node .agents/validation/run.mts --scope frontend --no-format --group frontend-app
+python -m pip install --force-reinstall -r requirements-validation.txt
 ```
+
+The [validation configuration](../../validation.toml) defines the available checks. Install the [test prerequisites](#test-prerequisites) before running all non-E2E checks.
+
+```sh
+ai-setup-validate --list
+ai-setup-validate --groups format lint contract backend frontend
+```
+
+Omit `format` to run the same checks as CI. Select individual commands with `phase:name`, such as `lint:eslint` or `frontend:app`. The `backend:tooling` command runs the shared test groups for validation and app tooling. Use the [test-only commands](#tests-only) to filter by file or case and the [E2E guide](end-to-end-tests.md) for a local isolated run. CI selects `e2e:prebuilt` after the non-E2E checks and image build succeed.
+
+Launch Codex with the installed `ai-setup-validation-hook` on PATH and review the [hook definitions](../../.codex/hooks.json) with `/hooks`. The hooks record the worktree at prompt submission and run the non-E2E checks with formatting at Stop if the Git-visible state changes. Formatting considers staged, unstaged, and non-ignored untracked files across the worktree.

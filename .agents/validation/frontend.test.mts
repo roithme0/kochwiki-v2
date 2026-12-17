@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, rename, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fingerprint, formatFrontend, frontendRequire } from './frontend.mts';
+import { formatFrontend, frontendRequire } from './frontend.mts';
 
 const { ESLint } = frontendRequire('eslint') as typeof import('eslint');
 const frontend = resolve(
@@ -19,32 +19,6 @@ const textLintConfig = {
     parserOptions: { disallowAutomaticSingleRunInference: true },
   },
 };
-
-void test('fingerprints include new, changed, renamed, and deleted inputs but exclude caches', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'kochwiki-v2-lint-'));
-  const frontend = join(root, 'frontend');
-  await mkdir(join(frontend, '.angular/cache'), { recursive: true });
-  await mkdir(join(frontend, '.codex-validation'), { recursive: true });
-  await writeFile(
-    join(frontend, '.gitignore'),
-    '.angular/cache/\n.codex-validation/\n',
-  );
-  await writeFile(join(frontend, 'source.ts'), 'export const value = 1;');
-  execFileSync('git', ['init', '-q'], { cwd: root });
-  execFileSync('git', ['add', 'frontend/source.ts'], { cwd: root });
-  const initial = await fingerprint(root);
-  await writeFile(join(frontend, '.angular/cache/state.json'), '{}');
-  await writeFile(join(frontend, '.codex-validation/state.json'), '{}');
-  assert.equal(await fingerprint(root), initial);
-  await writeFile(join(frontend, 'source.ts'), 'export const value = 2;');
-  const edited = await fingerprint(root);
-  assert.notEqual(edited, initial);
-  await writeFile(join(frontend, 'new.ts'), 'export const added = true;');
-  const added = await fingerprint(root);
-  assert.notEqual(added, edited);
-  await rename(join(frontend, 'source.ts'), join(frontend, 'renamed.ts'));
-  assert.notEqual(await fingerprint(root), added);
-});
 
 void test('configuration checks typed code, external and inline templates, and scripts', async () => {
   const frontend = resolve(

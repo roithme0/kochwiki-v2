@@ -1,3 +1,35 @@
+[project]
+name = "kochwiki-backend"
+version = "0.0.0"
+requires-python = ">=3.13"
+dependencies = [
+    "alembic",
+    "boto3",
+    "pillow",
+    "fastapi",
+    "mcp==2.2.0",
+    "psycopg[binary]",
+    "pydantic>=2,<3",
+    "pydantic-settings",
+    "sqlalchemy",
+    "uvicorn[standard]",
+    "httpx",
+    "pgvector",
+    "tzdata",
+    "pyjwt[crypto]",
+    "opentelemetry-instrumentation-fastapi==0.66b0",
+    "opentelemetry-sdk==1.45.0",
+    "opentelemetry-exporter-otlp-proto-http==1.45.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "boto3-stubs[s3]",
+    "black==26.10.1",
+    "ruff==0.17.6",
+]
+
 [tool.black]
 required-version = "26.10.1"
 target-version = ["py313"]

@@ -46,6 +46,17 @@ docker compose --env-file deployment/.env -f deployment/docker-compose-common.ym
 docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml logs -f backend
 ```
 
+### Backend dependencies
+
+Declare runtime and development dependencies in `backend/pyproject.toml`. With [uv](https://docs.astral.sh/uv/) installed, regenerate both pinned files from **backend/** after changing dependencies:
+
+```sh
+uv pip compile pyproject.toml --constraint requirements.txt --universal --no-annotate --output-file requirements.txt
+uv pip compile pyproject.toml --group dev --constraint requirements.txt --universal --no-annotate --output-file requirements-dev.txt
+```
+
+Run the commands in order so development dependencies use the runtime pins. Review both generated files and commit them with the declarations.
+
 ## Update the API contract
 
 Set up Python dependencies from **backend/**:
