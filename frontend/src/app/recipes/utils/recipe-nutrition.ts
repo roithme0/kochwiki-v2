@@ -1,10 +1,10 @@
 import type { FoodstuffSummaryOut } from '../../core/api/generated';
-import { validDecimal } from '../../core/api/decimal-validation';
+import { validDecimal } from '../../core/api/validation/decimal-validation';
 import {
   amountRule,
   validFoodstuffId,
   validServings,
-} from '../../core/api/recipe-write-rules';
+} from '../../core/api/rules/recipe-write-rules';
 import type {
   NutritionResult,
   NutritionSummary,

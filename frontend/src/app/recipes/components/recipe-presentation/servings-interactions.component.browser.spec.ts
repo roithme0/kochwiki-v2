@@ -1,6 +1,9 @@
 /// <reference types="node" />
 import { TestBed } from '@angular/core/testing';
-import { servingsMin, servingsMax } from '../../../core/api/recipe-write-rules';
+import {
+  servingsMin,
+  servingsMax,
+} from '../../../core/api/rules/recipe-write-rules';
 import { page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it } from 'vitest';
 import { foodstuffSummary } from '../../../testing/foodstuff.fixtures';

@@ -1,4 +1,4 @@
-import { NativeNumberValidationDirective } from '../../api/native-number-validation.directive';
+import { NativeNumberValidationDirective } from '../../api/validation/native-number-validation.directive';
 import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
 import { type FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';

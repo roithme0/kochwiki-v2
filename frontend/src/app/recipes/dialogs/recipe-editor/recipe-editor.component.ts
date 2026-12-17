@@ -32,7 +32,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import type { RecipeVersionWrite } from '../../../core/api/generated';
-import { textValidator } from '../../../core/api/api-text-validation';
+import { textValidator } from '../../../core/api/validation/api-text-validation';
 import {
   ingredientLimit,
   ingredientMinIndex,
@@ -41,11 +41,11 @@ import {
   validFoodstuffId,
   validPreptime,
   validServings,
-} from '../../../core/api/recipe-write-rules';
+} from '../../../core/api/rules/recipe-write-rules';
 import {
   getTextLimits,
   trimApiWhitespace,
-} from '../../../core/api/api-text-validation';
+} from '../../../core/api/validation/api-text-validation';
 import { zRecipeVersionWrite } from '../../../core/api/generated/zod.gen';
 import { RecipeBackendService } from '../../services/recipe-backend.service';
 import { ImageEditorState } from '../../../core/services/image-editor-state.service';

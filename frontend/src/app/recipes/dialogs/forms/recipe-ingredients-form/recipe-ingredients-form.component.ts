@@ -1,10 +1,10 @@
-import { decimalValidator } from '../../../../core/api/decimal-validation';
+import { decimalValidator } from '../../../../core/api/validation/decimal-validation';
 import {
   amountRule,
   ingredientLimit,
   ingredientMinIndex,
   validFoodstuffId,
-} from '../../../../core/api/recipe-write-rules';
+} from '../../../../core/api/rules/recipe-write-rules';
 import type { OnInit } from '@angular/core';
 import type {
   IngredientOut,
