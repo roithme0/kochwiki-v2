@@ -44,6 +44,9 @@ The default database URL is `postgresql+psycopg://test:test@localhost:5433/kochw
 
 Install the shared runner from [the pinned requirements file](../../requirements-validation.txt). Run the install again when the pin changes, even if the package version stays the same.
 
+The runner repository is private, so local installation requires Git credentials with read access to `roithme0/validation-runner`. CI requires the `VALIDATION_RUNNER_TOKEN` Actions secret with read-only contents access to that repository. GitHub does not normally provide repository secrets to workflows triggered by forked pull requests; do not expose this token to untrusted pull request code.
+
+
 ```sh
 python -m pip install --force-reinstall -r requirements-validation.txt
 ```
