@@ -54,17 +54,26 @@ services:
       STORAGE_BUCKET_FOODSTUFF_IMAGES: foodstuff-images
       STORAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID:?Set GARAGE_ACCESS_KEY_ID in deployment/.env}
       STORAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:?Set GARAGE_SECRET_ACCESS_KEY in deployment/.env}
-      AI_GATEWAY_URL: ${AI_GATEWAY_URL:-}
+      AI_SERVICE_GATEWAY_URL: ${AI_SERVICE_GATEWAY_URL:+http://kochwiki-private-gateway}
       OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: ${OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:-}
       OTEL_METRICS_BEARER_TOKEN: ${OTEL_METRICS_BEARER_TOKEN:-}
-      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_ISSUER: ${OIDC_ISSUER:?Set the HTTPS Keycloak issuer URL}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-kochwiki}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
-      OIDC_CALLBACK_URL: ${OIDC_CALLBACK_URL:-}
+      OIDC_CALLBACK_URL: ${OIDC_CALLBACK_URL:?Set the HTTPS KochWiki callback URL}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
-      OIDC_BACKCHANNEL_URL: ${OIDC_BACKCHANNEL_URL:-}
+      SSL_CERT_FILE: /run/certificate-gateway/ca-bundle.crt
+      OTEL_EXPORTER_OTLP_CERTIFICATE: /run/certificate-gateway/ca-bundle.crt
+      STORAGE_PUBLIC_ORIGIN: ${STORAGE_PUBLIC_ORIGIN:?Set the HTTPS KochWiki origin}
       DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-kochwiki}:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in deployment/.env}@db:5432/${APP_DB_NAME:-kochwiki}
-      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-localhost,localhost:*,127.0.0.1,127.0.0.1:*,[::1],[::1]:*,backend,backend:*}
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-localhost,localhost:*,127.0.0.1,127.0.0.1:*,[::1],[::1]:*,backend,backend:*},kochwiki-gateway,kochwiki-gateway:*
+    volumes:
+      - type: bind
+        source: ${CERTIFICATE_GATEWAY_CA_FILE:?Set the path to the KochWiki CA bundle}
+        target: /run/certificate-gateway/ca-bundle.crt
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       db:
         condition: service_healthy
@@ -76,13 +85,28 @@ services:
   gateway:
     image: nginx:1.25
     environment:
-      AI_GATEWAY_URL: ${AI_GATEWAY_URL:-}
+      AI_SERVICE_GATEWAY_URL: ${AI_SERVICE_GATEWAY_URL:-}
+      TLS_TERMINATING_PROXY_ENABLED: "1"
+      GATEWAY_HTTPS_PORT: ${GATEWAY_HTTPS_PORT:-4433}
     entrypoint: ["/bin/sh", "-c", "sh /etc/nginx/configure-ai-gateway.sh && exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
-    ports:
-      - "${GATEWAY_PORT:-8000}:80"
+    networks:
+      default:
+        aliases:
+          - kochwiki-private-gateway
+          - ${KEYCLOAK_HOST:-auth.home.arpa}
+          - ${OBSERVABILITY_HOST:-observability.home.arpa}
+      certificate-gateway:
+        aliases:
+          - kochwiki-gateway
     volumes:
       - ./gateway/nginx.conf:/etc/nginx/kochwiki-gateway.conf.template:ro
       - ./gateway/configure-ai-gateway.sh:/etc/nginx/configure-ai-gateway.sh:ro
+      - type: bind
+        source: ${CERTIFICATE_GATEWAY_CA_FILE:?Set the path to the KochWiki CA bundle}
+        target: /run/certificate-gateway/ca-bundle.crt
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       backend:
         condition: service_started
@@ -90,3 +114,8 @@ services:
         condition: service_started
       file-storage-init:
         condition: service_completed_successfully
+
+networks:
+  certificate-gateway:
+    external: true
+    name: ${CERTIFICATE_GATEWAY_NETWORK:-certificate-gateway-edge}

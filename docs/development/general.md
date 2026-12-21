@@ -14,9 +14,9 @@ Commands below run from the stated directory. On Windows, use `npm.cmd` if Power
 
 ## Run locally
 
-1. Copy [deployment/.env.example](../../deployment/.env.example) to `deployment/.env` and set `GATEWAY_PORT=8002` to match the frontend development proxy. Follow the [shared configuration](../operation.md#shared-configuration) to set database and Garage credentials.
-2. The UI requires login through an external identity provider. Use `http://localhost:8002` as the application origin for the container UI, or `http://localhost:4202` for frontend live reload. See the [login configuration](../operation.md#login).
-3. If you have an AI service, set `AI_GATEWAY_URL` to an origin reachable from Docker, such as `http://host.docker.internal:8000`. Otherwise, clear the example value. See the [AI integration settings](../operation.md#optional-ai-integration).
+1. Start Certificate Gateway and Identity Provider as separate Compose projects. Configure the local hostnames and trust Caddy's public root as described in the gateway README.
+2. Copy [deployment/.env.example](../../deployment/.env.example) to `deployment/.env`. Set database and Garage credentials, the OIDC client secret, and the CA bundle path. See the [shared configuration](../operation.md#shared-configuration).
+3. If you run the AI Service, the two gateways communicate over the shared gateway network. If you develop without it, set `AI_SERVICE_GATEWAY_URL` empty. See the [AI integration settings](../operation.md#optional-ai-integration).
 
 4. From the **repository root**:
 
@@ -24,18 +24,18 @@ Commands below run from the stated directory. On Windows, use `npm.cmd` if Power
    docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml up --build -d
    ```
 
-Open `http://localhost:8002` for the container UI. Database migrations run when the backend starts.
+Open `https://kochwiki.home.arpa:4433` or the KochWiki URL configured in Caddy. Database migrations run when the backend starts.
 
 ### Frontend live reload
 
-Keep the local stack running. From **frontend/**:
+Keep the local stack running. Copy [frontend/.env.example](../../frontend/.env.example) to `frontend/.env` and adjust the gateway URLs if you use different names or ports. Set `NODE_EXTRA_CA_CERTS` in your shell to the absolute path to Caddy's public `root.crt` before starting Node. From **frontend/**:
 
 ```sh
 npm ci
 npm start
 ```
 
-Open `http://localhost:4202`. API and storage requests proxy to port 8002. Configure login for port 4202 as described above so it returns to the dev server. For AI conversations, copy [frontend/.env.example](../../frontend/.env.example) to `frontend/.env` and set `AI_GATEWAY_URL` to the service origin reachable from the host. Backend embeddings still use `deployment/.env`.
+Open `http://localhost:4202`. API and storage requests go through Caddy. To use login and logout with live reload, set `OIDC_CALLBACK_URL=http://localhost:4202/api/auth/callback` in `deployment/.env` and register that callback and `http://localhost:4202/signed-out` in Keycloak. KochWiki trusts the callback origin for authenticated changes. If you also make authenticated requests from the Caddy-served frontend during live reload, add its HTTPS origin to `CSRF_TRUSTED_ORIGINS`. Keep the issuer and storage origin on HTTPS. Frontend AI requests use `frontend/.env`, while backend embeddings use `deployment/.env`.
 
 ### Backend changes and debugging
 
@@ -43,6 +43,7 @@ The container has no live reload. From the **repository root**, rebuild after ba
 
 ```sh
 docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml up --build -d backend
+docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml restart gateway
 docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml logs -f backend
 ```
 

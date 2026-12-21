@@ -190,7 +190,7 @@ def main() -> None:
     environment = os.environ.copy()
     try:
         for mode in ("controlled", "unset", "unresolved", "unreachable"):
-            environment["AI_GATEWAY_URL"] = {
+            environment["AI_SERVICE_GATEWAY_URL"] = {
                 "controlled": "http://host.docker.internal:18991", "unset": "",
                 "unresolved": "http://ai-relay-does-not-exist.invalid:18991",
                 "unreachable": "http://host.docker.internal:18990",
@@ -207,7 +207,7 @@ def main() -> None:
                 assert time.monotonic() - started < 12
                 print(f"Nginx {mode}: startup, ordinary routes, bounded AI failure passed", flush=True)
         for mode in ("controlled", "unset", "unresolved", "unreachable"):
-            environment["AI_GATEWAY_URL"] = {
+            environment["AI_SERVICE_GATEWAY_URL"] = {
                 "controlled": "http://127.0.0.1:18991", "unset": "",
                 "unresolved": "http://ai-relay-does-not-exist.invalid:18991",
                 "unreachable": "http://127.0.0.1:18990",

@@ -78,7 +78,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://test:disposable-e2e-db@db:5432/kochwiki_e2e
-      AI_GATEWAY_URL: ""
+      AI_SERVICE_GATEWAY_URL: ""
       OIDC_ISSUER: http://localhost:8026/realms/services
       OIDC_BACKCHANNEL_URL: http://identity-provider:8080/realms/services
       OIDC_ALLOW_INSECURE_HTTP: "true"
@@ -110,7 +110,7 @@ services:
   gateway:
     image: nginx:1.25
     environment:
-      AI_GATEWAY_URL: ""
+      AI_SERVICE_GATEWAY_URL: ""
     entrypoint: [/bin/sh, -c, "sh /etc/nginx/configure-ai-gateway.sh && exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
     ports:
       - "127.0.0.1:9002:80"

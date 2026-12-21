@@ -9,7 +9,7 @@
 
 Load the [common Compose file](../deployment/docker-compose-common.yml) first, then the environment override. Use a separate deployment directory and `.env` per environment. Both environments bind the same relative database and storage paths, so sharing a directory would also share their data.
 
-The gateway defaults to host port `8000`. Set `GATEWAY_PORT` in each environment's `.env` to use a different port. Environments running on the same host need distinct ports.
+Start Certificate Gateway and Identity Provider separately. KochWiki's Nginx gateway joins the shared network as `kochwiki-gateway` and publishes no host port. Set `CERTIFICATE_GATEWAY_NETWORK` to match Caddy when using a nondefault network name.
 
 The [publishing workflow](../.github/workflows/publish-app.yml) publishes versioned images and updates the channel on release tags: `vX.Y.Z` → `latest`, `vX.Y.Z-alpha.N` → `alpha`. It does not deploy them to a host.
 
@@ -22,21 +22,21 @@ Use these settings in `deployment/.env` for both local and deployed stacks. Star
 
 ### Login
 
-- Set `OIDC_ISSUER`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET` to match the external identity provider. The client secret requires at least 32 characters without whitespace. If the backend container needs a different address for the same provider, set `OIDC_BACKCHANNEL_URL`.
+- Set `OIDC_ISSUER`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET` to match the Identity Provider. The backend and browser use the same HTTPS issuer URL. Set `CERTIFICATE_GATEWAY_CA_FILE` to the absolute path of the bundle containing the backend image's system CA certificates and Caddy's public root. The client secret requires at least 32 characters without whitespace.
 - Set `OIDC_CALLBACK_URL` to the application origin plus `/api/auth/callback` and register that URL with the provider. In the identity-provider deployment, include the same origin plus `/signed-out` in `KOCHWIKI_LOGOUT_REDIRECT_URIS` and apply its client configuration. Logout ends the browser's Keycloak SSO session before redirecting, which can affect other applications sharing the session.
 - The callback origin is trusted for authenticated changes. If you also make changes from another frontend origin, add it to `CSRF_TRUSTED_ORIGINS` as an exact HTTP(S) origin. Separate multiple origins with commas. Login and logout still return to the callback origin.
+- Set `KEYCLOAK_HOST`, `OBSERVABILITY_HOST`, and `GATEWAY_HTTPS_PORT` to match the certificate gateway. The KochWiki gateway forwards connections to these names from its private network to Caddy while the backend validates the HTTPS certificates.
 
 ### Optional AI integration
 
-Set `AI_GATEWAY_URL` to the HTTP(S) origin of the external AI service, reachable from both the gateway and backend containers. The gateway forwards AI conversations and transcription requests. The backend requests embeddings for semantic search and embedding refresh. Clearing the setting disables these features in the stack. Configure AI provider credentials in the AI service.
+Set `AI_SERVICE_GATEWAY_URL` to `http://ai-service-gateway` to use the AI Service gateway on the shared gateway network. The KochWiki gateway forwards conversations, transcription, and backend embeddings to that address. Clear `AI_SERVICE_GATEWAY_URL` to disable those features. Configure AI provider credentials in the AI Service.
 
-If the AI service calls Kochwiki's MCP server, configure `MCP_ALLOWED_HOSTS` for the hosts it uses to reach Kochwiki.
+The AI Service gateway calls KochWiki MCP at `http://kochwiki-gateway/mcp/`. The deployment adds that Docker alias to the allowed hosts. Use `MCP_ALLOWED_HOSTS` for any additional hosts.
 
 ## Configure the host
 
 - Install Docker with Compose v2 and retain the `deployment/` directory structure, including gateway, Garage, and PostgreSQL configuration.
-- Put HTTPS termination in front of the HTTP gateway and set `STORAGE_PUBLIC_ORIGIN` to the public HTTPS application origin. Use that origin in the [login configuration](#login).
-- Staging defaults `OIDC_ALLOW_INSECURE_HTTP` to `true`. Set it to `false` when HTTPS is configured.
+- Set `STORAGE_PUBLIC_ORIGIN` to KochWiki's external HTTPS origin in Caddy. Use that origin in the [login configuration](#login).
 
 ## Deploy or update
 
@@ -83,9 +83,9 @@ Session records contain ID tokens with identity claims; restrict database and ba
 | --- | --- |
 | Backend does not start | Backend migration logs, database health, and database credentials. |
 | Images fail | `file-storage-init` exit status, Garage health, storage credentials, and `STORAGE_PUBLIC_ORIGIN`. |
-| Login fails | Provider availability, registered callback, client credentials, and backchannel connectivity. |
-| AI requests fail | `AI_GATEWAY_URL` and external service connectivity; an empty URL disables the direct AI gateway route with 503. |
-| Semantic search is unavailable | `AI_GATEWAY_URL`, connectivity from the backend, and AI service embedding logs. |
+| Login fails | HTTPS issuer URL and CA trust in the backend, registered callback, and client credentials. |
+| AI requests fail | `AI_SERVICE_GATEWAY_URL` and external service connectivity; an empty URL disables the direct AI gateway route with 503. |
+| Semantic search is unavailable | `AI_SERVICE_GATEWAY_URL`, connectivity from the backend, and AI service embedding logs. |
 
 Use Compose logs for diagnosis.
 
