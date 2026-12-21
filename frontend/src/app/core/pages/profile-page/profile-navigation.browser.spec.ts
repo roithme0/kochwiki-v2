@@ -8,12 +8,13 @@ import { TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { routes } from '../../../app.routes';
 import type { UserOut } from '../../api/generated';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { ActiveUserService } from '../../services/active-user.service';
 import { BackendMetaService } from '../../services/backend-meta.service';
+import { ProfileBackendService } from '../../services/profile-backend.service';
 
 @Component({
   imports: [PageHeaderComponent, RouterOutlet],
@@ -65,11 +66,17 @@ it('shows the signed-in user’s account menu actions', async () => {
   await expect
     .element(menu.getByRole('menuitem', { name: 'Abmelden' }))
     .toBeEnabled();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(menu).not.toBeInTheDocument();
   http.verify();
 });
 
 it('opens the signed-in user’s profile from their account menu item', async () => {
   const { fixture, router, http, ensureSession } = setup();
+  const getProfile = vi.spyOn(
+    TestBed.inject(ProfileBackendService),
+    'getProfile',
+  );
 
   await page.getByRole('button', { name: 'Benutzeroptionen öffnen' }).click();
   fixture.detectChanges();
@@ -83,6 +90,7 @@ it('opens the signed-in user’s profile from their account menu item', async ()
   const request = http.expectOne({ method: 'GET', url: '/api/profile' });
   expect(request.request.headers.get('X-KochWiki-Profile-User-Id')).toBe('21');
   request.flush({ agent_note: 'Vegetarisch' });
+  await getProfile.mock.results[0].value;
   await fixture.whenStable();
   fixture.detectChanges();
 

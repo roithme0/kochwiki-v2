@@ -150,6 +150,7 @@ jobs:
           repository: roithme0/identity-provider
           ref: ${{ steps.identity-provider.outputs.revision }}
           path: .e2e-identity-provider
+          token: ${{ secrets.IDENTITY_PROVIDER_READ_TOKEN }}
           persist-credentials: false
 
       - name: Set up backend

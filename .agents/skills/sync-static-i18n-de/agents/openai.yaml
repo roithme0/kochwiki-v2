@@ -1,4 +1,0 @@
-interface:
-  display_name: "Sync Static i18n DE"
-  short_description: "Sync Angular's static German translations"
-  default_prompt: "Use $sync-static-i18n-de to sync and validate the app's static German translations."

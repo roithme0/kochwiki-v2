@@ -6,7 +6,7 @@ def configure_test_environment() -> None:
         "TEST_DATABASE_URL",
         "postgresql+psycopg://test:test@localhost:5433/kochwiki_test",
     )
-    os.environ["AI_GATEWAY_URL"] = ""
+    os.environ["AI_SERVICE_GATEWAY_URL"] = ""
     for variable in (
         "OIDC_ISSUER",
         "OIDC_CLIENT_SECRET",

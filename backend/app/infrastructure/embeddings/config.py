@@ -18,11 +18,11 @@ class EmbeddingSettings(BaseSettings):
         env_file=".env", extra="ignore", hide_input_in_errors=True
     )
 
-    ai_gateway_url: str | None = None
+    ai_service_gateway_url: str | None = None
 
-    @field_validator("ai_gateway_url", mode="before")
+    @field_validator("ai_service_gateway_url", mode="before")
     @classmethod
-    def validate_ai_gateway_url(cls, value: object) -> object:
+    def validate_ai_service_gateway_url(cls, value: object) -> object:
         if isinstance(value, str):
             value = value.strip()
             if not value:
