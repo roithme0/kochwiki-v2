@@ -93,7 +93,7 @@ services:
       default:
         aliases:
           - kochwiki-private-gateway
-          - ${KEYCLOAK_HOST:-auth.home.arpa}
+          - ${IDENTITY_PROVIDER_HOST:-auth.home.arpa}
           - ${OBSERVABILITY_HOST:-observability.home.arpa}
       certificate-gateway:
         aliases:

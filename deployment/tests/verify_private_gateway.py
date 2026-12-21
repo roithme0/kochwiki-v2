@@ -88,7 +88,7 @@ http {
                 "--network",
                 shared,
                 "--network-alias",
-                "certificate-gateway-caddy",
+                "certificate-gateway",
                 "--network-alias",
                 "ai-service-gateway",
                 "-v",

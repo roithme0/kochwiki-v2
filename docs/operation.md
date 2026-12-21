@@ -25,7 +25,7 @@ Use these settings in `deployment/.env` for both local and deployed stacks. Star
 - Set `OIDC_ISSUER`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET` to match the Identity Provider. The backend and browser use the same HTTPS issuer URL. Set `CERTIFICATE_GATEWAY_CA_FILE` to the absolute path of the bundle containing the backend image's system CA certificates and Caddy's public root. The client secret requires at least 32 characters without whitespace.
 - Set `OIDC_CALLBACK_URL` to the application origin plus `/api/auth/callback` and register that URL with the provider. In the identity-provider deployment, include the same origin plus `/signed-out` in `KOCHWIKI_LOGOUT_REDIRECT_URIS` and apply its client configuration. Logout ends the browser's Keycloak SSO session before redirecting, which can affect other applications sharing the session.
 - The callback origin is trusted for authenticated changes. If you also make changes from another frontend origin, add it to `CSRF_TRUSTED_ORIGINS` as an exact HTTP(S) origin. Separate multiple origins with commas. Login and logout still return to the callback origin.
-- Set `KEYCLOAK_HOST`, `OBSERVABILITY_HOST`, and `GATEWAY_HTTPS_PORT` to match the certificate gateway. The KochWiki gateway forwards connections to these names from its private network to Caddy while the backend validates the HTTPS certificates.
+- Set `IDENTITY_PROVIDER_HOST`, `OBSERVABILITY_HOST`, and `GATEWAY_HTTPS_PORT` to match the certificate gateway. The KochWiki gateway forwards connections to these names from its private network to Caddy while the backend validates the HTTPS certificates.
 
 ### Optional AI integration
 

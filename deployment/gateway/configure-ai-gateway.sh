@@ -50,8 +50,8 @@ stream {
     resolver 127.0.0.11 valid=10s ipv6=off;
     server {
         listen ${private_ip}:${GATEWAY_HTTPS_PORT:-4433};
-        set \$caddy certificate-gateway-caddy;
-        proxy_pass \$caddy:${GATEWAY_HTTPS_PORT:-4433};
+        set \$certificate_gateway certificate-gateway;
+        proxy_pass \$certificate_gateway:${GATEWAY_HTTPS_PORT:-4433};
     }
 }
 EOF
