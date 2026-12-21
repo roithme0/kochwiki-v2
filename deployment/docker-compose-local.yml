@@ -26,6 +26,10 @@ services:
       secrets:
         - npm_token
 
+  gateway:
+    environment:
+      KOCHWIKI_FRONTEND_DEV_SERVER: ${KOCHWIKI_FRONTEND_DEV_SERVER:-0}
+
 volumes:
   postgresql-data:
   garage-data:

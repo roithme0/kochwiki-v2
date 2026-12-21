@@ -10,6 +10,11 @@ elif ! printf '%s\n' "$AI_GATEWAY_ORIGIN" | grep -Eq '^https?://([a-zA-Z0-9]([a-
     echo 'AI_SERVICE_GATEWAY_URL must be an http(s) origin without credentials, path, query, or fragment' >&2
     exit 1
 fi
+KOCHWIKI_FRONTEND_ORIGIN=http://frontend:80
+if [ "${KOCHWIKI_FRONTEND_DEV_SERVER:-0}" = 1 ]; then
+    KOCHWIKI_FRONTEND_ORIGIN=http://host.docker.internal:4200
+fi
+
 KOCHWIKI_ABSOLUTE_REDIRECT=on
 KOCHWIKI_HTTP_LISTEN='listen 80;
     listen [::]:80;'
@@ -21,8 +26,8 @@ else
     TLS_TERMINATING_PROXY_ENABLED=0
 fi
 
-export AI_GATEWAY_ORIGIN AI_GATEWAY_ENABLED KOCHWIKI_ABSOLUTE_REDIRECT KOCHWIKI_HTTP_LISTEN TLS_TERMINATING_PROXY_ENABLED
-envsubst '${AI_GATEWAY_ORIGIN} ${AI_GATEWAY_ENABLED} ${KOCHWIKI_ABSOLUTE_REDIRECT} ${KOCHWIKI_HTTP_LISTEN} ${TLS_TERMINATING_PROXY_ENABLED}' < /etc/nginx/kochwiki-gateway.conf.template > /etc/nginx/conf.d/default.conf
+export AI_GATEWAY_ORIGIN AI_GATEWAY_ENABLED KOCHWIKI_FRONTEND_ORIGIN KOCHWIKI_ABSOLUTE_REDIRECT KOCHWIKI_HTTP_LISTEN TLS_TERMINATING_PROXY_ENABLED
+envsubst '${AI_GATEWAY_ORIGIN} ${AI_GATEWAY_ENABLED} ${KOCHWIKI_FRONTEND_ORIGIN} ${KOCHWIKI_ABSOLUTE_REDIRECT} ${KOCHWIKI_HTTP_LISTEN} ${TLS_TERMINATING_PROXY_ENABLED}' < /etc/nginx/kochwiki-gateway.conf.template > /etc/nginx/conf.d/default.conf
 
 if [ "$TLS_TERMINATING_PROXY_ENABLED" = 1 ]; then
     private_ip=$(getent ahostsv4 kochwiki-private-gateway | awk 'NR == 1 {print $1}')

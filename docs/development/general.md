@@ -28,14 +28,22 @@ Open `https://kochwiki.home.arpa:4433` or the KochWiki URL configured in Caddy. 
 
 ### Frontend live reload
 
-Keep the local stack running. Copy [frontend/.env.example](../../frontend/.env.example) to `frontend/.env` and adjust the gateway URLs if you use different names or ports. Set `NODE_EXTRA_CA_CERTS` in your shell to the absolute path to Caddy's public `root.crt` before starting Node. From **frontend/**:
+With the local stack running on Docker Desktop, start Angular from **frontend/** and leave it running:
 
 ```sh
 npm ci
-npm start
+npm start -- --host 127.0.0.1
 ```
 
-Open `http://localhost:4202`. API and storage requests go through Caddy. To use login and logout with live reload, set `OIDC_CALLBACK_URL=http://localhost:4202/api/auth/callback` in `deployment/.env` and register that callback and `http://localhost:4202/signed-out` in Keycloak. KochWiki trusts the callback origin for authenticated changes. If you also make authenticated requests from the Caddy-served frontend during live reload, add its HTTPS origin to `CSRF_TRUSTED_ORIGINS`. Keep the issuer and storage origin on HTTPS. Frontend AI requests use `frontend/.env`, while backend embeddings use `deployment/.env`.
+Set `KOCHWIKI_FRONTEND_DEV_SERVER=1` in `deployment/.env` and recreate the KochWiki gateway from the **repository root**:
+
+```sh
+docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml up -d --no-deps --force-recreate gateway
+```
+
+Open `https://kochwiki.home.arpa:4433` in the Chrome instance configured for the local gateway. KochWiki's gateway forwards frontend requests and the live-reload WebSocket to Angular on port `4200`. It still handles `/api`, `/storage`, and `/ai`, so the HTTPS login and logout URLs in the regular local configuration also work during frontend development. If you use a custom KochWiki hostname, add it to the local `serve` configuration's `allowedHosts` in [frontend/angular.json](../../frontend/angular.json).
+
+Set `KOCHWIKI_FRONTEND_DEV_SERVER=0` and rerun the gateway command to switch back to the built frontend.
 
 ### Backend changes and debugging
 
