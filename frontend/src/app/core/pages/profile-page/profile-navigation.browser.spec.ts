@@ -8,7 +8,7 @@ import { TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { routes } from '../../../app.routes';
 import type { UserOut } from '../../api/generated';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
@@ -66,6 +66,8 @@ it('shows the signed-in user’s account menu actions', async () => {
   await expect
     .element(menu.getByRole('menuitem', { name: 'Abmelden' }))
     .toBeEnabled();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(menu).not.toBeInTheDocument();
   http.verify();
 });
 
