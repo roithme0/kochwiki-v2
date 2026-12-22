@@ -139,6 +139,7 @@ http {
             )
             docker("network", "connect", "--alias", "kochwiki-gateway", shared, gateway)
             docker("start", gateway)
+            docker("restart", gateway)
             client = """import socket, ssl, time, urllib.request
 for _ in range(50):
     try:
