@@ -1,16 +1,6 @@
 name: kochwiki-v2-staging
 
 services:
-  file-storage:
-    volumes:
-      - ./garage/data:/var/lib/garage/data
-      - ./garage/meta:/var/lib/garage/meta
-
-  db:
-    volumes:
-      - ./postgres/data:/var/lib/postgresql/data
-      - ./postgres/init-kochwiki.sh:/docker-entrypoint-initdb.d/10-kochwiki.sh:ro
-
   backend:
     image: roithme0/kochwiki-v2-backend:alpha
     environment:

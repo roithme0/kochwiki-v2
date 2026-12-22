@@ -9,6 +9,8 @@ services:
       RUST_LOG: info,garage_api_common::generic_server=off
     volumes:
       - ./garage/garage.toml:/etc/garage.toml:ro
+      - ./garage/data:/var/lib/garage/data
+      - ./garage/meta:/var/lib/garage/meta
     healthcheck:
       test: ["CMD", "/garage", "status"]
       interval: 5s
@@ -35,6 +37,9 @@ services:
   db:
     image: pgvector/pgvector:0.8.2-pg16
     restart: unless-stopped
+    volumes:
+      - ./postgres/data:/var/lib/postgresql/data
+      - ./postgres/init-kochwiki.sh:/docker-entrypoint-initdb.d/10-kochwiki.sh:ro
     environment:
       POSTGRES_DB: ${APP_DB_NAME:-kochwiki}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deployment/.env}

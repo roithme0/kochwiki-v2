@@ -26,6 +26,8 @@ Commands below run from the stated directory. On Windows, use `npm.cmd` if Power
 
 Open `https://kochwiki.home.arpa:4433` or the KochWiki URL configured in Caddy. Database migrations run when the backend starts.
 
+Local PostgreSQL data and Garage objects and metadata live in `deployment/postgres/data/pgdata/`, `deployment/garage/data/`, and `deployment/garage/meta/`. Their contents are ignored by Git. Existing installations using the former named volumes start with empty data directories after this change; migrate both the database and Garage data together before starting the updated stack if you need to retain them. The old volumes are not removed automatically.
+
 ### Frontend live reload
 
 With the local stack running on Docker Desktop, start Angular from **frontend/** and leave it running:
