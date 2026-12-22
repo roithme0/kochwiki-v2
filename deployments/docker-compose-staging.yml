@@ -1,0 +1,14 @@
+name: kochwiki-v2-staging
+
+services:
+  backend:
+    image: roithme0/kochwiki-v2-backend:alpha
+    environment:
+      DEPLOYMENT_ENVIRONMENT_NAME: staging
+
+  frontend:
+    image: roithme0/kochwiki-v2-frontend:alpha
+
+networks:
+  certificate-gateway:
+    name: ${CERTIFICATE_GATEWAY_NETWORK:-certificate-gateway-staging}

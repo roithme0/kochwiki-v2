@@ -39,7 +39,7 @@ void test('readiness waits for every service and reports unavailable endpoints',
 void test('provider checkout must match the pin and have clean configuration', async () => {
   const root = await mkdtemp(join(tmpdir(), 'kochwiki-provider-'));
   const repository = join(root, 'provider');
-  await mkdir(join(root, 'deployment/tests'), { recursive: true });
+  await mkdir(join(root, 'deployments/tests'), { recursive: true });
   await mkdir(join(repository, 'config'), { recursive: true });
   await mkdir(join(repository, 'scripts'), { recursive: true });
   const realm = join(repository, 'config/services-realm.json');
@@ -62,7 +62,7 @@ void test('provider checkout must match the pin and have clean configuration', a
     '-qm',
     'fixture',
   ]);
-  const pin = join(root, 'deployment/tests/identity-provider.ref');
+  const pin = join(root, 'deployments/tests/identity-provider.ref');
   const revision = runGit(['rev-parse', 'HEAD']);
   await writeFile(pin, '0'.repeat(40));
   await assert.rejects(
@@ -105,7 +105,7 @@ void test('missing private package credentials or Playwright reports incomplete 
 void test('E2E uses prebuilt images without app builds or pulls and retains diagnostics', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'kochwiki-e2e-images-'));
   const repository = join(root, 'provider');
-  await mkdir(join(root, 'deployment/tests'), { recursive: true });
+  await mkdir(join(root, 'deployments/tests'), { recursive: true });
   await mkdir(join(repository, 'config'), { recursive: true });
   await mkdir(join(repository, 'scripts'), { recursive: true });
   await writeFile(join(repository, 'config/services-realm.json'), '{}');
@@ -126,7 +126,7 @@ void test('E2E uses prebuilt images without app builds or pulls and retains diag
     { cwd: repository },
   );
   await writeFile(
-    join(root, 'deployment/tests/identity-provider.ref'),
+    join(root, 'deployments/tests/identity-provider.ref'),
     execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repository }),
   );
   const cli = join(root, 'frontend/node_modules/@playwright/test/cli.js');
@@ -175,9 +175,9 @@ void test('E2E uses prebuilt images without app builds or pulls and retains diag
           '--project-name',
           'kochwiki-e2e',
           '-f',
-          'deployment/tests/docker-compose-e2e.yml',
+          'deployments/tests/docker-compose-e2e.yml',
           ...(prebuilt
-            ? ['-f', 'deployment/tests/docker-compose-e2e.override.yml']
+            ? ['-f', 'deployments/tests/docker-compose-e2e.override.yml']
             : []),
         ];
         const commands = calls

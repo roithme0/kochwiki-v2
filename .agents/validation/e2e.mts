@@ -9,7 +9,7 @@ const compose = [
   '--project-name',
   'kochwiki-e2e',
   '-f',
-  'deployment/tests/docker-compose-e2e.yml',
+  'deployments/tests/docker-compose-e2e.yml',
 ];
 const baseURL = 'http://localhost:9002';
 const issuerURL =
@@ -22,7 +22,7 @@ export async function identityProviderRepository(
 ): Promise<string> {
   const repository = resolve(root, configuredRepository);
   const revision = (
-    await readFile(join(root, 'deployment/tests/identity-provider.ref'), 'utf8')
+    await readFile(join(root, 'deployments/tests/identity-provider.ref'), 'utf8')
   ).trim();
   if (!/^[a-f0-9]{40}$/.test(revision))
     throw new Error('Invalid identity-provider revision pin.');
@@ -105,7 +105,7 @@ export async function testE2E(
   }
   const repository = await identityProviderRepository(root);
   const composeCommand = prebuiltImages
-    ? [...compose, '-f', 'deployment/tests/docker-compose-e2e.override.yml']
+    ? [...compose, '-f', 'deployments/tests/docker-compose-e2e.override.yml']
     : compose;
   const composeEnv = {
     ...process.env,

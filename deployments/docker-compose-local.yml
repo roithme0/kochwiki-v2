@@ -1,15 +1,9 @@
 name: kochwiki-v2-local
 
 services:
-  file-storage:
-    volumes:
-      - garage-data:/var/lib/garage/data
-      - garage-meta:/var/lib/garage/meta
-
   db:
-    volumes:
-      - postgresql-data:/var/lib/postgresql/data
-      - ./postgres/init-kochwiki.sh:/docker-entrypoint-initdb.d/10-kochwiki.sh:ro
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
 
   backend:
     build:
@@ -30,11 +24,10 @@ services:
     environment:
       KOCHWIKI_FRONTEND_DEV_SERVER: ${KOCHWIKI_FRONTEND_DEV_SERVER:-0}
 
-volumes:
-  postgresql-data:
-  garage-data:
-  garage-meta:
-
 secrets:
   npm_token:
     file: ../frontend/.npm-token
+
+networks:
+  certificate-gateway:
+    name: ${CERTIFICATE_GATEWAY_NETWORK:-certificate-gateway-local}

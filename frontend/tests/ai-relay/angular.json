@@ -11,7 +11,7 @@
             "browser": "main.ts",
             "tsConfig": "tsconfig.json",
             "index": "index.html",
-            "outputPath": "../../../deployment/tests/angular-build"
+            "outputPath": "../../../deployments/tests/angular-build"
           }
         },
         "serve": {

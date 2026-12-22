@@ -18,7 +18,7 @@ flowchart LR
     Backend -->|embeddings| AI
 ```
 
-Start with the [gateway configuration](../deployment/gateway/nginx.conf) for browser routes and the [embedding client](../backend/app/infrastructure/embeddings/embeddings.py) for backend AI requests. To connect the AI service and identity provider, see [shared configuration](operation.md#shared-configuration).
+Start with the [gateway configuration](../deployments/gateway/nginx.conf) for browser routes and the [embedding client](../backend/app/infrastructure/embeddings/embeddings.py) for backend AI requests. To connect the AI service and identity provider, see [shared configuration](operation.md#shared-configuration).
 
 ## Code map
 
@@ -29,7 +29,7 @@ Start with the [gateway configuration](../deployment/gateway/nginx.conf) for bro
 | [Identity](../backend/app/identity/) | OIDC login, application sessions, and users. Frontend session state starts in [ActiveUserService](../frontend/src/app/core/services/active-user.service.ts). |
 | [Images](../backend/app/images/) | Shared image metadata, transfers, and [upload lifecycle and ownership](../backend/app/images/uploads.py); recipe and foodstuff routes associate images with their records. |
 | [Infrastructure](../backend/app/infrastructure/) | Database sessions, object storage adapters, embedding refresh and semantic search, and [MCP tool registration](../backend/app/infrastructure/mcp/server.py). |
-| [Deployment](../deployment/) | Environment-specific Compose definitions, gateway routing, and storage/database initialization. [Publishing workflow](../.github/workflows/publish-app.yml) builds and publishes application images. |
+| [Deployment](../deployments/) | Environment-specific Compose definitions, gateway routing, and storage/database initialization. [Publishing workflow](../.github/workflows/publish-app.yml) builds and publishes application images. |
 
 Database changes live in [Alembic migrations](../backend/alembic/versions/). Backend schemas produce the [generated frontend contract](../frontend/src/app/core/api/generated/) through the [contract generator](../frontend/scripts/kochwiki-contract.mjs).
 
@@ -45,6 +45,6 @@ Database changes live in [Alembic migrations](../backend/alembic/versions/). Bac
 
 - Frontend: `*.spec.ts` files beside the implementation; script tests in [frontend/scripts/](../frontend/scripts/).
 - Backend: [backend/tests/](../backend/tests/), grouped by feature and infrastructure area.
-- Browser E2E: [frontend/e2e/](../frontend/e2e/), real-login navigation against the [isolated stack](../deployment/tests/docker-compose-e2e.yml); run instructions in the [E2E guide](development/end-to-end-tests.md).
+- Browser E2E: [frontend/e2e/](../frontend/e2e/), real-login navigation against the [isolated stack](../deployments/tests/docker-compose-e2e.yml); run instructions in the [E2E guide](development/end-to-end-tests.md).
 - Shared validation: [configuration](../validation.toml), [runner dependency](../requirements-validation.txt), and [repository check helpers](../.agents/validation/).
-- Deployment integrations: [deployment/tests/](../deployment/tests/), including gateway and storage checks.
+- Deployment integrations: [deployments/tests/](../deployments/tests/), including gateway and storage checks.

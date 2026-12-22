@@ -4,11 +4,13 @@ services:
     restart: unless-stopped
     command: ["/garage", "server", "--single-node"]
     environment:
-      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?Set GARAGE_ADMIN_TOKEN in deployment/.env}
-      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?Set GARAGE_RPC_SECRET in deployment/.env}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?Set GARAGE_ADMIN_TOKEN in deployments/.env}
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?Set GARAGE_RPC_SECRET in deployments/.env}
       RUST_LOG: info,garage_api_common::generic_server=off
     volumes:
       - ./garage/garage.toml:/etc/garage.toml:ro
+      - ./garage/data:/var/lib/garage/data
+      - ./garage/meta:/var/lib/garage/meta
     healthcheck:
       test: ["CMD", "/garage", "status"]
       interval: 5s
@@ -22,9 +24,9 @@ services:
     network_mode: service:file-storage
     command: ["python", "/config/init_storage.py"]
     environment:
-      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?Set GARAGE_ADMIN_TOKEN in deployment/.env}
-      GARAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID:?Set GARAGE_ACCESS_KEY_ID in deployment/.env}
-      GARAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:?Set GARAGE_SECRET_ACCESS_KEY in deployment/.env}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?Set GARAGE_ADMIN_TOKEN in deployments/.env}
+      GARAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID:?Set GARAGE_ACCESS_KEY_ID in deployments/.env}
+      GARAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:?Set GARAGE_SECRET_ACCESS_KEY in deployments/.env}
     volumes:
       - ./garage/init_storage.py:/config/init_storage.py:ro
       - ./garage/buckets.json:/config/buckets.json:ro
@@ -35,11 +37,14 @@ services:
   db:
     image: pgvector/pgvector:0.8.2-pg16
     restart: unless-stopped
+    volumes:
+      - ./postgres/data:/var/lib/postgresql/data
+      - ./postgres/init-kochwiki.sh:/docker-entrypoint-initdb.d/10-kochwiki.sh:ro
     environment:
       POSTGRES_DB: ${APP_DB_NAME:-kochwiki}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deployment/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deployments/.env}
       APP_DB_USER: ${APP_DB_USER:-kochwiki}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in deployment/.env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in deployments/.env}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$APP_DB_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
@@ -52,8 +57,8 @@ services:
       STORAGE_REGION: garage
       STORAGE_BUCKET_RECIPE_IMAGES: recipe-images
       STORAGE_BUCKET_FOODSTUFF_IMAGES: foodstuff-images
-      STORAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID:?Set GARAGE_ACCESS_KEY_ID in deployment/.env}
-      STORAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:?Set GARAGE_SECRET_ACCESS_KEY in deployment/.env}
+      STORAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID:?Set GARAGE_ACCESS_KEY_ID in deployments/.env}
+      STORAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:?Set GARAGE_SECRET_ACCESS_KEY in deployments/.env}
       AI_SERVICE_GATEWAY_URL: ${AI_SERVICE_GATEWAY_URL:+http://kochwiki-private-gateway}
       OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: ${OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:-}
       OTEL_METRICS_BEARER_TOKEN: ${OTEL_METRICS_BEARER_TOKEN:-}
@@ -62,15 +67,15 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       OIDC_CALLBACK_URL: ${OIDC_CALLBACK_URL:?Set the HTTPS KochWiki callback URL}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
-      SSL_CERT_FILE: /run/certificate-gateway/ca-bundle.crt
-      OTEL_EXPORTER_OTLP_CERTIFICATE: /run/certificate-gateway/ca-bundle.crt
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      OTEL_EXPORTER_OTLP_CERTIFICATE: /etc/ssl/certs/ca-certificates.crt
       STORAGE_PUBLIC_ORIGIN: ${STORAGE_PUBLIC_ORIGIN:?Set the HTTPS KochWiki origin}
-      DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-kochwiki}:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in deployment/.env}@db:5432/${APP_DB_NAME:-kochwiki}
+      DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-kochwiki}:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in deployments/.env}@db:5432/${APP_DB_NAME:-kochwiki}
       MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-localhost,localhost:*,127.0.0.1,127.0.0.1:*,[::1],[::1]:*,backend,backend:*},kochwiki-gateway,kochwiki-gateway:*
     volumes:
       - type: bind
-        source: ${CERTIFICATE_GATEWAY_CA_FILE:?Set the path to the KochWiki CA bundle}
-        target: /run/certificate-gateway/ca-bundle.crt
+        source: ${CERTIFICATE_GATEWAY_CA_FILE:?Set the path to Caddy's public root certificate}
+        target: /usr/local/share/ca-certificates/certificate-gateway.crt
         read_only: true
         bind:
           create_host_path: false
@@ -102,8 +107,8 @@ services:
       - ./gateway/nginx.conf:/etc/nginx/kochwiki-gateway.conf.template:ro
       - ./gateway/configure-ai-gateway.sh:/etc/nginx/configure-ai-gateway.sh:ro
       - type: bind
-        source: ${CERTIFICATE_GATEWAY_CA_FILE:?Set the path to the KochWiki CA bundle}
-        target: /run/certificate-gateway/ca-bundle.crt
+        source: ${CERTIFICATE_GATEWAY_CA_FILE:?Set the path to Caddy's public root certificate}
+        target: /usr/local/share/ca-certificates/certificate-gateway.crt
         read_only: true
         bind:
           create_host_path: false
@@ -118,4 +123,3 @@ services:
 networks:
   certificate-gateway:
     external: true
-    name: ${CERTIFICATE_GATEWAY_NETWORK:-certificate-gateway-edge}

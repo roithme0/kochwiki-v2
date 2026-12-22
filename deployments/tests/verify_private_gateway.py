@@ -23,7 +23,17 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         config = Path(tmp) / "nginx.conf"
         config.write_text(
-            'events {} http { server { listen 4433 ssl; ssl_certificate /test/cert.pem; ssl_certificate_key /test/key.pem; return 200 "caddy"; } server { listen 80; location = /api/v1/embeddings { return 200 "embeddings"; } } }',
+            """events {}
+http {
+    server {
+        listen 4433 ssl;
+        ssl_certificate /test/cert.pem;
+        ssl_certificate_key /test/key.pem;
+        location = /api/v1/embeddings { return 200 "embeddings"; }
+        location / { return 200 "caddy"; }
+    }
+}
+""",
             encoding="utf-8",
         )
         backend_config = Path(tmp) / "backend.conf"
@@ -63,7 +73,7 @@ http {
                 "-subj",
                 "/CN=auth.home.arpa",
                 "-addext",
-                "subjectAltName=DNS:auth.home.arpa",
+                "subjectAltName=DNS:auth.home.arpa,DNS:ai-service-gateway",
             )
             docker("network", "create", private)
             docker("network", "create", shared)
@@ -114,20 +124,32 @@ http {
                 "-e",
                 "TLS_TERMINATING_PROXY_ENABLED=1",
                 "-e",
-                "AI_SERVICE_GATEWAY_URL=http://ai-service-gateway",
+                "AI_SERVICE_GATEWAY_URL=https://ai-service-gateway:4433",
                 "-v",
                 f"{deployment / 'gateway' / 'configure-ai-gateway.sh'}:/etc/nginx/configure-ai-gateway.sh:ro",
                 "-v",
                 f"{deployment / 'gateway' / 'nginx.conf'}:/etc/nginx/kochwiki-gateway.conf.template:ro",
+                "-v",
+                f"{tmp}/cert.pem:/usr/local/share/ca-certificates/certificate-gateway.crt:ro",
                 "--entrypoint",
                 "sh",
                 "nginx:1.25",
                 "-c",
-                "mkdir -p /run/certificate-gateway && cp /etc/ssl/certs/ca-certificates.crt /run/certificate-gateway/ca-bundle.crt && sh /etc/nginx/configure-ai-gateway.sh && exec nginx -g 'daemon off;'",
+                "sh /etc/nginx/configure-ai-gateway.sh && exec nginx -g 'daemon off;'",
             )
             docker("network", "connect", "--alias", "kochwiki-gateway", shared, gateway)
             docker("start", gateway)
-            client = """import ssl, urllib.request
+            docker("restart", gateway)
+            client = """import socket, ssl, time, urllib.request
+for _ in range(50):
+    try:
+        with socket.create_connection(('auth.home.arpa', 4433), timeout=1):
+            break
+    except ConnectionRefusedError:
+        time.sleep(0.1)
+else:
+    raise TimeoutError("KochWiki gateway did not start")
+
 context = ssl.create_default_context(cafile='/test/cert.pem')
 assert urllib.request.urlopen('https://auth.home.arpa:4433/', context=context, timeout=5).read() == b'caddy'
 assert urllib.request.urlopen('http://kochwiki-private-gateway/api/v1/embeddings', timeout=5).read() == b'embeddings'

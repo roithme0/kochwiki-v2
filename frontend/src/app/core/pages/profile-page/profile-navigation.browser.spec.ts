@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { expect, it, vi } from 'vitest';
@@ -37,6 +38,7 @@ function setup() {
       provideRouter(routes),
       provideHttpClient(),
       provideHttpClientTesting(),
+      { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
       {
         provide: ActiveUserService,
         useValue: {

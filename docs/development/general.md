@@ -15,16 +15,18 @@ Commands below run from the stated directory. On Windows, use `npm.cmd` if Power
 ## Run locally
 
 1. Start Certificate Gateway and Identity Provider as separate Compose projects. Configure the local hostnames and trust Caddy's public root as described in the gateway README.
-2. Copy [deployment/.env.example](../../deployment/.env.example) to `deployment/.env`. Set database and Garage credentials, the OIDC client secret, and the CA bundle path. See the [shared configuration](../operation.md#shared-configuration).
+2. Copy [deployments/.env.example](../../deployments/.env.example) to `deployments/.env`. Set database and Garage credentials, the OIDC client secret, and the path to the matching Caddy public root certificate. See the [shared configuration](../operation.md#shared-configuration).
 3. If you run the AI Service, the two gateways communicate over the shared gateway network. If you develop without it, set `AI_SERVICE_GATEWAY_URL` empty. See the [AI integration settings](../operation.md#optional-ai-integration).
 
 4. From the **repository root**:
 
    ```sh
-   docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml up --build -d
+   docker compose --env-file deployments/.env -f deployments/docker-compose-common.yml -f deployments/docker-compose-local.yml up --build -d
    ```
 
 Open `https://kochwiki.home.arpa:4433` or the KochWiki URL configured in Caddy. Database migrations run when the backend starts.
+
+Local PostgreSQL data and Garage objects and metadata live in `deployments/postgres/data/pgdata/`, `deployments/garage/data/`, and `deployments/garage/meta/`. Their contents are ignored by Git. Existing installations using the former named volumes start with empty data directories after this change; migrate both the database and Garage data together before starting the updated stack if you need to retain them. The old volumes are not removed automatically.
 
 ### Frontend live reload
 
@@ -35,10 +37,10 @@ npm ci
 npm start -- --host 127.0.0.1
 ```
 
-Set `KOCHWIKI_FRONTEND_DEV_SERVER=1` in `deployment/.env` and recreate the KochWiki gateway from the **repository root**:
+Set `KOCHWIKI_FRONTEND_DEV_SERVER=1` in `deployments/.env` and recreate the KochWiki gateway from the **repository root**:
 
 ```sh
-docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml up -d --no-deps --force-recreate gateway
+docker compose --env-file deployments/.env -f deployments/docker-compose-common.yml -f deployments/docker-compose-local.yml up -d --no-deps --force-recreate gateway
 ```
 
 Open `https://kochwiki.home.arpa:4433` in the Chrome instance configured for the local gateway. KochWiki's gateway forwards frontend requests and the live-reload WebSocket to Angular on port `4200`. It still handles `/api`, `/storage`, and `/ai`, so the HTTPS login and logout URLs in the regular local configuration also work during frontend development. If you use a custom KochWiki hostname, add it to the local `serve` configuration's `allowedHosts` in [frontend/angular.json](../../frontend/angular.json).
@@ -50,9 +52,9 @@ Set `KOCHWIKI_FRONTEND_DEV_SERVER=0` and rerun the gateway command to switch bac
 The container has no live reload. From the **repository root**, rebuild after backend edits:
 
 ```sh
-docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml up --build -d backend
-docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml restart gateway
-docker compose --env-file deployment/.env -f deployment/docker-compose-common.yml -f deployment/docker-compose-local.yml logs -f backend
+docker compose --env-file deployments/.env -f deployments/docker-compose-common.yml -f deployments/docker-compose-local.yml up --build -d backend
+docker compose --env-file deployments/.env -f deployments/docker-compose-common.yml -f deployments/docker-compose-local.yml restart gateway
+docker compose --env-file deployments/.env -f deployments/docker-compose-common.yml -f deployments/docker-compose-local.yml logs -f backend
 ```
 
 ### Backend dependencies

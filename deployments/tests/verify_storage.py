@@ -17,7 +17,7 @@ import uuid
 
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPOSE = ROOT / "deployment/tests/compose.storage.yml"
+COMPOSE = ROOT / "deployments/tests/compose.storage.yml"
 HOST = "127.0.0.1:18994"
 ACCESS_KEY = "GK11111111111111111111111111111111"
 SECRET_KEY = "b" * 64
@@ -132,6 +132,9 @@ def verify_definitions() -> None:
         "APP_DB_PASSWORD": "test-only",
         "POSTGRES_PASSWORD": "test-only",
         "STORAGE_PUBLIC_ORIGIN": "https://storage-check.example.invalid",
+        "OIDC_ISSUER": "https://auth.example.invalid/realms/test",
+        "OIDC_CALLBACK_URL": "https://storage-check.example.invalid/api/auth/callback",
+        "CERTIFICATE_GATEWAY_CA_FILE": "/tmp/test-ca.crt",
     }
     environment = os.environ | values
     with tempfile.TemporaryDirectory(prefix="kochwiki-storage-config-") as directory:
@@ -140,7 +143,8 @@ def verify_definitions() -> None:
         for target in ("local", "staging", "production"):
             result = subprocess.run(
                 ["docker", "compose", "--env-file", str(env_file), "-f",
-                 str(ROOT / f"deployment/docker-compose-{target}.yml"),
+                 str(ROOT / "deployments/docker-compose-common.yml"), "-f",
+                 str(ROOT / f"deployments/docker-compose-{target}.yml"),
                  "config", "--format", "json"],
                 check=True, capture_output=True, text=True, env=environment, timeout=30,
             )
@@ -162,9 +166,12 @@ def verify_definitions() -> None:
             mounts = {mount["target"]: mount for mount in garage["volumes"]}
             for name in ("data", "meta"):
                 mount = mounts[f"/var/lib/garage/{name}"]
-                assert mount["type"] == ("volume" if target == "local" else "bind")
-                if target != "local":
-                    assert Path(mount["source"]) == ROOT / "deployment/garage" / name
+                assert mount["type"] == "bind"
+                assert Path(mount["source"]) == ROOT / "deployments/garage" / name
+            db_mounts = {mount["target"]: mount for mount in config["services"]["db"]["volumes"]}
+            db_data = db_mounts["/var/lib/postgresql/data"]
+            assert db_data["type"] == "bind"
+            assert Path(db_data["source"]) == ROOT / "deployments/postgres/data"
             assert config["services"]["gateway"]["depends_on"]["file-storage-init"]["condition"] == "service_completed_successfully"
     print("Local, staging, and production Compose definitions validated", flush=True)
 
