@@ -4,8 +4,8 @@
 
 | Environment | Compose overlay | Application image channel |
 | --- | --- | --- |
-| Production | [docker-compose-production.yml](../deployment/docker-compose-production.yml) | `latest` |
-| Staging | [docker-compose-staging.yml](../deployment/docker-compose-staging.yml) | `alpha` |
+| Production | [docker-compose-production.yml](../deployments/docker-compose-production.yml) | `latest` |
+| Staging | [docker-compose-staging.yml](../deployments/docker-compose-staging.yml) | `alpha` |
 
 Keep a separate host deployment directory and `.env` for each environment. Both environments use the same relative database and storage paths.
 
@@ -15,7 +15,7 @@ The [publishing workflow](../.github/workflows/publish-app.yml) publishes versio
 
 ## Shared configuration
 
-Use these settings in `deployment/.env` locally and in `.env` at the root of each host deployment directory. Start with [the example file](../deployment/.env.example).
+Use these settings in `deployments/.env` locally and in `.env` at the root of each host deployment directory. Start with [the example file](../deployments/.env.example).
 
 - Set `APP_DB_PASSWORD` and `POSTGRES_PASSWORD`.
 - Set `GARAGE_RPC_SECRET`, `GARAGE_ADMIN_TOKEN`, and `GARAGE_SECRET_ACCESS_KEY` to 64 hexadecimal characters each. Use `GK` followed by 32 hexadecimal characters for `GARAGE_ACCESS_KEY_ID`.
@@ -41,7 +41,7 @@ The AI Service gateway calls KochWiki MCP at `http://kochwiki-gateway/mcp/`. The
 
 ## Prepare the rollout file
 
-From the repository's **deployment/** directory, render the target overlay over the [common Compose file](../deployment/docker-compose-common.yml). Use a Compose version supporting all three flags below. Clear unintended `COMPOSE_PROJECT_NAME` overrides from the shell and source dotenv inputs so the overlay supplies the project name.
+From the repository's **deployments/** directory, render the target overlay over the [common Compose file](../deployments/docker-compose-common.yml). Use a Compose version supporting all three flags below. Clear unintended `COMPOSE_PROJECT_NAME` overrides from the shell and source dotenv inputs so the overlay supplies the project name.
 
 ```sh
 # Staging (project kochwiki-v2-staging)
@@ -55,7 +55,7 @@ Transfer the output only after the render succeeds. The flags preserve host subs
 
 ## Configure the host
 
-Place the generated file at the root of the matching environment's existing deployment directory, alongside its `.env`, and name it `compose.rollout.yml`. Copy the following configuration files from the repository's **deployment/** directory into the same relative paths on the host.
+Place the generated file at the root of the matching environment's existing deployment directory, alongside its `.env`, and name it `compose.rollout.yml`. Copy the following configuration files from the repository's **deployments/** directory into the same relative paths on the host.
 
 - `gateway/nginx.conf` and `gateway/configure-ai-gateway.sh`
 - `garage/garage.toml`, `garage/init_storage.py`, and `garage/buckets.json`
@@ -133,8 +133,8 @@ If expected traffic is missing, check the backend startup logs for the metrics e
 
 ### Endpoint monitoring
 
-- [KochWiki Request Duration](../deployment/grafana/kochwiki-request-duration.json)
-- [KochWiki Request Errors](../deployment/grafana/kochwiki-request-errors.json)
+- [KochWiki Request Duration](../deployments/grafana/kochwiki-request-duration.json)
+- [KochWiki Request Errors](../deployments/grafana/kochwiki-request-errors.json)
 
 Use the matched-route filter to narrow the endpoint rankings.
 
@@ -143,7 +143,7 @@ Use the matched-route filter to narrow the endpoint rankings.
 
 ### PostgreSQL monitoring
 
-- Compare connection acquisition time with query execution time. Check the execution count when interpreting a query pattern’s average. [KochWiki PostgreSQL Performance](../deployment/grafana/kochwiki-postgresql-performance.json)
-- Check for pool exhaustion when acquisition fails. The query failure rate includes timeouts and disconnects. Constraint violations count toward executions only. [KochWiki PostgreSQL Errors](../deployment/grafana/kochwiki-postgresql-errors.json)
+- Compare connection acquisition time with query execution time. Check the execution count when interpreting a query pattern’s average. [KochWiki PostgreSQL Performance](../deployments/grafana/kochwiki-postgresql-performance.json)
+- Check for pool exhaustion when acquisition fails. The query failure rate includes timeouts and disconnects. Constraint violations count toward executions only. [KochWiki PostgreSQL Errors](../deployments/grafana/kochwiki-postgresql-errors.json)
 
 **No attempts** means the selected range contains no observed connection acquisitions. PostgreSQL availability is unknown during idle periods. Counts use export timestamps, so activity near a time boundary can appear in an adjacent range. Counts can be overstated when reporting resumes after a long gap.

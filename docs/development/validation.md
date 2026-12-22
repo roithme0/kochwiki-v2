@@ -35,7 +35,7 @@ npx playwright install chromium
 Install [backend development dependencies](general.md#update-the-api-contract). Pytest fixtures require a dedicated PostgreSQL database, which they migrate and clear. Start it from the repository root:
 
 ```sh
-docker compose -f deployment/tests/docker-compose-test.yml up -d --wait db
+docker compose -f deployments/tests/docker-compose-test.yml up -d --wait db
 ```
 
 The default database URL is `postgresql+psycopg://test:test@localhost:5433/kochwiki_test`. Set `TEST_DATABASE_URL` to use another dedicated test database.

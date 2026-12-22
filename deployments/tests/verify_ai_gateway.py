@@ -75,7 +75,7 @@ def ready(port: int, process: subprocess.Popen[bytes] | None = None) -> None:
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         if process is not None and process.poll() is not None:
-            raise AssertionError("Angular exited; see deployment/tests/angular-relay.log")
+            raise AssertionError("Angular exited; see deployments/tests/angular-relay.log")
         try:
             if request(port, "/", timeout=2)[0] == 200:
                 return
@@ -177,7 +177,7 @@ def verify_stream(port: int) -> None:
 
 
 def compose(environment: dict[str, str], *arguments: str) -> None:
-    subprocess.run(["docker", "compose", "-f", str(ROOT / "deployment/tests/compose.ai-relay.yml"),
+    subprocess.run(["docker", "compose", "-f", str(ROOT / "deployments/tests/compose.ai-relay.yml"),
                     *arguments], env=environment, check=True, stdout=subprocess.DEVNULL)
 
 
@@ -212,7 +212,7 @@ def main() -> None:
                 "unresolved": "http://ai-relay-does-not-exist.invalid:18991",
                 "unreachable": "http://127.0.0.1:18990",
             }[mode]
-            with (ROOT / "deployment/tests/angular-relay.log").open("wb") as log:
+            with (ROOT / "deployments/tests/angular-relay.log").open("wb") as log:
                 process = subprocess.Popen(["node", str(ROOT / "frontend/node_modules/@angular/cli/bin/ng.js"), "serve",
                                             "--port", "18993", "--host", "127.0.0.1"],
                                            cwd=ROOT / "frontend/tests/ai-relay", env=environment, stdout=log, stderr=log)

@@ -17,7 +17,7 @@ import uuid
 
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPOSE = ROOT / "deployment/tests/compose.storage.yml"
+COMPOSE = ROOT / "deployments/tests/compose.storage.yml"
 HOST = "127.0.0.1:18994"
 ACCESS_KEY = "GK11111111111111111111111111111111"
 SECRET_KEY = "b" * 64
@@ -143,8 +143,8 @@ def verify_definitions() -> None:
         for target in ("local", "staging", "production"):
             result = subprocess.run(
                 ["docker", "compose", "--env-file", str(env_file), "-f",
-                 str(ROOT / "deployment/docker-compose-common.yml"), "-f",
-                 str(ROOT / f"deployment/docker-compose-{target}.yml"),
+                 str(ROOT / "deployments/docker-compose-common.yml"), "-f",
+                 str(ROOT / f"deployments/docker-compose-{target}.yml"),
                  "config", "--format", "json"],
                 check=True, capture_output=True, text=True, env=environment, timeout=30,
             )
@@ -167,11 +167,11 @@ def verify_definitions() -> None:
             for name in ("data", "meta"):
                 mount = mounts[f"/var/lib/garage/{name}"]
                 assert mount["type"] == "bind"
-                assert Path(mount["source"]) == ROOT / "deployment/garage" / name
+                assert Path(mount["source"]) == ROOT / "deployments/garage" / name
             db_mounts = {mount["target"]: mount for mount in config["services"]["db"]["volumes"]}
             db_data = db_mounts["/var/lib/postgresql/data"]
             assert db_data["type"] == "bind"
-            assert Path(db_data["source"]) == ROOT / "deployment/postgres/data"
+            assert Path(db_data["source"]) == ROOT / "deployments/postgres/data"
             assert config["services"]["gateway"]["depends_on"]["file-storage-init"]["condition"] == "service_completed_successfully"
     print("Local, staging, and production Compose definitions validated", flush=True)
 

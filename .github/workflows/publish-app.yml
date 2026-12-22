@@ -35,7 +35,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Start dedicated test database
-        run: docker compose -f deployment/tests/docker-compose-test.yml up -d --wait db
+        run: docker compose -f deployments/tests/docker-compose-test.yml up -d --wait db
 
       - name: Validate all non-E2E groups
         run: ai-setup-validate --groups lint contract backend frontend
@@ -144,7 +144,7 @@ jobs:
 
       - name: Read identity-provider revision
         id: identity-provider
-        run: echo "revision=$(cat deployment/tests/identity-provider.ref)" >> "$GITHUB_OUTPUT"
+        run: echo "revision=$(cat deployments/tests/identity-provider.ref)" >> "$GITHUB_OUTPUT"
 
       - name: Check out shared identity-provider configuration
         uses: actions/checkout@v6
