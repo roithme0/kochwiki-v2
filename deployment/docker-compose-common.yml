@@ -67,15 +67,15 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       OIDC_CALLBACK_URL: ${OIDC_CALLBACK_URL:?Set the HTTPS KochWiki callback URL}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
-      SSL_CERT_FILE: /run/certificate-gateway/ca-bundle.crt
-      OTEL_EXPORTER_OTLP_CERTIFICATE: /run/certificate-gateway/ca-bundle.crt
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      OTEL_EXPORTER_OTLP_CERTIFICATE: /etc/ssl/certs/ca-certificates.crt
       STORAGE_PUBLIC_ORIGIN: ${STORAGE_PUBLIC_ORIGIN:?Set the HTTPS KochWiki origin}
       DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-kochwiki}:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in deployment/.env}@db:5432/${APP_DB_NAME:-kochwiki}
       MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-localhost,localhost:*,127.0.0.1,127.0.0.1:*,[::1],[::1]:*,backend,backend:*},kochwiki-gateway,kochwiki-gateway:*
     volumes:
       - type: bind
-        source: ${CERTIFICATE_GATEWAY_CA_FILE:?Set the path to the KochWiki CA bundle}
-        target: /run/certificate-gateway/ca-bundle.crt
+        source: ${CERTIFICATE_GATEWAY_CA_FILE:?Set the path to Caddy's public root certificate}
+        target: /usr/local/share/ca-certificates/certificate-gateway.crt
         read_only: true
         bind:
           create_host_path: false
@@ -107,8 +107,8 @@ services:
       - ./gateway/nginx.conf:/etc/nginx/kochwiki-gateway.conf.template:ro
       - ./gateway/configure-ai-gateway.sh:/etc/nginx/configure-ai-gateway.sh:ro
       - type: bind
-        source: ${CERTIFICATE_GATEWAY_CA_FILE:?Set the path to the KochWiki CA bundle}
-        target: /run/certificate-gateway/ca-bundle.crt
+        source: ${CERTIFICATE_GATEWAY_CA_FILE:?Set the path to Caddy's public root certificate}
+        target: /usr/local/share/ca-certificates/certificate-gateway.crt
         read_only: true
         bind:
           create_host_path: false

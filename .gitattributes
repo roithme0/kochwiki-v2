@@ -1,1 +1,2 @@
+backend/docker-entrypoint.sh text eol=lf
 deployment/tests/prepare-e2e-identity.sh text eol=lf

@@ -1,2 +1,2 @@
 .env
-backend-ca-bundle.crt
+certificate-gateway-root.crt

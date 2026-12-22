@@ -30,6 +30,12 @@ export AI_GATEWAY_ORIGIN AI_GATEWAY_ENABLED KOCHWIKI_FRONTEND_ORIGIN KOCHWIKI_AB
 envsubst '${AI_GATEWAY_ORIGIN} ${AI_GATEWAY_ENABLED} ${KOCHWIKI_FRONTEND_ORIGIN} ${KOCHWIKI_ABSOLUTE_REDIRECT} ${KOCHWIKI_HTTP_LISTEN} ${TLS_TERMINATING_PROXY_ENABLED}' < /etc/nginx/kochwiki-gateway.conf.template > /etc/nginx/conf.d/default.conf
 
 if [ "$TLS_TERMINATING_PROXY_ENABLED" = 1 ]; then
+    certificate=/usr/local/share/ca-certificates/certificate-gateway.crt
+    if [ -e "$certificate" ]; then
+        openssl x509 -in "$certificate" -noout
+        update-ca-certificates
+    fi
+
     private_ip=$(getent ahostsv4 kochwiki-private-gateway | awk 'NR == 1 {print $1}')
     case "${GATEWAY_HTTPS_PORT:-4433}" in
         *[!0-9]*|'') echo 'GATEWAY_HTTPS_PORT must be numeric' >&2; exit 1 ;;
@@ -46,7 +52,7 @@ server {
         proxy_pass \$ai_gateway/api/v1/embeddings;
         proxy_ssl_server_name on;
         proxy_ssl_verify on;
-        proxy_ssl_trusted_certificate /run/certificate-gateway/ca-bundle.crt;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
     }
 }
 EOF

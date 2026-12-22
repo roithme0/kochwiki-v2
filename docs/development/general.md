@@ -15,7 +15,7 @@ Commands below run from the stated directory. On Windows, use `npm.cmd` if Power
 ## Run locally
 
 1. Start Certificate Gateway and Identity Provider as separate Compose projects. Configure the local hostnames and trust Caddy's public root as described in the gateway README.
-2. Copy [deployment/.env.example](../../deployment/.env.example) to `deployment/.env`. Set database and Garage credentials, the OIDC client secret, and the CA bundle path. See the [shared configuration](../operation.md#shared-configuration).
+2. Copy [deployment/.env.example](../../deployment/.env.example) to `deployment/.env`. Set database and Garage credentials, the OIDC client secret, and the path to the matching Caddy public root certificate. See the [shared configuration](../operation.md#shared-configuration).
 3. If you run the AI Service, the two gateways communicate over the shared gateway network. If you develop without it, set `AI_SERVICE_GATEWAY_URL` empty. See the [AI integration settings](../operation.md#optional-ai-integration).
 
 4. From the **repository root**:

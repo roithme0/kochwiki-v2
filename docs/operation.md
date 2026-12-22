@@ -20,9 +20,15 @@ Use these settings in `deployment/.env` locally and in `.env` at the root of eac
 - Set `APP_DB_PASSWORD` and `POSTGRES_PASSWORD`.
 - Set `GARAGE_RPC_SECRET`, `GARAGE_ADMIN_TOKEN`, and `GARAGE_SECRET_ACCESS_KEY` to 64 hexadecimal characters each. Use `GK` followed by 32 hexadecimal characters for `GARAGE_ACCESS_KEY_ID`.
 
+### Certificate Gateway root
+
+Deploy the matching Certificate Gateway first. Copy its public `root.crt` from `/data/caddy/pki/authorities/local/root.crt` in the gateway container, following the [Certificate Gateway instructions](https://github.com/roithme0/certificate-gateway#readme). Save it as `certificate-gateway-root.crt` in the KochWiki deployment directory and set `CERTIFICATE_GATEWAY_CA_FILE` to that file. If it previously pointed to `backend-ca-bundle.crt`, update it to point to the public root. KochWiki mounts the certificate read-only and adds it to the default trust stores of the backend and Nginx at startup.
+
+Copy the root once per environment. Routine server certificate renewal keeps the same root. If you rotate the root or lose Caddy's persisted data and it creates a new one, copy the new root and recreate the KochWiki backend and gateway containers.
+
 ### Login
 
-- Set `OIDC_ISSUER`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET` to match the Identity Provider. The backend and browser use the same HTTPS issuer URL. Set `CERTIFICATE_GATEWAY_CA_FILE` to the absolute path of the bundle containing the backend image's system CA certificates and Caddy's public root. The client secret requires at least 32 characters without whitespace.
+- Set `OIDC_ISSUER`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET` to match the Identity Provider. The backend and browser use the same HTTPS issuer URL. The client secret requires at least 32 characters without whitespace.
 - Set `OIDC_CALLBACK_URL` to the application origin plus `/api/auth/callback` and register that URL with the provider. In the identity-provider deployment, include the same origin plus `/signed-out` in `KOCHWIKI_LOGOUT_REDIRECT_URIS` and apply its client configuration. Logout ends the browser's Keycloak SSO session before redirecting, which can affect other applications sharing the session.
 - The callback origin is trusted for authenticated changes. If you also make changes from another frontend origin, add it to `CSRF_TRUSTED_ORIGINS` as an exact HTTP(S) origin. Separate multiple origins with commas. Login and logout still return to the callback origin.
 - Set `IDENTITY_PROVIDER_HOST`, `OBSERVABILITY_HOST`, and `GATEWAY_HTTPS_PORT` to match the certificate gateway. The KochWiki gateway forwards connections to these names from its private network to Caddy while the backend validates the HTTPS certificates.
@@ -55,11 +61,13 @@ Place the generated file at the root of the matching environment's existing depl
 - `garage/garage.toml`, `garage/init_storage.py`, and `garage/buckets.json`
 - `postgres/init-kochwiki.sh`
 
-Preserve permissions and the existing `postgres/data/`, `garage/data/`, and `garage/meta/` directories. Retain the CA bundle at the absolute host path configured by `CERTIFICATE_GATEWAY_CA_FILE`. Set `STORAGE_PUBLIC_ORIGIN` to KochWiki's external HTTPS origin in Caddy and use that origin in the [login configuration](#login).
+Preserve permissions and the existing `postgres/data/`, `garage/data/`, and `garage/meta/` directories. Keep the matching Caddy public root at the host path configured by `CERTIFICATE_GATEWAY_CA_FILE`. Set `STORAGE_PUBLIC_ORIGIN` to KochWiki's external HTTPS origin in Caddy and use that origin in the [login configuration](#login).
 
 ## Deploy or update
 
 Run the following commands from the target environment's host deployment directory.
+
+For the root-only rollout, publish the revised backend image to the environment's channel before pulling. Its startup installs the mounted root before database migrations run.
 
 Before updating, record the running image IDs, review migrations, and take a restorable backup. Channel tags move; use matching version tags or image digests for frontend and backend when a deployment must be reproducible.
 
