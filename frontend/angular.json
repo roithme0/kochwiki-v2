@@ -120,7 +120,8 @@
               "buildTarget": "angular:build:staging"
             },
             "local": {
-              "buildTarget": "angular:build:local"
+              "buildTarget": "angular:build:local",
+              "allowedHosts": ["kochwiki.home.arpa"]
             }
           },
           "defaultConfiguration": "local"

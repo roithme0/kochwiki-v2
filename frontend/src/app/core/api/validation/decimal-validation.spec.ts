@@ -1,8 +1,8 @@
 import { FormControl } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
 import { decimalValidator, validDecimal } from './decimal-validation';
-import { nutritionRules } from './foodstuff-write-rules';
-import { amountRule } from './recipe-write-rules';
+import { nutritionRules } from '../rules/foodstuff-write-rules';
+import { amountRule } from '../rules/recipe-write-rules';
 
 describe('decimal write rules', () => {
   it.each(

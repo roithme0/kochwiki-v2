@@ -36,11 +36,18 @@ export type RecipeSessionArtifact = Parameters<SessionArtifactMapper>[0];
 
 export type RecipeContext = {
   readonly source: RecipeVersionOut;
+  readonly profile_preference?: string;
 };
 
-export function mapSessionInput(source: RecipeVersionOut): RecipeSessionInput {
+export function mapSessionInput(
+  source: RecipeVersionOut,
+  profilePreference: string | null,
+): RecipeSessionInput {
   return {
-    initial_context: { source: structuredClone(source) },
+    initial_context: {
+      source: structuredClone(source),
+      ...(profilePreference ? { profile_preference: profilePreference } : {}),
+    },
     artifact_capabilities: [
       JSON_ARTIFACT_CAPABILITY,
       FOODSTUFF_ARTIFACT_CAPABILITY,

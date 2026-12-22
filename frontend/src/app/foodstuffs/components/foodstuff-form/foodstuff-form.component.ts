@@ -29,7 +29,7 @@ import type {
 import {
   getTextLimits,
   trimApiWhitespace,
-} from '../../../core/api/api-text-validation';
+} from '../../../core/api/validation/api-text-validation';
 import {
   foodstuffCategoryChoices,
   foodstuffFieldLabels,
@@ -37,9 +37,9 @@ import {
 } from '../../constants/foodstuff-labels';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
-import { decimalValidator } from '../../../core/api/decimal-validation';
-import { nutritionRules } from '../../../core/api/foodstuff-write-rules';
-import { textValidator } from '../../../core/api/api-text-validation';
+import { decimalValidator } from '../../../core/api/validation/decimal-validation';
+import { nutritionRules } from '../../../core/api/rules/foodstuff-write-rules';
+import { textValidator } from '../../../core/api/validation/api-text-validation';
 import {
   zFoodstuffCreate,
   zFoodstuffUpdate,

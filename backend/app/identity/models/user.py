@@ -1,7 +1,11 @@
 from sqlalchemy import CheckConstraint, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.identity.config import DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH
+from app.identity.config import (
+    AGENT_NOTE_MAX_LENGTH,
+    DISPLAY_NAME_MAX_LENGTH,
+    DISPLAY_NAME_MIN_LENGTH,
+)
 from app.infrastructure.database.base import Base
 
 
@@ -22,3 +26,6 @@ class User(Base):
     email: Mapped[str] = mapped_column(Text, nullable=False)
     issuer: Mapped[str] = mapped_column(Text, nullable=False)
     subject: Mapped[str] = mapped_column(Text, nullable=False)
+    agent_note: Mapped[str | None] = mapped_column(
+        String(AGENT_NOTE_MAX_LENGTH), nullable=True
+    )

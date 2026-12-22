@@ -4,6 +4,8 @@ Run the relevant isolated E2E tests for changes to browser flows, frontend/backe
 
 Check out [identity-provider](https://github.com/roithme0/identity-provider) beside this repository at the revision in [identity-provider.ref](../../deployment/tests/identity-provider.ref). Its configuration and apply script must have no local changes. Set `IDENTITY_PROVIDER_REPOSITORY` to use another checkout path. CI checks out the pinned revision automatically; update the pin deliberately when adopting provider changes.
 
+CI requires the `IDENTITY_PROVIDER_READ_TOKEN` Actions secret: a token with read-only contents access to the private `roithme0/identity-provider` repository. The default workflow token cannot read a different private repository. GitHub does not provide repository secrets to workflows triggered by pull requests from forks, so this checkout cannot run for those pull requests without a separate trusted workflow.
+
 Keep Docker running and loopback ports `9002` (Kochwiki) and `8026` (Keycloak) free. From the **repository root**:
 
 ```sh

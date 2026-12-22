@@ -16,7 +16,6 @@ import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  backendFingerprint,
   backendPython,
   formatBackend,
   lintBackend,
@@ -234,34 +233,6 @@ void test('missing Python reports a formatting failure without changing files', 
   );
 });
 
-void test('backend fingerprints track shared tooling and environment metadata while ignoring test output', async () => {
-  const root = await fixture();
-  const before = await backendFingerprint(root);
-  await mkdir(join(root, '.codex-validation/backend/manual'), {
-    recursive: true,
-  });
-  await writeFile(
-    join(root, '.codex-validation/backend/manual/log'),
-    'output',
-  );
-  await mkdir(join(root, 'backend/tests/.pytest_cache_old'), {
-    recursive: true,
-  });
-  await writeFile(join(root, 'backend/tests/.pytest_cache_old/log'), 'output');
-  assert.equal(await backendFingerprint(root), before);
-  await mkdir(join(root, '.agents/validation'), { recursive: true });
-  await writeFile(join(root, '.agents/validation/shared.mts'), 'export {};');
-  const tooling = await backendFingerprint(root);
-  assert.notEqual(tooling, before);
-  const metadata =
-    process.platform === 'win32'
-      ? 'backend/.venv/Lib/site-packages/black.dist-info'
-      : 'backend/.venv/lib/python3.13/site-packages/black.dist-info';
-  await mkdir(join(root, metadata), { recursive: true });
-  await writeFile(join(root, metadata, 'METADATA'), 'Version: changed');
-  assert.notEqual(await backendFingerprint(root), tooling);
-});
-
 void test('directory links cannot redirect formatting outside the backend', async () => {
   const root = await fixture();
   const outside = await mkdtemp(join(tmpdir(), 'ai-service-hook-outside-'));
@@ -282,7 +253,7 @@ void test('directory links cannot redirect formatting outside the backend', asyn
   );
 });
 
-void test('hook pytest runs isolate temporary and cache paths from manual runs and each other', async () => {
+void test('runner pytest runs isolate temporary and cache paths from manual runs and each other', async () => {
   const root = await fixture();
   for (const directory of ['.pytest_tmp', '.pytest_cache']) {
     const path = join(root, 'backend/tests', directory);

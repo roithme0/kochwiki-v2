@@ -5,7 +5,9 @@ const { join } = require('node:path');
 const envPath = join(__dirname, '.env');
 if (existsSync(envPath)) process.loadEnvFile(envPath);
 
-const origin = process.env.AI_GATEWAY_URL || '';
+const kochwikiOrigin =
+  process.env.KOCHWIKI_GATEWAY_URL || 'https://kochwiki.home.arpa:4433';
+const origin = process.env.AI_SERVICE_GATEWAY_URL || '';
 if (origin) {
   const parsed = new URL(origin);
   if (
@@ -15,7 +17,7 @@ if (origin) {
     !['http:', 'https:'].includes(parsed.protocol)
   ) {
     throw new Error(
-      'AI_GATEWAY_URL must be an http(s) origin without credentials, path, query, or fragment',
+      'AI_SERVICE_GATEWAY_URL must be an http(s) origin without credentials, path, query, or fragment',
     );
   }
 }
@@ -51,13 +53,11 @@ const unsupported = {
 
 module.exports = {
   '/api/**': {
-    target: 'http://localhost:8002',
-    secure: false,
+    target: kochwikiOrigin,
     changeOrigin: true,
   },
   '/storage/**': {
-    target: 'http://localhost:8002',
-    secure: false,
+    target: kochwikiOrigin,
     changeOrigin: true,
     timeout: 60_000,
     proxyTimeout: 60_000,

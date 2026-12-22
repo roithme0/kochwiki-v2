@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     tags:
-      - 'v*'
+      - "v*"
 
 permissions:
   contents: read
@@ -17,28 +17,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
+      - name: Set up backend
+        uses: ./.github/actions/setup-backend
+
+      - name: Install validation runner
+        uses: ./.github/actions/install-validation-runner
         with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          token: ${{ secrets.VALIDATION_RUNNER_TOKEN }}
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - name: Set up frontend
+        uses: ./.github/actions/setup-frontend
         with:
-          python-version: '3.13'
-
-      - name: Install backend dependencies
-        run: |
-          python -m venv backend/.venv
-          backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
-
-      - name: Install frontend dependencies
-        working-directory: frontend
-        env:
-          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm ci
+          npm-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install Chromium for browser component tests
         working-directory: frontend
@@ -48,7 +38,7 @@ jobs:
         run: docker compose -f deployment/tests/docker-compose-test.yml up -d --wait db
 
       - name: Validate all non-E2E groups
-        run: node .agents/validation/run.mts --no-format
+        run: ai-setup-validate --groups lint contract backend frontend
 
       - name: Upload browser component failure diagnostics
         if: failure()
@@ -59,30 +49,12 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-  build-app:
-    needs: [validate]
+  release-metadata:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.release.outputs.version }}
       channel: ${{ steps.release.outputs.channel }}
-    strategy:
-      matrix:
-        include:
-          - name: backend
-            image: roithme0/kochwiki-v2-backend
-            context: ./backend
-            dockerfile: ./backend/Dockerfile
-            build_args: ''
-          - name: frontend
-            image: roithme0/kochwiki-v2-frontend
-            context: ./frontend
-            dockerfile: ./frontend/Dockerfile
-            build_args: CONFIGURATION=production
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
       - name: Validate release tag
         if: github.event_name == 'push'
         id: release
@@ -99,6 +71,27 @@ jobs:
           appendFileSync(process.env.GITHUB_OUTPUT, `version=${match[1]}\nchannel=${channel}\n`);
           NODE
 
+  build-app:
+    needs: [validate, release-metadata]
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: backend
+            image: roithme0/kochwiki-v2-backend
+            context: ./backend
+            dockerfile: ./backend/Dockerfile
+            build_args: ""
+          - name: frontend
+            image: roithme0/kochwiki-v2-frontend
+            context: ./frontend
+            dockerfile: ./frontend/Dockerfile
+            build_args: CONFIGURATION=production
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -111,8 +104,8 @@ jobs:
             latest=false
           tags: |
             type=ref,event=pr
-            type=raw,value=${{ steps.release.outputs.version }},enable=${{ github.event_name == 'push' }}
-            type=raw,value=${{ steps.release.outputs.channel }},enable=${{ github.event_name == 'push' }}
+            type=raw,value=${{ needs.release-metadata.outputs.version }},enable=${{ github.event_name == 'push' }}
+            type=raw,value=${{ needs.release-metadata.outputs.channel }},enable=${{ github.event_name == 'push' }}
 
       - name: Build image
         uses: docker/build-push-action@v7
@@ -159,29 +152,21 @@ jobs:
           repository: roithme0/identity-provider
           ref: ${{ steps.identity-provider.outputs.revision }}
           path: .e2e-identity-provider
+          token: ${{ secrets.IDENTITY_PROVIDER_READ_TOKEN }}
           persist-credentials: false
 
-      - uses: actions/setup-node@v6
+      - name: Set up backend
+        uses: ./.github/actions/setup-backend
+
+      - name: Install validation runner
+        uses: ./.github/actions/install-validation-runner
         with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          token: ${{ secrets.VALIDATION_RUNNER_TOKEN }}
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - name: Set up frontend
+        uses: ./.github/actions/setup-frontend
         with:
-          python-version: '3.13'
-
-      - name: Install backend dependencies
-        run: |
-          python -m venv backend/.venv
-          backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
-
-      - name: Install frontend dependencies
-        run: npm ci
-        working-directory: frontend
-        env:
-          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          npm-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install Chromium and browser dependencies
         run: npx playwright install --with-deps chromium
@@ -207,7 +192,7 @@ jobs:
           done
 
       - name: Run isolated E2E
-        run: node .agents/validation/run.mts --no-format --group e2e --prebuilt-images --ci-prerequisite-contracts
+        run: ai-setup-validate --groups e2e:prebuilt
         env:
           IDENTITY_PROVIDER_REPOSITORY: ${{ github.workspace }}/.e2e-identity-provider
 
@@ -224,7 +209,7 @@ jobs:
           retention-days: 7
 
   publish-app:
-    needs: [build-app, e2e]
+    needs: [build-app, e2e, release-metadata]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     strategy:
@@ -236,8 +221,8 @@ jobs:
             image: roithme0/kochwiki-v2-frontend
     env:
       APP_IMAGE: ${{ matrix.image }}
-      RELEASE_VERSION: ${{ needs.build-app.outputs.version }}
-      RELEASE_CHANNEL: ${{ needs.build-app.outputs.channel }}
+      RELEASE_VERSION: ${{ needs.release-metadata.outputs.version }}
+      RELEASE_CHANNEL: ${{ needs.release-metadata.outputs.channel }}
     steps:
       - name: Download built image
         uses: actions/download-artifact@v8

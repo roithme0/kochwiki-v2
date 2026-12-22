@@ -4,37 +4,42 @@ import { fileURLToPath } from "node:url";
 import { backendPython, runBackendPytest } from "./backend.mts";
 import { runCheck } from "./shared.mts";
 
-export const toolingFiles = {
-  "tooling-shared": [
-    ".agents/validation/shared.test.mts",
-    ".agents/validation/test.test.mts",
-    ".codex/validate.test.mts",
-  ],
-  "tooling-frontend": [
-    ".agents/validation/frontend.test.mts",
-    "frontend/eslint-rules/index.test.mts",
-  ],
-  "tooling-backend": [".agents/validation/backend.test.mts"],
-  "tooling-e2e": [".agents/validation/e2e.test.mts"],
+const groupDefinitions = {
+  "tooling-shared": {
+    description: "Shared validation tooling",
+    files: [
+      ".agents/validation/shared.test.mts",
+      ".agents/validation/test.test.mts",
+    ],
+  },
+  "tooling-frontend": {
+    description: "Frontend validation tooling",
+    files: [
+      ".agents/validation/frontend.test.mts",
+      "frontend/eslint-rules/index.test.mts",
+    ],
+  },
+  "tooling-backend": {
+    description: "Backend validation tooling",
+    files: [".agents/validation/backend.test.mts"],
+  },
+  "tooling-e2e": {
+    description: "E2E runner tooling",
+    files: [".agents/validation/e2e.test.mts"],
+  },
+  backend: { description: "Backend pytest suite" },
+  "frontend-app": { description: "Frontend application tests" },
+  "frontend-browser": { description: "Frontend browser component tests" },
+  e2e: { description: "Docker-backed application flow" },
 } as const;
-export const groupDescriptions = {
-  "tooling-shared": "Shared validation and hook tests",
-  "tooling-frontend": "Frontend validation tooling",
-  "tooling-backend": "Backend validation tooling",
-  "tooling-e2e": "E2E runner tooling",
-  backend: "Backend pytest suite",
-  "frontend-app": "Frontend application tests",
-  "frontend-browser": "Frontend browser component tests",
-  e2e: "Docker-backed application flow",
-} as const;
-export type TestGroup = keyof typeof groupDescriptions;
-const groups = Object.keys(groupDescriptions) as TestGroup[];
-const tooling = Object.keys(toolingFiles) as TestGroup[];
-const aliases: Readonly<Record<string, readonly TestGroup[]>> = {
-  tooling,
-  "non-e2e": groups.filter((group) => group !== "e2e"),
-  all: groups,
-};
+type TestGroup = keyof typeof groupDefinitions;
+const groups = Object.keys(groupDefinitions) as TestGroup[];
+const nonE2e = groups.filter((group) => group !== "e2e");
+const aliases = new Map<string, readonly TestGroup[]>([
+  ["tooling", groups.filter((group) => "files" in groupDefinitions[group])],
+  ["non-e2e", nonE2e],
+  ["all", groups],
+]);
 export interface TestSelection {
   groups: TestGroup[];
   nativeArgs: string[];
@@ -42,10 +47,7 @@ export interface TestSelection {
   list: boolean;
 }
 
-export function parseTestArguments(
-  args: readonly string[],
-  allowNative = true,
-): TestSelection {
+export function parseTestArguments(args: readonly string[]): TestSelection {
   const chosen = new Set<TestGroup>();
   let selected = false;
   let prebuiltImages = false;
@@ -54,10 +56,6 @@ export function parseTestArguments(
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
     if (arg === "--") {
-      if (!allowNative)
-        throw new Error(
-          "Native runner arguments are supported only by test.mts.",
-        );
       nativeArgs = args.slice(i + 1);
       if (!nativeArgs.length)
         throw new Error("Expected native runner arguments after --.");
@@ -69,7 +67,7 @@ export function parseTestArguments(
       if (!value || value.startsWith("--"))
         throw new Error("Expected a group name after --group.");
       const expanded =
-        aliases[value] ??
+        aliases.get(value) ??
         (groups.includes(value as TestGroup)
           ? [value as TestGroup]
           : undefined);
@@ -80,25 +78,24 @@ export function parseTestArguments(
     else if (arg === "--prebuilt-images") prebuiltImages = true;
     else throw new Error(`Unknown test option: ${arg}`);
   }
-  const resolved = groups.filter((group) =>
-    selected ? chosen.has(group) : group !== "e2e",
-  );
+  const resolved = selected
+    ? groups.filter((group) => chosen.has(group))
+    : [...nonE2e];
   if (nativeArgs.length && (resolved.length !== 1 || !selected))
     throw new Error("Native arguments require exactly one concrete group.");
   if (prebuiltImages && !resolved.includes("e2e"))
     throw new Error("--prebuilt-images requires selecting e2e.");
   const boundary = nativeArgs.indexOf("--");
   const group = resolved[0];
-  if (boundary !== -1 && group in toolingFiles) {
+  const definition = groupDefinitions[group];
+  if (boundary !== -1 && "files" in definition) {
     const files = nativeArgs.slice(boundary + 1);
     if (!files.length)
       throw new Error(
         "Expected tooling test paths after the native -- separator.",
       );
     const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-    const allowed = toolingFiles[group as keyof typeof toolingFiles].map(
-      (file) => resolve(root, file),
-    );
+    const allowed = definition.files.map((file) => resolve(root, file));
     if (files.some((file) => !allowed.includes(resolve(root, file))))
       throw new Error(`Native tooling paths must belong to ${group}.`);
   }
@@ -106,7 +103,9 @@ export function parseTestArguments(
 }
 
 export async function assertToolingMembership(root: string): Promise<void> {
-  const registered: string[] = Object.values(toolingFiles).flat();
+  const registered: string[] = Object.values(groupDefinitions).flatMap(
+    (definition) => ("files" in definition ? [...definition.files] : []),
+  );
   const found: string[] = [];
   for (const [dir, suffix] of [
     [".agents/validation", ".test.mts"],
@@ -141,7 +140,8 @@ export async function runTests(
   await mkdir(cache, { recursive: true });
   for (const group of selection.groups) {
     const log = join(cache, `${group}.log`);
-    if (group in toolingFiles) {
+    const definition = groupDefinitions[group];
+    if ("files" in definition) {
       const explicitFiles = selection.nativeArgs.includes("--");
       await run(
         root,
@@ -149,9 +149,7 @@ export async function runTests(
         [
           "--test",
           ...selection.nativeArgs,
-          ...(explicitFiles
-            ? []
-            : toolingFiles[group as keyof typeof toolingFiles]),
+          ...(explicitFiles ? [] : definition.files),
         ],
         log,
         120_000,
@@ -193,10 +191,10 @@ export async function runTests(
   }
 }
 
-export function describeSelection(selection: TestSelection): string {
+function describeSelection(selection: TestSelection): string {
   return `Tests: ${selection.groups.join(", ")}; ${selection.nativeArgs.length ? "selective native arguments" : "complete groups"}${selection.prebuiltImages ? "; prebuilt images" : ""}.`;
 }
-export async function runTestCommand(
+async function runTestCommand(
   root: string,
   args: readonly string[],
 ): Promise<number> {
@@ -204,8 +202,10 @@ export async function runTestCommand(
     const selection = parseTestArguments(args);
     if (selection.list) {
       for (const group of groups)
-        process.stdout.write(`${group}: ${groupDescriptions[group]}\n`);
-      for (const alias of Object.keys(aliases))
+        process.stdout.write(
+          `${group}: ${groupDefinitions[group].description}\n`,
+        );
+      for (const alias of aliases.keys())
         process.stdout.write(`${alias}: group alias\n`);
       return 0;
     }

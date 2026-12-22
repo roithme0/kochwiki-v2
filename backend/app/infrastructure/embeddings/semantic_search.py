@@ -38,7 +38,7 @@ class SemanticSearch[Candidate](ABC):
             )
         if not self.embeddings.available:
             raise SemanticSearchUnavailable(
-                "Semantic search unavailable: AI_GATEWAY_URL is missing"
+                "Semantic search unavailable: AI_SERVICE_GATEWAY_URL is missing"
             )
         try:
             vector = self.embeddings.embed(query.strip(), self.profile)

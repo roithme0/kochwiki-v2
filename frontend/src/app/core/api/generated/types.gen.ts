@@ -423,6 +423,26 @@ export type MinimumNutrition = {
 };
 
 /**
+ * ProfileOut
+ */
+export type ProfileOut = {
+    /**
+     * Agent Note
+     */
+    agent_note: string | null;
+};
+
+/**
+ * ProfileUpdate
+ */
+export type ProfileUpdate = {
+    /**
+     * Agent Note
+     */
+    agent_note: string;
+};
+
+/**
  * RecipeImageDimensionsOut
  */
 export type RecipeImageDimensionsOut = {
@@ -1298,6 +1318,88 @@ export type GetVersionMetaVersionGetResponses = {
 };
 
 export type GetVersionMetaVersionGetResponse = GetVersionMetaVersionGetResponses[keyof GetVersionMetaVersionGetResponses];
+
+export type GetProfileProfileGetData = {
+    body?: never;
+    headers: {
+        /**
+         * X-Kochwiki-Profile-User-Id
+         */
+        'X-KochWiki-Profile-User-Id': number;
+    };
+    path?: never;
+    query?: never;
+    url: '/profile';
+};
+
+export type GetProfileProfileGetErrors = {
+    /**
+     * Invalid or expired session
+     */
+    401: unknown;
+    /**
+     * The active session has changed
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetProfileProfileGetError = GetProfileProfileGetErrors[keyof GetProfileProfileGetErrors];
+
+export type GetProfileProfileGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProfileOut;
+};
+
+export type GetProfileProfileGetResponse = GetProfileProfileGetResponses[keyof GetProfileProfileGetResponses];
+
+export type UpdateProfileProfilePutData = {
+    body: ProfileUpdate;
+    headers: {
+        /**
+         * X-Kochwiki-Profile-User-Id
+         */
+        'X-KochWiki-Profile-User-Id': number;
+    };
+    path?: never;
+    query?: never;
+    url: '/profile';
+};
+
+export type UpdateProfileProfilePutErrors = {
+    /**
+     * Invalid or expired session
+     */
+    401: unknown;
+    /**
+     * Missing or untrusted Origin
+     */
+    403: unknown;
+    /**
+     * The active session has changed
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateProfileProfilePutError = UpdateProfileProfilePutErrors[keyof UpdateProfileProfilePutErrors];
+
+export type UpdateProfileProfilePutResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProfileOut;
+};
+
+export type UpdateProfileProfilePutResponse = UpdateProfileProfilePutResponses[keyof UpdateProfileProfilePutResponses];
 
 export type BeginUploadRecipeImageUploadsPostData = {
     body?: never;

@@ -58,7 +58,7 @@ def _run_with_embeddings(operation: Callable[[EmbeddingClient], int]) -> int:
     try:
         if not embeddings.available:
             raise SemanticSearchUnavailable(
-                "Semantic capability unavailable: AI_GATEWAY_URL is missing"
+                "Semantic capability unavailable: AI_SERVICE_GATEWAY_URL is missing"
             )
         return operation(embeddings)
     except (ValueError, SemanticSearchUnavailable, QueryEmbeddingError) as error:

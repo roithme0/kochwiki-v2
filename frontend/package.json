@@ -3,7 +3,7 @@
   "version": "v0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "npm run prebuild && ng serve --port 4202",
+    "start": "npm run prebuild && ng serve --port 4200",
     "prebuild": "node generate-version.js",
     "build": "ng build",
     "generate:kochwiki-contract": "node scripts/kochwiki-contract.mjs",

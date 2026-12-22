@@ -11,6 +11,6 @@
 - Use [`orchestrate-iteration`](../../.agents/skills/orchestrate-iteration/SKILL.md) for scoped implementation and verification.
 - Explicitly request [`orchestrate-delivery`](../../.agents/skills/orchestrate-delivery/SKILL.md) for spec-driven delivery with milestone reviews.
 
-Review and trust hooks in Codex before relying on them. Prepare the [validation prerequisites](validation.md#test-prerequisites). Hook logs are under `.codex-validation/` at the repository root. Update absolute paths in [.codex/hooks.json](../../.codex/hooks.json) when relocating the checkout.
+Install the [shared validation runner](validation.md#combined-validation) and prepare the [test prerequisites](validation.md#test-prerequisites) before relying on the Codex hooks.
 
 Use `/skills` and `/hooks` to inspect them in the Codex CLI; see the [official command reference](https://learn.chatgpt.com/docs/developer-commands).

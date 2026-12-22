@@ -1,7 +1,7 @@
 ﻿import { FormControl } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
-import cases from '../../../../../test-fixtures/form-text-normalization.json';
-import { normalizeFoodstuffDetails } from '../../foodstuffs/models/foodstuff-details';
+import cases from '../../../../../../test-fixtures/form-text-normalization.json';
+import { normalizeFoodstuffDetails } from '../../../foodstuffs/models/foodstuff-details';
 import { getTextLimits, trimApiWhitespace } from './api-text-validation';
 import { textValidator } from './api-text-validation';
 import {
@@ -9,7 +9,7 @@ import {
   zFoodstuffUpdate,
   zRecipeVersionWrite,
   zStepWrite,
-} from './generated/zod.gen';
+} from '../generated/zod.gen';
 
 const fields = [
   {

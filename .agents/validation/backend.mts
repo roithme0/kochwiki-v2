@@ -1,18 +1,13 @@
-import { mkdir, mkdtemp, readFile, readdir } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { mkdir, mkdtemp, readFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   changedFiles,
-  fingerprint,
+  formatSources,
   git,
   runCheck,
   sourcePath,
-  writeFormatting,
   type FormatResult,
-  type PendingFormatting,
-  type ValidationProfile,
-  type ValidationChecks,
-  defaultChecks,
 } from "./shared.mts";
 
 export function backendPython(root: string): string {
@@ -23,54 +18,20 @@ export function backendPython(root: string): string {
   );
 }
 
-export async function backendFingerprint(root: string): Promise<string> {
-  const backend = "backend/";
-  const libraries =
-    process.platform === "win32"
-      ? ["backend/.venv/Lib/site-packages"]
-      : ["backend/.venv/lib/python3.13/site-packages"];
-  const environment = [
-    "backend/.venv/pyvenv.cfg",
-    relative(root, backendPython(root)),
-  ];
-  for (const library of libraries) {
-    const entries = await readdir(join(root, library), {
-      withFileTypes: true,
-    }).catch((error: unknown) => {
-      if (error instanceof Error && "code" in error && error.code === "ENOENT")
-        return [];
-      throw error;
-    });
-    for (const entry of entries) {
-      if (entry.isDirectory() && entry.name.endsWith(".dist-info"))
-        environment.push(join(library, entry.name, "METADATA"));
-    }
-  }
-  return fingerprint(
-    root,
-    [backend, ".codex/", ".agents/validation/"],
-    environment,
-  );
-}
-
 export async function formatBackend(
   root: string,
   cache: string,
   python: string = backendPython(root),
 ): Promise<FormatResult> {
   await mkdir(cache, { recursive: true });
-  const pending: PendingFormatting[] = [];
-  const checked: string[] = [];
-  for (const name of changedFiles(root, "backend/")) {
-    if (
-      !/\.pyi?$/.test(name) ||
-      /\/(?:\.venv|\.codex-validation|__pycache__|\.pytest_cache[^/]*|\.pytest_tmp[^/]*)\//.test(
+  const candidates = changedFiles(root, "backend/").filter(
+    (name) =>
+      /\.pyi?$/.test(name) &&
+      !/\/(?:\.venv|\.codex-validation|__pycache__|\.pytest_cache[^/]*|\.pytest_tmp[^/]*)\//.test(
         name,
-      )
-    )
-      continue;
-    const path = await sourcePath(root, "backend", name);
-    if (!path) continue;
+      ),
+  );
+  return formatSources(root, "backend", candidates, async (path) => {
     const original = await readFile(path, "utf8");
     const output = await runCheck(
       join(root, "backend"),
@@ -93,12 +54,8 @@ export async function formatBackend(
       original,
     );
     const newline = original.match(/\r?\n/)?.[0] ?? "\n";
-    const formatted = output.replace(/\r?\n/g, newline);
-    checked.push(name);
-    if (original !== formatted)
-      pending.push({ name, path, original, formatted });
-  }
-  return { checked, formatted: await writeFormatting(pending) };
+    return { original, formatted: output.replace(/\r?\n/g, newline) };
+  });
 }
 
 export async function runBackendPytest(
@@ -192,44 +149,6 @@ export async function lintBackend(
     }
   }
   if (failures.length) throw new Error(failures.join("\n\n"));
-}
-
-export function backendProfile(
-  root: string,
-  checks: Readonly<ValidationChecks> = defaultChecks,
-): ValidationProfile {
-  return {
-    scope: "backend",
-    policy: {
-      label: "Backend",
-      formatter: "Black",
-      success: "Selected backend checks passed.",
-      retry:
-        "node .agents/validation/run.mts --scope backend from the repository root",
-    },
-    dependencies: (cache) => ({
-      fingerprint: () => backendFingerprint(root),
-      hasChanges: () =>
-        git(root, [
-          "status",
-          "--porcelain",
-          "-z",
-          "--",
-          "backend/",
-          ".codex/",
-          ".agents/validation/",
-        ]).length > 0,
-      format: () => formatBackend(root, cache),
-      lint: () => lintBackend(root, cache),
-      test: async () => {
-        const { parseTestArguments, runTests } = await import("./test.mts");
-        const args: string[] = [];
-        if (checks.toolingTests) args.push("--group", "tooling-backend");
-        if (checks.appTests) args.push("--group", "backend");
-        if (args.length) await runTests(root, parseTestArguments(args));
-      },
-    }),
-  };
 }
 
 if (

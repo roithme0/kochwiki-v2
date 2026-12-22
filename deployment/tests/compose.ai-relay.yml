@@ -11,7 +11,7 @@ services:
   gateway:
     image: nginx:1.25
     environment:
-      AI_GATEWAY_URL: ${AI_GATEWAY_URL:-}
+      AI_SERVICE_GATEWAY_URL: ${AI_SERVICE_GATEWAY_URL:-}
     entrypoint: ["/bin/sh", "-c", "sh /etc/nginx/configure-ai-gateway.sh && exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
     ports:
       - "18992:80"

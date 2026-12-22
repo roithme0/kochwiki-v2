@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { servingsMin, servingsMax } from '../../core/api/recipe-write-rules';
+import {
+  servingsMin,
+  servingsMax,
+} from '../../core/api/rules/recipe-write-rules';
 import { foodstuffSummary } from '../../testing/foodstuff.fixtures';
 import { calculateDraftNutrition } from './recipe-nutrition';
 

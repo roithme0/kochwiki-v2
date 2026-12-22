@@ -16,8 +16,6 @@ services:
       context: "../backend"
     environment:
       DEPLOYMENT_ENVIRONMENT_NAME: ${DEPLOYMENT_ENVIRONMENT_NAME:-local}
-      STORAGE_PUBLIC_ORIGIN: ${STORAGE_PUBLIC_ORIGIN:-http://localhost:${GATEWAY_PORT:-8000}}
-      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-localhost,localhost:*,127.0.0.1,127.0.0.1:*,[::1],[::1]:*,backend,backend:*,host.docker.internal}
 
   frontend:
     build:
@@ -27,6 +25,10 @@ services:
         CONFIGURATION: local
       secrets:
         - npm_token
+
+  gateway:
+    environment:
+      KOCHWIKI_FRONTEND_DEV_SERVER: ${KOCHWIKI_FRONTEND_DEV_SERVER:-0}
 
 volumes:
   postgresql-data:

@@ -5,7 +5,7 @@ import {
   preptimeMax,
   servingsMin,
   servingsMax,
-} from '../../../core/api/recipe-write-rules';
+} from '../../../core/api/rules/recipe-write-rules';
 import { mountRecipeEditor } from './recipe-editor.test-helpers';
 
 const contains = (value: object): unknown => expect.objectContaining(value);

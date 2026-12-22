@@ -84,7 +84,8 @@ class EmbeddingService[RefreshId: (int, UUID), EmbeddingRecord: EmbeddingMixin](
         self._before_sweep()
         if not self.embeddings.available:
             logger.warning(
-                "%s embedding refresh disabled: AI_GATEWAY_URL is missing", self.label
+                "%s embedding refresh disabled: AI_SERVICE_GATEWAY_URL is missing",
+                self.label,
             )
             return report
         with self.sessions() as session:

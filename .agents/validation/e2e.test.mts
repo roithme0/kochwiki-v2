@@ -7,7 +7,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import {
-  e2eProfile,
   identityProviderRepository,
   testE2E,
   waitForServices,
@@ -35,29 +34,6 @@ void test('readiness waits for every service and reports unavailable endpoints',
     server.close();
     await once(server, 'close');
   }
-});
-
-void test('E2E fingerprints deployment and tooling changes, ignores artifacts, and disables success reuse', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'kochwiki-e2e-'));
-  execFileSync('git', ['init', '-q'], { cwd: root });
-  await mkdir(join(root, 'deployment/tests'), { recursive: true });
-  await mkdir(join(root, '.agents/validation'), { recursive: true });
-  await mkdir(join(root, '.codex-validation'), { recursive: true });
-  await writeFile(join(root, '.gitignore'), '/.codex-validation/\n');
-  const dependencies = e2eProfile(root).dependencies(join(root, 'cache'));
-  assert.equal(dependencies.reuseSuccess, false);
-  const initial = await dependencies.fingerprint();
-  await writeFile(join(root, '.codex-validation/state.json'), '{}');
-  assert.equal(await dependencies.fingerprint(), initial);
-  await writeFile(
-    join(root, 'deployment/tests/identity-provider.ref'),
-    'revision',
-  );
-  const realm = await dependencies.fingerprint();
-  assert.notEqual(realm, initial);
-  await writeFile(join(root, '.agents/validation/source.mts'), 'export {};');
-  assert.notEqual(await dependencies.fingerprint(), realm);
-  assert.equal(dependencies.hasChanges(), true);
 });
 
 void test('provider checkout must match the pin and have clean configuration', async () => {

@@ -1,10 +1,10 @@
-import { textValidator } from '../../../../core/api/api-text-validation';
+import { textValidator } from '../../../../core/api/validation/api-text-validation';
 import {
   preptimeMin,
   preptimeMax,
   stepLimit,
   stepDescriptionLimits,
-} from '../../../../core/api/recipe-write-rules';
+} from '../../../../core/api/rules/recipe-write-rules';
 import type { OnInit } from '@angular/core';
 import type { RecipeVersionOut } from '../../../../core/api/generated';
 import { Component, NgZone, ViewChild, inject, input } from '@angular/core';

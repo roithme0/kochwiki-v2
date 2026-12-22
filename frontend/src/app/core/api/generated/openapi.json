@@ -1014,6 +1014,41 @@
         "title": "MinimumNutrition",
         "type": "object"
       },
+      "ProfileOut": {
+        "properties": {
+          "agent_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Note"
+          }
+        },
+        "required": [
+          "agent_note"
+        ],
+        "title": "ProfileOut",
+        "type": "object"
+      },
+      "ProfileUpdate": {
+        "properties": {
+          "agent_note": {
+            "maxLength": 2000,
+            "pattern": "^[^\\x00]*$",
+            "title": "Agent Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agent_note"
+        ],
+        "title": "ProfileUpdate",
+        "type": "object"
+      },
       "RecipeImageDimensionsOut": {
         "additionalProperties": false,
         "properties": {
@@ -2578,6 +2613,125 @@
           }
         },
         "summary": "Get Version"
+      }
+    },
+    "/profile": {
+      "get": {
+        "operationId": "get_profile_profile_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-KochWiki-Profile-User-Id",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "X-Kochwiki-Profile-User-Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Invalid or expired session"
+          },
+          "409": {
+            "description": "The active session has changed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Profile",
+        "tags": [
+          "profile"
+        ]
+      },
+      "put": {
+        "operationId": "update_profile_profile_put",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-KochWiki-Profile-User-Id",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "X-Kochwiki-Profile-User-Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Invalid or expired session"
+          },
+          "403": {
+            "description": "Missing or untrusted Origin"
+          },
+          "409": {
+            "description": "The active session has changed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Update Profile",
+        "tags": [
+          "profile"
+        ]
       }
     },
     "/recipe-image-uploads": {
