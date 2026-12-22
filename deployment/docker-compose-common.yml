@@ -118,4 +118,3 @@ services:
 networks:
   certificate-gateway:
     external: true
-    name: ${CERTIFICATE_GATEWAY_NETWORK:-certificate-gateway-edge}

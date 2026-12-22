@@ -38,3 +38,7 @@ volumes:
 secrets:
   npm_token:
     file: ../frontend/.npm-token
+
+networks:
+  certificate-gateway:
+    name: ${CERTIFICATE_GATEWAY_NETWORK:-certificate-gateway-local}

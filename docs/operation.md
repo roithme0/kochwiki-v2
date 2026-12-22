@@ -2,20 +2,20 @@
 
 ## Deployment layout
 
-| Environment | Compose override | Application image channel |
+| Environment | Compose overlay | Application image channel |
 | --- | --- | --- |
 | Production | [docker-compose-production.yml](../deployment/docker-compose-production.yml) | `latest` |
 | Staging | [docker-compose-staging.yml](../deployment/docker-compose-staging.yml) | `alpha` |
 
-Load the [common Compose file](../deployment/docker-compose-common.yml) first, then the environment override. Use a separate deployment directory and `.env` per environment. Both environments bind the same relative database and storage paths, so sharing a directory would also share their data.
+Keep a separate host deployment directory and `.env` for each environment. Both environments use the same relative database and storage paths.
 
-Start Certificate Gateway and Identity Provider separately. KochWiki's Nginx gateway joins the shared network as `kochwiki-gateway` and publishes no host port. Set `CERTIFICATE_GATEWAY_NETWORK` to match Caddy when using a nondefault network name.
+Start Certificate Gateway and Identity Provider separately. KochWiki's Nginx gateway joins the shared network as `kochwiki-gateway` and publishes no host port. The local, staging, and production overlays use `certificate-gateway-local`, `certificate-gateway-staging`, and `certificate-gateway-production` respectively. Start the matching Certificate Gateway environment before KochWiki so the external network exists. If you set `CERTIFICATE_GATEWAY_NETWORK`, use the same value in both deployments.
 
 The [publishing workflow](../.github/workflows/publish-app.yml) publishes versioned images and updates the channel on release tags: `vX.Y.Z` → `latest`, `vX.Y.Z-alpha.N` → `alpha`. It does not deploy them to a host.
 
 ## Shared configuration
 
-Use these settings in `deployment/.env` for both local and deployed stacks. Start with [the example file](../deployment/.env.example).
+Use these settings in `deployment/.env` locally and in `.env` at the root of each host deployment directory. Start with [the example file](../deployment/.env.example).
 
 - Set `APP_DB_PASSWORD` and `POSTGRES_PASSWORD`.
 - Set `GARAGE_RPC_SECRET`, `GARAGE_ADMIN_TOKEN`, and `GARAGE_SECRET_ACCESS_KEY` to 64 hexadecimal characters each. Use `GK` followed by 32 hexadecimal characters for `GARAGE_ACCESS_KEY_ID`.
@@ -33,31 +33,51 @@ Set `AI_SERVICE_GATEWAY_URL` to `http://ai-service-gateway` to use the AI Servic
 
 The AI Service gateway calls KochWiki MCP at `http://kochwiki-gateway/mcp/`. The deployment adds that Docker alias to the allowed hosts. Use `MCP_ALLOWED_HOSTS` for any additional hosts.
 
+## Prepare the rollout file
+
+From the repository's **deployment/** directory, render the target overlay over the [common Compose file](../deployment/docker-compose-common.yml). Use a Compose version supporting all three flags below. Clear unintended `COMPOSE_PROJECT_NAME` overrides from the shell and source dotenv inputs so the overlay supplies the project name.
+
+```sh
+# Staging (project kochwiki-v2-staging)
+docker compose -f docker-compose-common.yml -f docker-compose-staging.yml config --no-interpolate --no-path-resolution --no-env-resolution > compose.staging.yml
+
+# Production (project kochwiki-v2-production)
+docker compose -f docker-compose-common.yml -f docker-compose-production.yml config --no-interpolate --no-path-resolution --no-env-resolution > compose.production.yml
+```
+
+Transfer the output only after the render succeeds. The flags preserve host substitutions and relative paths. Keep PostgreSQL healthcheck shell escapes verbatim. Keep real credentials in the host's `.env`. Before rollout, compare the resolved layered configuration against the generated file using identical test environment values and the same project directory.
+
 ## Configure the host
 
-- Install Docker with Compose v2 and retain the `deployment/` directory structure, including gateway, Garage, and PostgreSQL configuration.
-- Set `STORAGE_PUBLIC_ORIGIN` to KochWiki's external HTTPS origin in Caddy. Use that origin in the [login configuration](#login).
+Place the generated file at the root of the matching environment's existing deployment directory, alongside its `.env`, and name it `compose.rollout.yml`. Copy the following configuration files from the repository's **deployment/** directory into the same relative paths on the host.
+
+- `gateway/nginx.conf` and `gateway/configure-ai-gateway.sh`
+- `garage/garage.toml`, `garage/init_storage.py`, and `garage/buckets.json`
+- `postgres/init-kochwiki.sh`
+
+Preserve permissions and the existing `postgres/data/`, `garage/data/`, and `garage/meta/` directories. Retain the CA bundle at the absolute host path configured by `CERTIFICATE_GATEWAY_CA_FILE`. Set `STORAGE_PUBLIC_ORIGIN` to KochWiki's external HTTPS origin in Caddy and use that origin in the [login configuration](#login).
 
 ## Deploy or update
 
-Commands below run from **deployment/** and show production. For staging, use `docker-compose-staging.yml` as the second file.
+Run the following commands from the target environment's host deployment directory.
 
 Before updating, record the running image IDs, review migrations, and take a restorable backup. Channel tags move; use matching version tags or image digests for frontend and backend when a deployment must be reproducible.
 
 ```sh
-docker compose --env-file .env -f docker-compose-common.yml -f docker-compose-production.yml pull
-docker compose --env-file .env -f docker-compose-common.yml -f docker-compose-production.yml up -d
-docker compose --env-file .env -f docker-compose-common.yml -f docker-compose-production.yml ps -a
-docker compose --env-file .env -f docker-compose-common.yml -f docker-compose-production.yml logs --tail=100 backend gateway file-storage-init
+docker compose --env-file .env -f compose.rollout.yml config --quiet
+docker compose --env-file .env -f compose.rollout.yml pull
+docker compose --env-file .env -f compose.rollout.yml up -d
+docker compose --env-file .env -f compose.rollout.yml ps -a
+docker compose --env-file .env -f compose.rollout.yml logs --tail=100 backend gateway file-storage-init
 ```
 
 The backend runs `alembic upgrade head` before starting. Garage initialization creates/configures image buckets; its container should exit successfully. PostgreSQL initialization runs only for a new data directory: changing passwords in `.env` does not rotate existing database credentials.
 
-After deployment, check login, recipe loading, and image upload/download through the public origin. Check an AI conversation if configured. `/api/meta/version` reports the backend version; it is not a readiness check. Database and storage health checks do not establish that the complete application works.
+After deployment, check OIDC discovery and sign-in, recipe loading, and image upload and download through the public origin. If AI integration is configured, check a conversation and the AI Service's access to KochWiki MCP. `/api/meta/version` reports the backend version; it is not a readiness check. Database and storage health checks do not establish that the complete application works.
 
 ## Persistent data and recovery
 
-Paths are relative to **deployment/**:
+Paths are relative to the environment's host deployment directory.
 
 | Data | Location |
 | --- | --- |
@@ -65,13 +85,13 @@ Paths are relative to **deployment/**:
 | Garage image objects and storage metadata | `garage/data/` and `garage/meta/` |
 | Credentials and deployment configuration | `.env` and the configuration files used for that deployment |
 
-Back up database and object storage together so database image references match the stored objects. For a filesystem backup, stop the stack from **deployment/**:
+Back up database and object storage together so database image references match the stored objects. For a filesystem backup, stop the stack from the target environment's host deployment directory.
 
 ```sh
-docker compose --env-file .env -f docker-compose-common.yml -f docker-compose-production.yml stop
+docker compose --env-file .env -f compose.rollout.yml stop
 ```
 
-Use the staging override when backing up staging. Back up all three data directories and configuration using the host's backup tooling. Protect copied credentials and restart with the deployment command above.
+Back up all three data directories and configuration using the host's backup tooling. Protect copied credentials and restart with the deployment command above.
 
 The repository has no automated backup or restore workflow. Verify recovery in an isolated deployment using a matched backup and its compatible application version before relying on it. Reverting application images alone does not reverse migrations. Unsaved proposals are held in backend memory and are lost on restart.
 
@@ -91,7 +111,7 @@ Use Compose logs for diagnosis.
 
 ## Monitoring
 
-Configure metrics export in `deployment/.env`.
+Configure metrics export in the same `.env` used for deployment.
 
 - Set `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` to the full HTTP(S) URL ending in `/otlp/v1/metrics`, reachable from the backend container. Leave it blank to disable export.
 - Set `OTEL_METRICS_BEARER_TOKEN` to the raw token configured on the observability stack.
