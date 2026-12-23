@@ -23,9 +23,33 @@ args = ["node_modules/stylelint/bin/stylelint.mjs", "src/**/*.{css,scss}", "--ma
 cwd = "frontend"
 
 [[phases.lint]]
+name = "angular-typecheck"
+executable = "node"
+args = ["node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js", "--noEmit", "-p", "tsconfig.app.json"]
+cwd = "frontend"
+
+[[phases.lint]]
 name = "backend"
 executable = "node"
 args = [".agents/validation/backend.mts", "--lint"]
+cwd = "."
+
+[[phases.lint]]
+name = "docker-backend"
+executable = "docker"
+args = ["buildx", "build", "--check", "-f", "backend/Dockerfile", "backend"]
+cwd = "."
+
+[[phases.lint]]
+name = "docker-backend-test"
+executable = "docker"
+args = ["buildx", "build", "--check", "-f", "backend/Dockerfile.test", "backend"]
+cwd = "."
+
+[[phases.lint]]
+name = "docker-frontend"
+executable = "docker"
+args = ["buildx", "build", "--check", "-f", "frontend/Dockerfile", "frontend"]
 cwd = "."
 
 [[phases.contract]]
