@@ -5,7 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.identity.schemas.user import UserOut
-from tests.api.test_api import create_foodstuff, recipe_version_payload
+from tests.foodstuffs.helpers import create_foodstuff
+from tests.recipes.helpers import recipe_version_payload
 
 
 @pytest.mark.parametrize("foreign", [False, True], ids=["unknown", "another user"])

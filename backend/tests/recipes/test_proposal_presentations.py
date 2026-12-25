@@ -17,7 +17,8 @@ from app.recipes.services.proposal_presentations import (
     resolve_recipe_proposal_presentation,
 )
 from app.recipes.services.proposal_store import RecipeProposalStore
-from tests.api.test_api import create_foodstuff, create_recipe
+from tests.foodstuffs.helpers import create_foodstuff
+from tests.recipes.helpers import create_recipe
 
 
 def test_categories_flow_from_proposal_preview_to_saved_foodstuffs(

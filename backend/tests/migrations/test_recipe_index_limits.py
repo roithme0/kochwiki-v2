@@ -4,8 +4,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
 from app.infrastructure.database.session import engine
-from tests.api.test_api import create_foodstuff, create_recipe
+from tests.foodstuffs.helpers import create_foodstuff
 from tests.migrations.helpers import load_migration
+from tests.recipes.helpers import create_recipe
 
 
 @pytest.mark.parametrize("table", ["ingredient", "step"])

@@ -25,7 +25,7 @@ from app.recipes.services.nutrition import (
     nutrition_per_serving,
 )
 from app.recipes.services.proposal_store import RecipeProposalStore
-from tests.api.test_api import create_foodstuff
+from tests.foodstuffs.helpers import create_foodstuff
 
 
 def test_category_does_not_change_embedding_or_nutrition() -> None:
