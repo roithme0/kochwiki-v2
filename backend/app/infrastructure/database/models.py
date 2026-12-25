@@ -2,6 +2,7 @@
 
 from app.foodstuffs.models.embedding import FoodstuffEmbedding
 from app.foodstuffs.models.foodstuff import Foodstuff
+from app.foodstuffs.models.foodstuff_nutrient import FoodstuffNutrient
 from app.foodstuffs.models.image_upload import FoodstuffImageUpload
 from app.identity.models.application_session import ApplicationSession
 from app.identity.models.delegation_token import DelegationToken
@@ -18,6 +19,7 @@ __all__ = [
     "Foodstuff",
     "FoodstuffEmbedding",
     "FoodstuffImageUpload",
+    "FoodstuffNutrient",
     "ImageAsset",
     "Ingredient",
     "LoginTransaction",

@@ -18,7 +18,8 @@ from app.recipes.services.proposal_presentations import (
 )
 from app.recipes.services.proposal_store import RecipeProposalStore
 from app.recipes.services.recipes import recipe_version_out
-from tests.api.test_api import create_foodstuff, create_recipe, recipe_version_payload
+from tests.foodstuffs.helpers import create_foodstuff
+from tests.recipes.helpers import create_recipe, recipe_version_payload
 
 
 def test_versions_recalculate_after_related_foodstuff_refresh(
@@ -113,13 +114,36 @@ def test_saved_mapper_uses_each_domain_summary_field(
 def test_saved_editor_and_proposal_presentations_match(
     client: TestClient, signed_in_user: UserOut
 ) -> None:
+    from datetime import date
+
+    from app.foodstuffs.models.foodstuff import Foodstuff
+    from tests.nutrient_assertions import assert_no_citations
+
     known = create_foodstuff(client, protein=0, fat=None)
     partial = create_foodstuff(
         client, name="Partial", kcal=None, protein=None, fat=None
     )
+    piece = create_foodstuff(
+        client,
+        name="Piece",
+        unit="PIECE",
+        kcal=20,
+        carbs=10,
+        protein=0,
+        fat=None,
+        fiber=None,
+    )
+    with SessionLocal.begin() as session:
+        item = session.get_one(Foodstuff, known["id"])
+        row = next(row for row in item.nutrients if row.nutrient == "kcal")
+        row.source_url = "https://example.test/label"
+        row.source_consulted_on = date(2024, 1, 1)
+        row.source_category = "manufacturer"
+        row.is_estimate = False
     ingredients = [
         {"index": 1, "amount": 100, "foodstuffId": known["id"]},
         {"index": 2, "amount": 100, "foodstuffId": partial["id"]},
+        {"index": 3, "amount": 2, "foodstuffId": piece["id"]},
     ]
     saved = client.post(
         "/recipes", json=recipe_version_payload("Parity", ingredients=ingredients)
@@ -130,8 +154,8 @@ def test_saved_editor_and_proposal_presentations_match(
     )
     assert editor.status_code == HTTPStatus.OK
     expected = {
-        "kcal": {"status": "minimum", "value": 185},
-        "carbs": {"status": "exact", "value": 60},
+        "kcal": {"status": "minimum", "value": 205},
+        "carbs": {"status": "exact", "value": 70},
         "protein": {"status": "minimum", "value": 0},
         "fat": {"status": "unknown", "value": None},
         "fiber": {"status": "unknown", "value": None},
@@ -165,6 +189,11 @@ def test_saved_editor_and_proposal_presentations_match(
                             },
                         },
                     },
+                    {
+                        "index": 3,
+                        "amount": 2,
+                        "foodstuff": {"kind": "existing", "foodstuffId": piece["id"]},
+                    },
                 ],
                 "steps": [],
             },
@@ -185,6 +214,7 @@ def test_saved_editor_and_proposal_presentations_match(
         result,
     ):
         assert {field: body[field] for field in expected} == expected
+        assert_no_citations(body)
         for field in expected:
             value = body[field]["value"]
             if value is not None:

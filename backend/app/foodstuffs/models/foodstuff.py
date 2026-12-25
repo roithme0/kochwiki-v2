@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -9,13 +9,12 @@ from sqlalchemy import (
     CheckConstraint,
     Enum,
     ForeignKey,
-    Numeric,
     String,
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app.core.nutrition import MIN_NUTRITION_VALUE, NutritionField
+from app.core.nutrition import NutritionField
 from app.foodstuffs.config import (
     BRAND_MAX_LENGTH,
     BRAND_MIN_LENGTH,
@@ -23,10 +22,9 @@ from app.foodstuffs.config import (
     DETAILS_MIN_LENGTH,
     NAME_MAX_LENGTH,
     NAME_MIN_LENGTH,
-    NUTRITION_PRECISION,
-    NUTRITION_SCALE,
 )
 from app.foodstuffs.models.category import FoodstuffCategory
+from app.foodstuffs.models.foodstuff_nutrient import FoodstuffNutrient
 from app.foodstuffs.models.unit import Unit
 from app.foodstuffs.normalization import (
     normalize_foodstuff_name,
@@ -61,26 +59,6 @@ class Foodstuff(Base):
             name="uq_foodstuff_owner_name_brand",
             postgresql_nulls_not_distinct=True,
         ),
-        CheckConstraint(
-            f"kcal IS NULL OR kcal >= {MIN_NUTRITION_VALUE}",
-            name="ck_foodstuff_kcal_nonnegative",
-        ),
-        CheckConstraint(
-            f"carbs IS NULL OR carbs >= {MIN_NUTRITION_VALUE}",
-            name="ck_foodstuff_carbs_nonnegative",
-        ),
-        CheckConstraint(
-            f"protein IS NULL OR protein >= {MIN_NUTRITION_VALUE}",
-            name="ck_foodstuff_protein_nonnegative",
-        ),
-        CheckConstraint(
-            f"fat IS NULL OR fat >= {MIN_NUTRITION_VALUE}",
-            name="ck_foodstuff_fat_nonnegative",
-        ),
-        CheckConstraint(
-            f"fiber IS NULL OR fiber >= {MIN_NUTRITION_VALUE}",
-            name="ck_foodstuff_fiber_nonnegative",
-        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -99,21 +77,73 @@ class Foodstuff(Base):
     category: Mapped[FoodstuffCategory | None] = mapped_column(
         Enum(FoodstuffCategory, name="foodstuff_category_enum"), nullable=True
     )
-    kcal: Mapped[Decimal | None] = mapped_column(
-        Numeric(NUTRITION_PRECISION, NUTRITION_SCALE), nullable=True
+    nutrients: Mapped[list[FoodstuffNutrient]] = relationship(
+        back_populates="foodstuff", cascade="all, delete-orphan", lazy="selectin"
     )
-    carbs: Mapped[Decimal | None] = mapped_column(
-        Numeric(NUTRITION_PRECISION, NUTRITION_SCALE), nullable=True
-    )
-    protein: Mapped[Decimal | None] = mapped_column(
-        Numeric(NUTRITION_PRECISION, NUTRITION_SCALE), nullable=True
-    )
-    fat: Mapped[Decimal | None] = mapped_column(
-        Numeric(NUTRITION_PRECISION, NUTRITION_SCALE), nullable=True
-    )
-    fiber: Mapped[Decimal | None] = mapped_column(
-        Numeric(NUTRITION_PRECISION, NUTRITION_SCALE), nullable=True
-    )
+
+    def _get_nutrient(self, name: NutritionField) -> FoodstuffNutrient | None:
+        return next((row for row in self.nutrients if row.nutrient == name), None)
+
+    def _get_nutrient_value(self, name: NutritionField) -> Decimal | None:
+        row = self._get_nutrient(name)
+        return row.value if row is not None else None
+
+    def _set_nutrient(self, name: NutritionField, value: Decimal | None) -> None:
+        row = self._get_nutrient(name)
+        if value is None:
+            if row is not None:
+                self.nutrients.remove(row)
+            return
+        value = Decimal(str(value)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+        if row is None:
+            self.nutrients.append(FoodstuffNutrient(nutrient=name, value=value))
+        elif row.value != value:
+            row.value = value
+            row.source_url = None
+            row.source_consulted_on = None
+            row.source_category = None
+            row.is_estimate = None
+
+    @property
+    def kcal(self) -> Decimal | None:
+        return self._get_nutrient_value("kcal")
+
+    @kcal.setter
+    def kcal(self, value: Decimal | None) -> None:
+        self._set_nutrient("kcal", value)
+
+    @property
+    def carbs(self) -> Decimal | None:
+        return self._get_nutrient_value("carbs")
+
+    @carbs.setter
+    def carbs(self, value: Decimal | None) -> None:
+        self._set_nutrient("carbs", value)
+
+    @property
+    def protein(self) -> Decimal | None:
+        return self._get_nutrient_value("protein")
+
+    @protein.setter
+    def protein(self, value: Decimal | None) -> None:
+        self._set_nutrient("protein", value)
+
+    @property
+    def fat(self) -> Decimal | None:
+        return self._get_nutrient_value("fat")
+
+    @fat.setter
+    def fat(self, value: Decimal | None) -> None:
+        self._set_nutrient("fat", value)
+
+    @property
+    def fiber(self) -> Decimal | None:
+        return self._get_nutrient_value("fiber")
+
+    @fiber.setter
+    def fiber(self, value: Decimal | None) -> None:
+        self._set_nutrient("fiber", value)
+
     ingredients: Mapped[list[Ingredient]] = relationship(back_populates="foodstuff")
 
     # Consider enforcing normalization in the database with constraints or triggers.

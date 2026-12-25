@@ -19,7 +19,10 @@ Use the common criteria below with the relevant production or test criteria.
 
 ## Test review
 
-- **Regression coverage.** Apply the [test design guidance](test-design.md). Trace the intended cases to new or existing tests. Check whether each test's setup, action, and assertions would catch the specified regression. Verify that expected results are derived independently of the production logic being tested. Inspect production code as needed.
-- **Placement.** Check the file and suite against the protected behavior, test layer, and nearby coverage. Suggest a move or split when it would improve discoverability, maintenance, or setup.
-- **Duplication.** Look for cases that catch the same regression under the same conditions. Suggest sharing fixtures or helpers that should change together when test actions and outcomes stay clear.
+Apply the [test design guidance](test-design.md).
+
+- **Regression coverage.** Trace the intended cases to new or existing tests. Check that each test's setup, actions, and assertions would catch the intended regression and that expected results are derived independently of the production logic being tested. Inspect production code as needed.
+- **Case boundaries.** When proposing a split, identify the regression each case would catch and explain how the split would improve diagnosis or maintenance. Check that the split preserves coverage for any required sequence, interaction, or agreement.
+- **Placement.** Check that the test layer and suite fit the behavior the assertions verify. Consider the component or workflow that owns the behavior, repository conventions, and nearby coverage.
+- **Duplication.** Look for cases that catch the same regression under the same conditions. Suggest sharing fixtures, helpers, or expected values when they should change together and each case remains easy to read.
 - **Changed or removed tests.** Verify that rewrites and removals preserve relevant regression coverage and that removals follow repository rules.

@@ -20,7 +20,9 @@ Foodstuffs are user-owned catalogue entries used by [recipes](recipes.md) as ing
 - A name and brand combination is unique within each owner's catalogue. A blank brand is treated as unknown for this check.
 - Details describe the catalogue item for selection and nutrition research. Put recipe-specific preparation actions in recipe instructions.
 - Set a category in the foodstuff form or select “Ohne Kategorie” to clear it. The catalogue stays alphabetical.
-- Unknown nutrition is stored as `null`. Zero means a known zero value.
+- Each known nutrition value, including zero, has its own nutrient row. Unknown values have no row and are returned as `null` in foodstuff responses.
+- Each nutrient row can carry one complete citation with an absolute HTTP or HTTPS source URL, the date consulted, a source category (manufacturer, retailer, or third party), and a flag indicating whether the value is estimated.
+- Manual edits save changed values without citations and remove the rows for explicitly cleared values. Omitted values and values equal at stored precision retain their citations.
 - The nutrition chart uses the foodstuff's nutrition basis to estimate [energy shares](recipes.md#energy-shares).
 - Lists, selection, and personal AI search are scoped to the user's catalogue. Only the owner can modify, delete, or use an entry in a recipe they author.
 - Signed-in users can read another user's foodstuff by its detail URL or through a recipe that uses it. These entries are read-only.

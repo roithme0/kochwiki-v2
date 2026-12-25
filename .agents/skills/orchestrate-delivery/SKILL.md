@@ -5,6 +5,13 @@ description: Coordinate spec preparation, production delivery, and test delivery
 
 # Orchestrate Delivery
 
+## Prepare the feature branch
+
+- Check the current branch before assigning work. Use the [branch conventions](../../references/branch-conventions.md) to identify base branches and name new feature branches.
+- If already on a feature branch, continue on it.
+- On a base branch, run `git pull --ff-only` from its upstream. After a successful pull, create and switch to a feature branch for the requested change.
+- Proceed only once on a feature branch. If HEAD is detached, the pull fails, or the branch cannot be created and checked out, report the blocker before implementation.
+
 ## Sub-agent assignments
 
 Launch agents by role ID with the newest available model in the listed family. Include the corresponding skill in the assignment.
