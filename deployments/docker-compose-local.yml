@@ -24,6 +24,42 @@ services:
     environment:
       KOCHWIKI_FRONTEND_DEV_SERVER: ${KOCHWIKI_FRONTEND_DEV_SERVER:-0}
 
+  pgadmin:
+    image: dpage/pgadmin4:9.12
+    ports:
+      - "127.0.0.1:5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@kochwiki.de}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?Set PGADMIN_PASSWORD in deployments/.env}
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    configs:
+      - source: pgadmin-servers
+        target: /pgadmin4/servers.json
+    depends_on:
+      db:
+        condition: service_healthy
+
+configs:
+  pgadmin-servers:
+    content: |
+      {
+        "Servers": {
+          "1": {
+            "Name": "KochWiki local",
+            "Group": "Servers",
+            "Host": "db",
+            "Port": 5432,
+            "MaintenanceDB": "${APP_DB_NAME:-kochwiki}",
+            "Username": "${APP_DB_USER:-kochwiki}",
+            "SSLMode": "prefer"
+          }
+        }
+      }
+
+volumes:
+  pgadmin-data:
+
 secrets:
   npm_token:
     file: ../frontend/.npm-token

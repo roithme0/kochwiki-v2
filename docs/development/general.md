@@ -15,7 +15,7 @@ Commands below run from the stated directory. On Windows, use `npm.cmd` if Power
 ## Run locally
 
 1. Start Certificate Gateway and Identity Provider as separate Compose projects. Configure the local hostnames and trust Caddy's public root as described in the gateway README.
-2. Copy [deployments/.env.example](../../deployments/.env.example) to `deployments/.env`. Set database and Garage credentials, the OIDC client secret, and the path to the matching Caddy public root certificate. See the [shared configuration](../operation.md#shared-configuration).
+2. Copy [deployments/.env.example](../../deployments/.env.example) to `deployments/.env`. Set database, Garage, and pgAdmin credentials, the OIDC client secret, and the path to the matching Caddy public root certificate. See the [shared configuration](../operation.md#shared-configuration).
 3. If you run the AI Service, the two gateways communicate over the shared gateway network. If you develop without it, set `AI_SERVICE_GATEWAY_URL` empty. See the [AI integration settings](../operation.md#optional-ai-integration).
 
 4. From the **repository root**:
@@ -27,6 +27,10 @@ Commands below run from the stated directory. On Windows, use `npm.cmd` if Power
 Open `https://kochwiki.home.arpa:4433` or the KochWiki URL configured in Caddy. Database migrations run when the backend starts.
 
 Local PostgreSQL data and Garage objects and metadata live in `deployments/postgres/data/pgdata/`, `deployments/garage/data/`, and `deployments/garage/meta/`. Their contents are ignored by Git. Existing installations using the former named volumes start with empty data directories after this change; migrate both the database and Garage data together before starting the updated stack if you need to retain them. The old volumes are not removed automatically.
+
+### Inspect the local database
+
+pgAdmin starts with the local stack. Open `http://localhost:5050` and sign in with `PGADMIN_EMAIL` and `PGADMIN_PASSWORD` from `deployments/.env`. The KochWiki server is pre-registered; connect using `APP_DB_PASSWORD` from the same file. Server definitions are imported when pgAdmin's configuration volume is first initialized, so later changes to the database name or user must also be updated in pgAdmin. The app database user can modify data.
 
 ### Frontend live reload
 
