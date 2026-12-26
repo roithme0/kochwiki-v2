@@ -1,26 +1,25 @@
 ---
 name: ai-setup-sync
-description: Check for and pull shared Codex setup updates from ai-setup into the current repository. Use when asked to initialize, check, or sync the repository's skills, references, sub-agents, or other shared setup files.
+description: Initialize, check, or sync a repository's shared Codex skills, references, sub-agents, and configuration from ai-setup.
 ---
 
 # Sync AI setup
 
-Run in the receiving repository. Pull from ai-setup and apply approved changes to the receiving repository only. The user brings improvements back to ai-setup manually.
+Run in the receiving repository and write only there. The user brings improvements back to ai-setup manually.
+
+Use the pushed default branch of `https://github.com/roithme0/ai-setup.git` as the source for comparing and applying setup artifacts. An override requires an explicit instruction to compare or pull setup artifacts from a different source or ref.
 
 ## 1. Pin the source and compare
 
-- **Source.** Read the receiving repository's instructions and [sync record](#sync-record). For a routine sync, use `https://github.com/roithme0/ai-setup.git`. Ask the remote for its current default branch on every run.
-- **Target commit.** Fetch the resolved branch and pin its commit for planning and applying. Leave the receiving repository's branch, index, and Git configuration intact. If the requested source or ref cannot be resolved or fetched, report that the update check could not complete.
-- **Explicit override.** Use a local checkout or a non-default ref only when the user requests it for this run. Pin a commit even for a local checkout, and identify the override and resolved ref in the plan.
-- **Baseline.** Use the last reviewed source commit to identify upstream changes through the target commit. If the record is missing, use the first-run workflow. If the source differs from the record, the baseline commit is unavailable, or the target does not descend from it, explain the issue and ask before using the first-run comparison.
-- **Local state.** Compare affected paths in the working tree with the baseline and target. Check staged changes as well as unstaged and untracked files. Skip writes where the working tree already matches the target, and surface staged differences that a proposed change would affect.
-- **Scope.** Match by repository-relative path under `.agents/` and `.codex/`. Exclude `.agents/ai-setup-sync.json` from artifact comparisons because it records the receiving repository's sync history. Review skill updates file by file, including supporting files.
+- **Source and target.** Read the receiving repository's instructions and [sync record](#sync-record). For a routine sync, query the GitHub remote for its current default branch and fetch it before comparing artifacts. For an explicit override, resolve the requested source and ref and fetch as needed. Pin the resulting commit for the entire sync. Preserve the receiving repository's branch, index, and Git configuration. If resolution or fetching fails, stop and report that the check could not complete.
+- **Baseline.** Use the recorded commit if it matches the target or is an ancestor, even when the source location changes. With no record, use the first-run comparison. If a recorded commit is unavailable or outside the target's history, explain why and ask before switching to the first-run comparison.
+- **Scope.** Compare repository-relative paths under `.agents/` and `.codex/`, excluding `.agents/ai-setup-sync.json`. Review skills and their supporting files path by path.
+- **Content comparison.** Treat CRLF and LF as equivalent in text comparisons across the baseline, target, index, and working tree. Ignore line-ending-only differences entirely. Skip writes for files that differ only in line endings, and omit those differences from reviews, approval requests, and summaries.
+- **Local state.** Compare the affected working-tree paths with the baseline and target. Check staged, unstaged, and untracked state. Skip writes where the working tree already matches the target.
 
 ### First run
 
-1. Compare the local setup directly with the pinned source snapshot. Show differences for files present on both sides and ask which versions to keep. Keep local-only files by default.
-2. Offer upstream-only standalone artifacts as optional additions. Include missing dependencies for proposed selections and check what would break. If a replacement drops a link and its former target appears unused, ask before removing it because there is no baseline to verify local edits.
-3. Use the pinned commit as the first baseline once the approved routine review is complete and verification succeeds.
+Compare the local setup directly with the pinned snapshot. Ask which version to keep for differing files present on both sides. Keep local-only files by default and offer upstream-only standalone artifacts as optional additions. Apply the dependency checks below. If a replacement drops a link and the former target appears unused, ask before removing it.
 
 ## 2. Build the change list
 
@@ -28,22 +27,43 @@ Run in the receiving repository. Pull from ai-setup and apply approved changes t
 | --- | --- |
 | Upstream updated an installed artifact | Update files that match their baseline versions and include newly added supporting files. Review each removed supporting file for consumers. If a local file differs from both versions, show the difference and ask which to use. |
 | An adopted or updated artifact adds a link | Include missing dependencies from the pinned source and follow their links. If a target is unavailable or the local copy conflicts with the dependency, show the chain and ask for a decision. |
-| An accepted update drops a link | Keep the former target if a retained setup artifact still uses it. Propose cleanup only if it matches the baseline and has no remaining consumers. Escalate local differences or unclear usage. |
+| An accepted update drops a link | Keep the former target if any retained artifact still uses it. With a baseline, propose cleanup only if the file matches it and has no remaining consumers. Ask about local differences or unclear usage. |
 | Upstream added or removed a standalone artifact since the baseline and a local change would result | Report it and ask whether to add or remove it. Apply the dependency rule for a newly required addition. Ask about a standalone upstream removal even if an update also drops its last link. |
 | An artifact exists on one side with no relevant upstream or dependency change | Leave it as is. |
 
 ### Check what would break
 
-- **Within the setup.** Resolve relative paths from where they are used and check sub-agent IDs in Markdown, instructions, and configuration. Check the planned result, including the current versions of files whose updates were declined or deferred. Block actions that would break a retained artifact's link until the dependency is resolved.
-- **Outside the setup.** Before updating, moving, or removing an artifact, check for consumers outside the sync scope, such as a root `AGENTS.md`, project configuration, or scripts. If a reference would break, **block the action until the user resolves it**. Show the artifact, consumer path, affected reference, and decision needed. Leave those consumer files for the user to resolve.
+- **Within the setup.** Check relative paths and sub-agent IDs against the planned result, including files kept at their current versions. Block actions that would break a retained artifact's reference until the dependency is resolved.
+- **Outside the setup.** Before updating, moving, or removing an artifact, check consumers such as the root `AGENTS.md`, project configuration, and scripts. If a reference would break, show the artifact, consumer path, reference, and decision needed. Block the action until the user resolves it. Leave consumer files outside the sync scope for the user to edit.
 - **Renames.** Review the old path as a removal and the new path as an addition. Show the actions together.
 
 ## 3. Present the plan and apply
 
-1. **Present.** Show the source, resolved ref, and pinned commit, then **Needs your decision** followed by **Proposed changes**. Aim for one line per action with the artifact path, reason, and affected consumer or dependent paths. Group related files under their skill when helpful. Say when no changes apply. A check-only request ends with the report.
-2. **Get approval.** Recheck affected dependencies and consumers when decisions change the plan. Obtain approval for the resulting plan before editing files or updating the baseline. If the user defers a decision, offer to apply independent changes whose dependencies still work.
-3. **Apply.** Recheck affected paths for local changes since review and revisit any differences. Check paths and symlinks, then apply only the approved changes. For each addition or replacement, copy the file bytes directly from the pinned commit via Git or a raw download addressed by commit ID.
-4. **Verify and record.** Verify that copied files match the pinned source byte for byte, and check dependency links and the local diff against the plan. Advance the baseline only after an approved routine review is complete and verification succeeds. On a deferred decision or interrupted application, keep the previous record and report any partial changes. On the next run, recompute the plan from that baseline and the current working tree, including link changes from updates already applied. Explicit overrides leave the record intact.
+1. **Present.** Put the complete [review report](#review-report-format) directly in your chat reply before asking for decisions or approval. End a check-only request with the report.
+2. **Approve.** Get approval before changing artifacts or the record. An instruction to apply a specific subset approves that subset. Recheck dependencies and consumers when decisions change the plan, and ask about any new actions. If the user defers a decision, offer to apply independent changes with satisfied dependencies.
+3. **Apply.** Recheck affected paths for edits since review and revisit the plan if needed. Check paths and symlinks, then apply only approved changes. Copy additions and replacements byte for byte from the pinned commit via Git or a commit-addressed raw download.
+4. **Verify.** Check copied bytes, dependency references, and the local diff against the approved plan.
+5. **Record completion.** After the final decisions are approved and verification passes, create or advance the sync record to the pinned commit. This applies when the user chooses to adopt zero changes and when the sync uses an explicit override. If decisions are deferred, application is interrupted, or verification fails, preserve the existing record and report any partial changes. At the next sync, use the recorded baseline and the current working tree, including any changes already applied.
+
+### Review report format
+
+Write the metadata and every table row inline in the same chat reply as the decision request. Keep the report in chat. Do not write a separate review file or replace the tables with a link, prose summary, or path count.
+
+Start with one line showing the source, any explicit override, the resolved ref, the pinned commit, and the baseline commit (or `first-run comparison`). Use the sections below in order and omit empty sections. If there are no differences in scope, say so in one line.
+
+1. **Needs your decision** for choices, conflicts, and blocked changes.
+2. **Proposed changes** for actions awaiting plan approval.
+3. **Keep as is** for differences surfaced by this review that require no action, or that the user has decided to retain.
+
+Use the table below for each section. On a first run include every differing path after applying the content comparison rule. On routine runs include differences affected by the current review and its dependencies. Give each path its own row, including optional additions. Group related rows together.
+
+| Path | Local → upstream | Decision or action |
+| --- | --- | --- |
+| One row per repository-relative path | Summarize the concrete change in behavior or content. Use `Absent` for a missing side. | Give the choice or action, affected dependencies or consumers, and any staged differences the action would affect. |
+
+Add a short unified diff below the table when a decision depends on exact wording or configuration. Keep prose for details the tables cannot express.
+
+Report the sync outcome in one line with the number of artifact paths changed and the sync record status (`created`, `advanced`, or `unchanged`). Give the recorded commit when creating or advancing the record.
 
 ## Sync record
 
@@ -51,6 +71,6 @@ Store only these fields in `.agents/ai-setup-sync.json` in the receiving reposit
 
 | Field | What to record |
 | --- | --- |
-| `source` | Remote used for the last approved routine review. |
-| `ref` | Default branch at that review. Resolve the current default branch from the remote on each routine run. |
+| `source` | Source used for the last completed, approved review. |
+| `ref` | Resolved ref used for that review. |
 | `last_reviewed_commit` | Full commit ID from that review. |
