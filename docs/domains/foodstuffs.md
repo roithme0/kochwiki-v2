@@ -28,3 +28,13 @@ Foodstuffs are user-owned catalogue entries used by [recipes](recipes.md) as ing
 - Signed-in users can read another user's foodstuff by its detail URL or through a recipe that uses it. These entries are read-only.
 - Recipe versions reference the owner's live catalogue entries. See [nutrition per serving](recipes.md#nutrition-per-serving) for how versions use current values.
 - A foodstuff cannot be deleted while any recipe version references it.
+
+## Nutrition source categories
+
+Source categories describe how directly the evidence applies to a particular foodstuff. For branded products, use this order when evaluating evidence for each nutrient.
+
+1. **Manufacturer.** The manufacturer's nutrition information for the exact product is the strongest evidence.
+2. **Retailer.** A retailer listing for the exact product is a strong secondary source. Its data may differ from the manufacturer's information.
+3. **Third party.** A reference such as the Bundeslebensmittelschlüssel (BLS) can provide high-quality nutrition data for a comparable food. How closely that food matches the branded product is less certain. A value taken from a comparable food is an estimate for the branded product.
+
+A foodstuff can have citations from several categories. For example, carbohydrate, protein, and fat can cite the manufacturer while fiber cites a retailer or a comparable BLS entry. Each nutrient stores its own source category and estimate flag.
